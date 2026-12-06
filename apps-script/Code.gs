@@ -133,3 +133,15 @@ function mutate_(p){
 }
 function legacyUpdate_(p){const lock=LockService.getScriptLock();lock.waitLock(20000);try{if(p.tone==null||String(p.tone).trim()==='')throw Error('Selecciona un tono');const tone=Number(p.tone);if(!Number.isInteger(tone)||tone < -7||tone > 7)throw Error('Tono inválido');const sheet=getSheet_(),match=sheet.getRange(2,1,sheet.getLastRow()-1,1).createTextFinder(String(p.code).toUpperCase()).matchEntireCell(true).findNext();if(!match)throw Error('No se encontró la canción');sheet.getRange(match.getRow(),4,1,4).setValues([[tone,TONE_NAMES[tone],p.harmony==='Menor'?'Menor':'Mayor',new Date()]]);SpreadsheetApp.flush();return {success:true};}finally{lock.releaseLock();}}
 function respond_(payload,callback){const json=JSON.stringify(payload);return ContentService.createTextOutput(/^[A-Za-z_$][\w$]*$/.test(String(callback||''))?callback+'('+json+');':json).setMimeType(callback?ContentService.MimeType.JAVASCRIPT:ContentService.MimeType.JSON);}
+// --- Menú en la planilla para definir la clave sin escribirla en el código ---
+function onOpen(){SpreadsheetApp.getUi().createMenu('Himnario').addItem('Cambiar clave de edición','configurarClave').addToUi();}
+function configurarClave(){
+ const ui=SpreadsheetApp.getUi();
+ const r=ui.prompt('Clave de edición','Escribe la nueva clave (mínimo 6 caracteres). Reemplaza la anterior.',ui.ButtonSet.OK_CANCEL);
+ if(r.getSelectedButton()!==ui.Button.OK)return;
+ const k=r.getResponseText().trim();
+ if(k.length<6){ui.alert('La clave debe tener al menos 6 caracteres.');return;}
+ PropertiesService.getScriptProperties().setProperty('EDIT_KEY',k);
+ CacheService.getScriptCache().remove('key_fails');
+ ui.alert('Clave guardada. Úsala en «Modo edición» de la app.');
+}
