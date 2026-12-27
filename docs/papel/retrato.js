@@ -1,5 +1,5 @@
 /* Retrato de una página: la dibuja en un lienzo tal como se ve, para poder curvarla.
-   Cubre solo lo que usa este himnario: fondos, bordes, textos, el índice con sus controles y la cinta. */
+   Cubre solo lo que usa una hoja del himnario: fondos, rayas, textos y la cinta. */
 (function () {
   // Si el navegador no deja usar la imagen en un lienzo (una página aislada), el papel va sin grano.
   const grano = new Image(); let conGrano = false;
@@ -13,7 +13,12 @@
     x.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; x.fillStyle = c.color;
     if ('letterSpacing' in x) x.letterSpacing = c.letterSpacing === 'normal' ? '0px' : c.letterSpacing;
     const m = x.measureText('x'), sube = m.fontBoundingBoxAscent, baja = m.fontBoundingBoxDescent;
-    const pinta = (s, b) => x.fillText(s, b.left - ox, (b.top + b.bottom) / 2 - oy + (sube - baja) / 2);
+    const aire = 'letterSpacing' in x ? 0 : parseFloat(c.letterSpacing) || 0;     // Safari antiguo: separar letra por letra
+    const pinta = (s, b) => {
+      let a = b.left - ox; const y = (b.top + b.bottom) / 2 - oy + (sube - baja) / 2;
+      if (!aire) { x.fillText(s, a, y); return; }
+      for (const l of s) { x.fillText(l, a, y); a += x.measureText(l).width + aire; }
+    };
     r.selectNodeContents(nodo);
     if (r.getClientRects().length === 1) { const s = t.replace(/\s+/g, ' '); pinta(nodo.previousSibling ? s : s.trimStart(), r.getBoundingClientRect()); return; }
     let linea = '', caja = null;                                 // el texto se cortó en varias líneas: juntar palabras de la misma altura
@@ -28,42 +33,24 @@
   }
 
   function caja(x, e, c, b) {
-    const radio = parseFloat(c.borderTopLeftRadius) || 0, lados = ['Top', 'Right', 'Bottom', 'Left'].map(l => c[`border${l}Style`] === 'none' ? 0 : parseFloat(c[`border${l}Width`]));
-    const forma = m => { x.beginPath(); x.roundRect(b.x + m, b.y + m, b.w - 2 * m, b.h - 2 * m, Math.min(radio, b.h / 2)); };
-    if (visible(c.backgroundColor)) { x.fillStyle = c.backgroundColor; forma(0); x.fill(); }
-    if (lados.every(l => l)) { x.strokeStyle = c.borderTopColor; x.lineWidth = lados[0]; forma(lados[0] / 2); x.stroke(); }
-    else if (lados[2]) { x.fillStyle = c.borderBottomColor; x.fillRect(b.x, b.y + b.h - lados[2], b.w, lados[2]); }
-    if (e.classList.contains('encabezado')) x.fillRect(b.x + 2, b.y + b.h + 1, b.w - 4, 1);        // la segunda línea, bajo el borde
-  }
-
-  function control(x, e, c, b) {
-    x.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; x.textBaseline = 'middle';
-    const t = e.tagName === 'SELECT' ? e.selectedOptions[0]?.text : e.value || e.placeholder;
-    x.fillStyle = e.tagName === 'INPUT' && !e.value ? getComputedStyle(e, '::placeholder').color : c.color;
-    x.fillText(t || '', b.x + (parseFloat(c.paddingLeft) || 0) + (e.tagName === 'SELECT' ? 4 : 0), b.y + b.h / 2 + 1);
-    if (e.tagName === 'SELECT') { x.strokeStyle = c.color; x.lineWidth = 1.8; x.beginPath(); const a = b.x + b.w - 12, m = b.y + b.h / 2; x.moveTo(a - 4, m - 2); x.lineTo(a, m + 2); x.lineTo(a + 4, m - 2); x.stroke(); }
-    x.textBaseline = 'alphabetic';
+    const arriba = c.borderTopStyle === 'none' ? 0 : parseFloat(c.borderTopWidth), abajo = c.borderBottomStyle === 'none' ? 0 : parseFloat(c.borderBottomWidth);
+    if (visible(c.backgroundColor)) { x.fillStyle = c.backgroundColor; x.fillRect(b.x, b.y, b.w, b.h); }
+    if (arriba) { x.fillStyle = c.borderTopColor; x.fillRect(b.x, b.y, b.w, arriba); }
+    if (abajo) { x.fillStyle = c.borderBottomColor; x.fillRect(b.x, b.y + b.h - abajo, b.w, abajo); }
   }
 
   function recorrer(x, e, ox, oy, zona) {
-    const c = getComputedStyle(e); if (c.display === 'none' || (c.position === 'absolute' && e.classList.contains('oculto'))) return;
+    const c = getComputedStyle(e); if (c.display === 'none') return;
     const r = e.getBoundingClientRect(), b = {x: r.left - ox, y: r.top - oy, w: r.width, h: r.height};
     if (b.y > zona.y + zona.h || b.y + b.h < zona.y || b.x > zona.x + zona.w || b.x + b.w < zona.x) return;
     if (e.classList.contains('cinta')) {
       const g = x.createLinearGradient(b.x, 0, b.x + b.w, 0); g.addColorStop(0, '#8d1f2a'); g.addColorStop(.45, '#b93543'); g.addColorStop(1, '#8d1f2a');
       x.fillStyle = g; x.beginPath(); [[0, 0], [b.w, 0], [b.w, b.h], [b.w / 2, b.h - 8], [0, b.h]].forEach(p => x.lineTo(b.x + p[0], b.y + p[1])); x.fill(); return;
     }
-    if (e.tagName === 'svg') { x.fillStyle = c.color; const k = b.w / 24; e.querySelectorAll('rect').forEach(q => { const n = a => +q.getAttribute(a) * k; x.beginPath(); x.roundRect(b.x + n('x'), b.y + n('y'), n('width'), n('height'), n('rx')); x.fill(); }); return; }
     caja(x, e, c, b);
-    if (/^(SELECT|INPUT)$/.test(e.tagName)) { control(x, e, c, b); return; }
     const corta = c.overflowX !== 'visible' || c.overflowY !== 'visible';
     if (corta) { x.save(); x.beginPath(); x.rect(b.x, b.y, b.w, b.h); x.clip(); zona = {x: Math.max(zona.x, b.x), y: Math.max(zona.y, b.y), w: Math.min(zona.w, b.w), h: Math.min(zona.h, b.h)}; }
     for (const n of e.childNodes) if (n.nodeType === 3) texto(x, n, e, ox, oy); else if (n.nodeType === 1) recorrer(x, n, ox, oy, zona);
-    if (e.classList.contains('t') && e.firstElementChild) {      // los puntos que guían hacia el tono
-      const s = e.firstElementChild.getBoundingClientRect().right - ox + 7, m = b.y + b.h - 6;
-      x.fillStyle = getComputedStyle(e, '::after').borderBottomColor;
-      for (let i = s; i < b.x + b.w - 1; i += 4) { x.beginPath(); x.arc(i, m, 1, 0, 7); x.fill(); }
-    }
     if (corta) x.restore();
   }
 
@@ -74,7 +61,7 @@
   }
   function papel(x, w, h, color) {
     x.fillStyle = color; x.fillRect(0, 0, w, h);
-    if (conGrano) { x.fillStyle = x.createPattern(grano, 'repeat'); x.fillRect(0, 0, w, h); }
+    if (conGrano && getComputedStyle(document.documentElement).getPropertyValue('--grano').trim() !== 'none') { x.fillStyle = x.createPattern(grano, 'repeat'); x.fillRect(0, 0, w, h); }
   }
   // La penumbra junto al lomo, la misma de .hoja::after
   function lomo(x, w, h, izquierda, doble) {

@@ -52,11 +52,11 @@
 
   /* Los triángulos de la hoja en una postura: posición, normal y lugar en la página, 8 números por vértice.
      La normal pasa gradualmente de una tira a la otra, y así la luz no muestra las uniones. */
-  function malla(g, Rs, capa) {
+  function malla(g, Rs) {
     const v = [], normal = i => { const R = Rs[Math.max(0, Math.min(Rs.length - 1, i))]; return [R[2], R[5], R[8]]; };
     g.tiras.forEach((t, i) => {
       const n = normal(i), a = normal(i - 1).map((c, j) => (c + n[j]) / 2), b = normal(i + 1).map((c, j) => (c + n[j]) / 2);
-      const ps = t.poli.map((p, k) => { const q = punto(g, Rs[i], ...p), u = t.lugar[k]; return [q[0], q[1], q[2] + capa, ...a.map((c, j) => c * (1 - u) + b[j] * u), p[0] / g.w, p[1] / g.h]; });
+      const ps = t.poli.map((p, k) => { const q = punto(g, Rs[i], ...p), u = t.lugar[k]; return [q[0], q[1], q[2], ...a.map((c, j) => c * (1 - u) + b[j] * u), p[0] / g.w, p[1] / g.h]; });
       for (let k = 2; k < ps.length; k++) v.push(...ps[0], ...ps[k - 1], ...ps[k]);
     });
     return new Float32Array(v);
@@ -104,8 +104,8 @@
       dibujar(hojas, [ox, oy, ancho, alto], vista) {
         gl.viewport(0, 0, lienzo.width, lienzo.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
         gl.uniform4f(uLugar, ox, oy, ancho, alto); gl.uniform4f(uVista, ...vista, 0);
-        hojas.forEach(v => {
-          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textura(v.frente));
+        hojas.forEach(v => {                                     // de abajo hacia arriba; la profundidad solo ordena los pliegues de una misma hoja
+          gl.clear(gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, textura(v.frente));
           gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, textura(v.dorso));
           gl.bufferData(gl.ARRAY_BUFFER, v.malla, gl.STREAM_DRAW); gl.drawArrays(gl.TRIANGLES, 0, v.malla.length / 8);
         });

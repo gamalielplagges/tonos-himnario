@@ -5,7 +5,7 @@
 <title>Himnario de papel</title>
 <meta name="claude:search" content="Himnario cristiano en español que se lee como un libro de papel: portada de tela azul, índice impreso y páginas que se dan vuelta con el dedo. Se busca una canción por número, título, letra o tono y se marca con una cinta. También: cancionero, libro de himnos, letras con tono.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#c6cad1">
+<meta name="theme-color" content="#17243f">
 <meta name="description" content="El himnario de la Iglesia Cristiana Unida como un libro de papel: letra, tono e índice.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gamalielplagges.github.io/tonos-himnario/papel/">
@@ -22,65 +22,90 @@
 <link rel="stylesheet" href="papel.css">
 </head>
 <body>
-<main id="mesa">
-  <div id="libro" class="cerrado">
-    <div id="tapa-atras"></div>
-    <div class="canto" id="canto-i"></div><div class="canto" id="canto-d"></div>
-    <div id="hojas"></div>
-
-    <section id="indice" class="hoja" aria-label="Índice" hidden>
-      <div class="indice-cabeza">
-        <div class="indice-titulo"><h2>Índice</h2><div data-apps-icu></div></div>
-        <label class="oculto" for="buscar">Buscar por número, título o letra</label>
-        <input id="buscar" type="search" placeholder="Número, título o letra" autocomplete="off" enterkeyhint="search">
-        <div id="carpetas" role="group" aria-label="Carpetas"></div>
-        <div class="filtros">
-          <label for="tono">Tono</label><select id="tono"></select>
-          <label for="orden">Orden</label><select id="orden"><option value="numero">Número</option><option value="titulo">Título A–Z</option></select>
-        </div>
+<div id="inicio">
+  <header class="cabeza"><span class="marca">HIMNARIO</span><span class="bajada">Iglesia Cristiana Unida</span><span class="apps" data-apps-icu></span></header>
+  <section class="ultimo">
+    <button class="ejemplar" id="portada" type="button" aria-label="Abrir el himnario"><span class="tapa-frente"><span class="marco"></span><span class="logo"><img class="paloma" src="paloma.svg" alt="" width="1535" height="1650"><span class="nombre">IGLESIA CRISTIANA UNIDA</span><span class="banderas"><img src="bandera-ar.svg" alt="Argentina" width="40" height="30"><img src="bandera-br.svg" alt="Brasil" width="40" height="30"><img src="bandera-cl.svg" alt="Chile" width="40" height="30"></span></span><span class="titulo">Himnario</span></span></button>
+    <div class="dicho">
+      <p id="cuantas" role="status">Cargando las canciones…</p>
+      <h1>Himnario</h1>
+      <div class="botones">
+        <button class="lleno" id="leer" type="button" hidden>Abrir el himnario</button>
+        <button class="linea" id="seguir" type="button" hidden></button>
       </div>
-      <p id="cuenta" role="status"></p>
-      <div id="lista"></div>
+    </div>
+  </section>
+  <main>
+    <section class="pliego">
+      <h2>Buscar una canción</h2>
+      <label class="oculto" for="i-buscar">Número, título o letra</label>
+      <input id="i-buscar" type="search" placeholder="Número, título o letra" autocomplete="off" enterkeyhint="search">
+      <p id="i-cuenta" class="cuenta" role="status" hidden></p>
+      <div id="i-lista" class="contenido"></div>
+      <button class="linea" id="i-todo" type="button">Ver el índice completo</button>
     </section>
-
-    <div id="vuelo" aria-hidden="true" inert></div>
-
-    <button id="tapa" type="button" aria-label="Abrir el himnario">
-      <span class="tapa-frente">
-        <span class="marco"></span>
-        <span class="logo">
-          <img class="paloma" src="paloma.svg" alt="" width="1535" height="1650">
-          <span class="nombre">IGLESIA CRISTIANA UNIDA</span>
-          <span class="banderas"><img src="bandera-ar.svg" alt="Argentina" width="40" height="30"><img src="bandera-br.svg" alt="Brasil" width="40" height="30"><img src="bandera-cl.svg" alt="Chile" width="40" height="30"></span>
-        </span>
-        <span class="titulo">Himnario</span>
-        <span id="abrir" class="abrir">Abrir</span>
-      </span>
-      <span class="tapa-dorso"></span>
-    </button>
-  </div>
-</main>
-
-<nav id="barra" aria-label="Controles del libro">
-  <button id="b-apps" type="button" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>Apps ICU</button>
-  <button id="b-portada" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 3v18M12.5 8h3"/></svg>Portada</button>
-  <button id="b-indice" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 6h2M18 12h2M18 18h2"/></svg>Índice</button>
-  <button id="b-antes" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior</button>
-  <button id="b-despues" type="button"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>Siguiente</button>
-  <button id="b-marca" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>Marcar</button>
-  <button id="b-letra" type="button" aria-expanded="false" aria-controls="ajustes"><b>Aa</b>Ajustes</button>
-</nav>
-
-<div id="ajustes" hidden>
-  <div class="fila" role="group" aria-label="Forma de leer"><span>Leer</span><button type="button" data-modo="hojas">Por hojas</button><button type="button" data-modo="corrido">De corrido</button></div>
-  <div class="fila"><span>Tamaño de la letra</span><button id="menos" type="button" aria-label="Achicar la letra">A−</button><button id="mas" type="button" aria-label="Agrandar la letra">A+</button></div>
-  <div class="fila" role="group" aria-label="Color del papel"><span>Papel</span><button type="button" data-papel="blanco">Blanco</button><button type="button" data-papel="crema">Crema</button><button type="button" data-papel="noche">Oscuro</button></div>
-  <button id="compartir" class="lleno" type="button">Compartir esta canción</button>
-  <p id="instalar-texto" hidden></p>
-  <button id="instalar" class="lleno" type="button" hidden>Instalar la app</button>
-  <p id="estado" role="status"></p>
+    <section id="sec-marcadas" class="pliego" hidden>
+      <h2>Tus canciones marcadas</h2>
+      <div id="i-marcadas" class="contenido"></div>
+    </section>
+    <section>
+      <h2>Todas las carpetas</h2>
+      <div class="estante" id="estante"></div>
+    </section>
+    <section id="sec-instalar" hidden>
+      <h2>Llévalo en tu teléfono</h2>
+      <p id="instalar-texto">Queda como una app más y se abre también sin conexión.</p>
+      <button class="lleno" id="instalar" type="button" hidden>Instalar la app</button>
+    </section>
+  </main>
+  <footer>
+    <img src="logo-blanco.png" alt="Iglesia Cristiana Unida" width="600" height="432">
+    <div>
+      <p class="lema">“un Señor, una fe, un bautismo”</p>
+      <p>Efesios 4:5</p>
+      <p id="estado" role="status"></p>
+    </div>
+  </footer>
 </div>
-<div id="aviso" role="status"></div>
+
+<div id="lector" hidden>
+  <div class="barra">
+    <button id="b-portada" class="ico" type="button" aria-label="Volver a la portada"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p><strong id="l-titulo"></strong><span id="l-pag" role="status"></span></p>
+    <button id="compartir" class="ico" type="button" aria-label="Compartir esta canción"><svg viewBox="0 0 24 24"><path d="M12 15V3M7.5 7L12 3l4.5 4M5 12v8h14v-8"/></svg></button>
+  </div>
+  <div id="mesa">
+    <div id="libro" class="cerrado">
+      <div id="tapa-atras"></div>
+      <div class="canto" id="canto-i"></div><div class="canto" id="canto-d"></div>
+      <div id="hojas"></div>
+      <div id="vuelo" aria-hidden="true" inert></div>
+      <div id="tapa" aria-hidden="true"><span class="tapa-frente"><span class="marco"></span><span class="logo"><img class="paloma" src="paloma.svg" alt="" width="1535" height="1650"><span class="nombre">IGLESIA CRISTIANA UNIDA</span><span class="banderas"><img src="bandera-ar.svg" alt="Argentina" width="40" height="30"><img src="bandera-br.svg" alt="Brasil" width="40" height="30"><img src="bandera-cl.svg" alt="Chile" width="40" height="30"></span></span><span class="titulo">Himnario</span></span><span class="tapa-dorso"></span></div>
+    </div>
+  </div>
+  <nav id="barra" class="abajo" aria-label="Controles del himnario">
+    <button id="b-indice" type="button" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 6h2M18 12h2M18 18h2"/></svg>Índice</button>
+    <button id="b-antes" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior</button>
+    <button id="b-despues" type="button"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>Siguiente</button>
+    <button id="b-marca" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span>Marcar</span></button>
+    <button id="b-letra" type="button" aria-expanded="false" aria-controls="ajustes"><b>Aa</b>Letra</button>
+  </nav>
+  <div id="ajustes" hidden>
+    <div class="fila"><span>Tamaño de la letra</span><button id="menos" type="button" aria-label="Achicar la letra">A−</button><button id="mas" type="button" aria-label="Agrandar la letra">A+</button></div>
+    <div class="fila" role="group" aria-label="Color del papel"><span>Papel</span><button type="button" data-papel="blanco">Blanco</button><button type="button" data-papel="crema">Crema</button><button type="button" data-papel="noche">Oscuro</button></div>
+    <div class="fila" role="group" aria-label="Forma de leer"><span>Leer</span><button type="button" data-modo="hojas">Por hojas</button><button type="button" data-modo="corrido">De corrido</button></div>
+  </div>
+  <aside id="panel" aria-label="Índice" hidden>
+    <div class="p-cab"><label class="oculto" for="buscar">Buscar por número, título o letra</label><input id="buscar" type="search" placeholder="Número, título o letra" autocomplete="off" enterkeyhint="search"><button id="p-cerrar" class="ico" type="button" aria-label="Cerrar el índice"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="carpetas" role="group" aria-label="Carpetas"></div>
+    <div class="filtros"><label for="tono">Tono</label><select id="tono"></select><label for="orden">Orden</label><select id="orden"><option value="numero">Número</option><option value="titulo">Título A–Z</option></select></div>
+    <div id="lista">
+      <p id="cuenta" class="cuenta" role="status"></p>
+      <div id="canciones" class="contenido"></div>
+    </div>
+  </aside>
+  <div id="aviso" role="status"></div>
+</div>
 
 <!-- La misma conexión que usa Tonos Himnario: si cambia allá, cambia aquí. Esta app solo lee. -->
 <script src="../sheet-sync-config.js"></script>
