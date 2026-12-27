@@ -5,6 +5,7 @@ Buscador de cantos por número, tono y texto, con letra, tono numérico, nota y 
 - `docs/`: la app (sitio estático publicado con GitHub Pages).
 - `docs/papel/`: el himnario como libro de papel, una app aparte que solo lee la planilla (se publica en `/papel/`).
 - `docs/alabanzas/`: la libreta de alabanzas de la ICU Mendoza como libro de papel (se publica en `/alabanzas/`). Usa el libro de `docs/papel/` y su letra está en `alabanzas.json`.
+- `docs/material-biblico/`: Material Bíblico ICU 2027 (Escuela Dominical adultos y niños, y Mujeres de Fe, en español y portugués), una app aparte que no usa la planilla (se publica en `/material-biblico/`).
 - `apps-script/Code.gs`: servicio de Google Apps Script que lee y guarda en la planilla «base de datos tonos Gama».
 - `tests/`: pruebas (`node tests/catalog.cjs`, etc.).
 
