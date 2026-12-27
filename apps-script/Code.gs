@@ -5,6 +5,8 @@ function getSheet_(){const s=SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByN
 function read_(){const s=getSheet_();return s.getLastRow()<2?[]:s.getRange(2,1,s.getLastRow()-1,Math.min(s.getMaxColumns(),11)).getValues().filter(r=>r[0]);}
 function revision_(rows){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(rows)));}
 function listTones_(){const values=read_();return {success:true,catalogVersion:4,revision:revision_(values),rows:values.map(r=>({code:String(r[0]),folder:String(r[1]),title:String(r[2]),tone:r[3]===''?null:Number(r[3]),note:String(r[4]||''),harmony:r[5]==='Menor'?'Menor':'Mayor',updatedAt:r[6] instanceof Date?r[6].toISOString():String(r[6]||''),lyrics:String(r[7]||''),id:String(r[8]||r[0]),lyricVariants:parseVariants_(r[9]),originalCode:String(r[10]||r[0])}))};}
+// Respuesta mínima para que el himnario de papel pregunte seguido si algo cambió, sin bajar todas las canciones.
+function version_(){const cache=CacheService.getScriptCache();let r=cache.get('version');if(!r){r=revision_(read_());cache.put('version',r,5);}return {success:true,revision:r};}
 function parseVariants_(s){try{return JSON.parse(s||'[]');}catch(_){return [];}}
 // --- Protección de edición ---
 // La clave se guarda en Propiedades del script (EDIT_KEY), nunca en el código ni en la app.
@@ -24,6 +26,8 @@ function doGet(e){
   if(p.action==='status'){
    const raw=PropertiesService.getScriptProperties().getProperty('op_'+p.id);
    result=raw?JSON.parse(raw):{success:true,pending:true};
+  }else if(p.action==='version'){
+   result=version_();
   }else if(p.action==='checkKey'){
    requireKey_(p.key);result={success:true};
   }else if(p.action==='mutate'){
@@ -31,7 +35,7 @@ function doGet(e){
    const command=JSON.parse(p.payload||'{}');
    command.operationId=p.operationId;command.revision=p.revision;delete command.key;
    result=runOperation_(command);
-  }else if(p.action==='update'){requireKey_(p.key);result=legacyUpdate_(p);}
+  }else if(p.action==='update'){requireKey_(p.key);result=legacyUpdate_(p);CacheService.getScriptCache().remove('version');}
   else result=listTones_();
   return respond_(result,p.callback);
  }catch(error){return respond_({success:false,error:error.message},e&&e.parameter&&e.parameter.callback);}
@@ -47,6 +51,7 @@ function runOperation_(p){
   const props=PropertiesService.getScriptProperties(),key='op_'+p.operationId;
   const prior=props.getProperty(key);if(prior)return JSON.parse(prior);
   let result;try{result=mutate_(p);}catch(error){result={success:false,error:error.message};}
+  CacheService.getScriptCache().remove('version');
   result.operationId=p.operationId;result.receivedAt=Date.now();props.setProperty(key,JSON.stringify(result));
   const all=props.getProperties();const keys=Object.keys(all).filter(k=>k.indexOf('op_')===0)
    .sort((a,b)=>JSON.parse(all[a]).receivedAt-JSON.parse(all[b]).receivedAt);

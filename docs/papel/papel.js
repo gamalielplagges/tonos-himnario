@@ -35,13 +35,13 @@
     }).sort((a, b) => lugar(a.carpeta) - lugar(b.carpeta) || a.carpeta.localeCompare(b.carpeta) || a.codigo.localeCompare(b.codigo, 'es', {numeric: true}));
   }
 
-  function jsonp(direccion) {
+  function jsonp(accion) {
     return new Promise((bien, mal) => {
-      const nombre = 'himnarioPapel' + Date.now(), url = new URL(direccion), s = document.createElement('script');
-      url.searchParams.set('action', 'list'); url.searchParams.set('callback', nombre); url.searchParams.set('_', Date.now());
+      const nombre = 'himnarioPapel' + Date.now(), url = new URL(window.SHEET_SYNC_URL), s = document.createElement('script');
+      url.searchParams.set('action', accion); url.searchParams.set('callback', nombre); url.searchParams.set('_', Date.now());
       const fin = () => { clearTimeout(reloj); s.remove(); window[nombre] = () => {}; };
       const reloj = setTimeout(() => { fin(); mal(new Error('tiempo')); }, 25000);
-      window[nombre] = r => { fin(); r && r.success && Array.isArray(r.rows) ? bien(r.rows) : mal(new Error('respuesta')); };
+      window[nombre] = r => { fin(); r && r.success && (Array.isArray(r.rows) || r.revision) ? bien(r) : mal(new Error('respuesta')); };
       s.onerror = () => { fin(); mal(new Error('red')); };
       s.src = url; document.head.append(s);
     });
@@ -51,7 +51,8 @@
     const actual = canciones[pos.c], pedido = decodeURIComponent(location.hash.slice(1)) || guardado.leer('ultima', '');
     canciones = preparar(filas); paginas.clear();
     const i = actual ? canciones.findIndex(c => c.id === actual.id) : canciones.findIndex(c => c.codigo === pedido);
-    pos = {c: Math.max(0, i), p: actual && i >= 0 ? pos.p : 0};
+    // Si borraron la canción abierta, el libro queda en el mismo lugar.
+    pos = {c: i >= 0 ? i : actual ? Math.min(pos.c, canciones.length - 1) : 0, p: actual && i >= 0 ? pos.p : 0};
     pintarFiltros(); pintarLista(); pintar();
     if (!abierto) {
       $('abrir').textContent = i > 0 ? 'Seguir en ' + canciones[i].codigo : 'Abrir';
@@ -59,18 +60,51 @@
     }
   }
 
+  // La planilla es una sola: lo que se guarda en Tonos Himnario aparece aquí en la siguiente lectura.
+  let textoActual = '', revision = '', leyendo = false, ultimaLectura = 0;
+  let ritmo = 8000;                  // cada cuánto se pregunta si hay cambios, con el libro a la vista
+
   async function cargar() {
-    const copia = guardado.leer('canciones', null);
-    if (copia) usar(copia); else $('abrir').textContent = 'Cargando las canciones…';
-    try {
-      const filas = window.HIMNARIO_COPIA ? await (await fetch(window.HIMNARIO_COPIA)).json() : await jsonp(window.SHEET_SYNC_URL);
-      if (JSON.stringify(filas) !== JSON.stringify(copia)) { guardado.poner('canciones', filas); usar(filas); }
-      $('estado').textContent = window.HIMNARIO_COPIA ? `Vista previa con una copia de ${filas.length} canciones.` : `${filas.length} canciones, al día con la planilla.`;
-    } catch (_) {
-      $('estado').textContent = copia ? 'Sin conexión: se muestran las canciones guardadas en este dispositivo.' : '';
-      if (!copia) $('abrir').textContent = 'No se pudieron cargar las canciones. Toca para reintentar.';
+    if (leyendo) return;
+    leyendo = true; ultimaLectura = Date.now();
+    if (!canciones.length) {
+      const copia = guardado.leer('canciones', null);
+      if (copia) { textoActual = JSON.stringify(copia); usar(copia); } else $('abrir').textContent = 'Cargando las canciones…';
     }
+    try {
+      let r;
+      if (window.HIMNARIO_COPIA) r = {rows: await (await fetch(window.HIMNARIO_COPIA)).json()};
+      else {
+        // Primero la pregunta liviana. Un servicio sin «version» contesta con la lista completa: sirve igual, pero se pregunta menos.
+        r = await jsonp(revision ? 'version' : 'list');
+        if (revision) ritmo = r.rows ? 60000 : 8000;
+        if (!r.rows && r.revision !== revision) r = await jsonp('list');
+      }
+      const filas = r.rows || JSON.parse(textoActual);
+      revision = r.revision || revision || 'sin-revision';
+      const texto = JSON.stringify(filas);
+      if (texto !== textoActual) {
+        while (giro || dedo) await new Promise(r => setTimeout(r, 200));     // no cambiar la hoja mientras se da vuelta
+        textoActual = texto; guardado.poner('canciones', filas);
+        const lugar = lista.scrollTop; usar(filas); lista.scrollTop = lugar;
+      }
+      const hora = new Date().toLocaleTimeString('es', {hour: '2-digit', minute: '2-digit'});
+      $('estado').textContent = window.HIMNARIO_COPIA ? `Vista previa con una copia de ${filas.length} canciones.` : `${filas.length} canciones, al día con la planilla a las ${hora}.`;
+    } catch (_) {
+      ritmo = 30000;
+      $('estado').textContent = canciones.length ? 'Sin conexión: se muestran las canciones guardadas en este dispositivo.' : '';
+      if (!canciones.length) $('abrir').textContent = 'No se pudieron cargar las canciones. Toca para reintentar.';
+    } finally { leyendo = false; }
   }
+
+  function refrescar(minimo) {
+    if (!window.HIMNARIO_COPIA && document.visibilityState === 'visible' && Date.now() - ultimaLectura >= minimo) cargar();
+  }
+  document.addEventListener('visibilitychange', () => refrescar(2000));
+  window.addEventListener('online', () => refrescar(0));
+  // En el mismo navegador, Tonos Himnario deja una señal al guardar un tono: se lee al instante.
+  window.addEventListener('storage', e => { if (/^tonos-himnario-(correcciones|armonias)/.test(e.key || '')) refrescar(0); });
+  setInterval(() => refrescar(ritmo), 2000);
 
   /* ---------- Composición de las hojas ---------- */
   function medir() {

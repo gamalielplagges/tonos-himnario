@@ -37,7 +37,11 @@
     <button id="tapa" type="button" aria-label="Abrir el himnario">
       <span class="tapa-frente">
         <span class="marco"></span>
-        <span class="etiqueta"><img src="logo.png" alt="Iglesia Cristiana Unida. Un Señor, una fe, un bautismo. Efesios 4:5" width="360" height="360"></span>
+        <span class="logo">
+          <img class="paloma" src="paloma.svg" alt="" width="1535" height="1650">
+          <span class="nombre">IGLESIA CRISTIANA UNIDA</span>
+          <span class="banderas"><img src="bandera-ar.svg" alt="Argentina" width="40" height="30"><img src="bandera-br.svg" alt="Brasil" width="40" height="30"><img src="bandera-cl.svg" alt="Chile" width="40" height="30"></span>
+        </span>
         <span class="titulo">Himnario</span>
         <span id="abrir" class="abrir">Abrir</span>
       </span>
@@ -60,7 +64,8 @@
   <p id="estado" role="status"></p>
 </div>
 
-<script src="config.js"></script>
+<!-- La misma conexión que usa Tonos Himnario: si cambia allá, cambia aquí. Esta app solo lee. -->
+<script src="../sheet-sync-config.js"></script>
 <script src="letra.js"></script>
 <script src="papel.js"></script>
 </body>
