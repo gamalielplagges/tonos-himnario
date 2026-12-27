@@ -44,7 +44,7 @@ button{cursor:pointer}
 /* La curva del papel al entrar en el lomo */
 .hoja::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#141c2e55 0,#141c2e22 2%,#141c2e0c 7%,#fff0 15%,#fff1 40%,#fff0 70%,#141c2e12)}
 .hoja.izquierda::after{transform:scaleX(-1)}
-:not(.doble)>#hojas .hoja::after,:not(.doble)>#indice::after{background:linear-gradient(90deg,#141c2e40 0,#141c2e14 2.5%,#fff0 9%,#fff0 70%,#141c2e10)}
+:not(.doble)>:is(#hojas,#vuelo) .hoja::after,:not(.doble)>#indice::after{background:linear-gradient(90deg,#141c2e40 0,#141c2e14 2.5%,#fff0 9%,#fff0 70%,#141c2e10)}
 
 /* Con letra muy grande en una pantalla muy chica, un título largo puede no caber: esa hoja se desliza. */
 .cuerpo{overflow:hidden auto;scrollbar-width:thin;position:absolute;inset:var(--m-alto) var(--m-lado) var(--m-bajo);font:400 var(--letra)/1.38 var(--serif)}
@@ -72,16 +72,13 @@ button{cursor:pointer}
 /* Cinta marcadora */
 .cinta{position:absolute;top:0;right:calc(var(--m-lado) + 16px);width:18px;height:var(--m-alto);background:linear-gradient(90deg,#8d1f2a,#b93543 45%,#8d1f2a);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);z-index:2}
 
-/* Hoja en movimiento: se dobla desde la esquina que se toma */
-.dorso,.borde{left:0;transform-origin:0 0;border-radius:0}
-.dorso{background:url(grano.png),var(--papel-dorso)}
-.dorso.sola::after{display:none}
-.dorso.sola>.cuerpo,.dorso.sola>.pie{transform:scaleX(-1);transform-origin:calc(var(--w) / 2 - var(--m-lado));opacity:.1}
-.borde{background:#0e1526;opacity:.2}.borde::after{display:none}
-.velo{position:absolute;top:0;left:var(--x);width:var(--w);height:var(--h);overflow:hidden;pointer-events:none}
-.sombra,.pliegue{position:absolute;left:0;top:0;width:100px;transform-origin:0 0;pointer-events:none;z-index:1}
-.sombra{background:linear-gradient(90deg,#0e152680,#0e15262e 35%,#0000)}
-.pliegue{background:linear-gradient(90deg,#0e15264d,#0e152614 14%,#fff8 38%,#0e152614 75%,#0000)}
+/* Hojas en el aire: hojeo.js las dibuja en un lienzo del tamaño de la ventana */
+#vuelo{position:absolute;inset:0;z-index:4;pointer-events:none}
+#vuelo canvas{position:absolute;max-width:none}
+.velo{position:absolute;top:0;left:var(--x);width:var(--w);height:var(--h);overflow:hidden}
+.velo.izq{left:0}
+.velo i{position:absolute;top:0;left:0;width:0;height:100%;transform-origin:0 0;opacity:0}
+.velo i::before{content:'';position:absolute;top:0;bottom:0;right:calc(var(--w) * -.16);width:calc(var(--w) * 1.6);background:linear-gradient(270deg,#0e152600,#0e152624 5%,#0e152666 13%,#0e1526a6 26%)}
 
 /* Índice */
 #indice{display:flex;flex-direction:column;z-index:3}
