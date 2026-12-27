@@ -124,8 +124,8 @@
   }
 
   function encabezado(c) {
-    const tono = c.tono === null ? '<div class="nota">Sin tono registrado</div>' : `<div class="nota">${esc(NOTAS[c.tono])} ${c.menor ? 'Menor' : 'Mayor'}</div>`;
-    return `<header class="encabezado"><div><div class="codigo"><b>${esc(c.codigo)}</b> ${esc(CARPETAS[c.carpeta] || c.carpeta)}</div><h2>${esc(c.titulo)}</h2>${tono}</div>${c.tono === null ? '' : `<div class="sello" aria-label="Tono ${signo(c.tono)}">${signo(c.tono)}</div>`}</header>`;
+    const tono = c.tono === null ? '<div class="nota">Sin tono registrado</div>' : `<div class="nota">${esc(NOTAS[c.tono])} ${c.menor ? 'Menor' : 'Mayor'} <span aria-label="Tono ${signo(c.tono)}">(${signo(c.tono)})</span></div>`;
+    return `<header class="encabezado"><div><div class="codigo"><b>${esc(c.codigo)}</b> ${esc(CARPETAS[c.carpeta] || c.carpeta)}</div><h2>${esc(c.titulo)}</h2>${tono}</div></header>`;
   }
 
   function estrofaHTML(e, desde, hasta) {

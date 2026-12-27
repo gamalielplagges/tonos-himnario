@@ -7,6 +7,8 @@
     <meta name="description" content="Buscador de himnos por número, tono o texto en títulos y letras, con tono y armonía Mayor o Menor editables." />
     <title>Tonos Himnario</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="tema.css" />
+    <script src="tema.js"></script>
   </head>
   <body>
     <main class="app-shell">
@@ -121,6 +123,13 @@
           <button id="merge-song" type="button" class="edit-button">Fusionar canciones</button>
           <button id="duplicate-review" type="button" class="edit-button">Posibles repetidas</button>
           <button id="catalog-connection" type="button" class="edit-button" hidden>Conexión</button>
+          <label class="theme-picker">Apariencia
+            <select id="theme-select">
+              <option value="blanco">Blanco</option>
+              <option value="crema">Crema</option>
+              <option value="oscuro">Oscuro</option>
+            </select>
+          </label>
           <button id="editor-login" type="button" class="editor-login">Modo edición</button>
         </div>
         <p id="sync-status" class="sync-status" aria-live="polite" hidden></p>
