@@ -3,6 +3,7 @@
 Buscador de cantos por número, tono y texto, con letra, tono numérico, nota y armonía.
 
 - `docs/`: la app (sitio estático publicado con GitHub Pages).
+- `docs/papel/`: el himnario como libro de papel, una app aparte que solo lee la planilla (se publica en `/papel/`).
 - `apps-script/Code.gs`: servicio de Google Apps Script que lee y guarda en la planilla «base de datos tonos Gama».
 - `tests/`: pruebas (`node tests/catalog.cjs`, etc.).
 
