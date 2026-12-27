@@ -8,7 +8,10 @@
 
   function apply(on) {
     document.body.classList.toggle('editor', on);
-    button.textContent = on ? 'Salir de edición' : 'Modo edición';
+    const label = button.querySelector('.nav-label') || button;
+    label.textContent = on ? 'Salir' : 'Editar';
+    button.setAttribute('aria-label', on ? 'Salir del modo edición' : 'Entrar al modo edición');
+    button.classList.toggle('active', on);
   }
 
   function check(key) {

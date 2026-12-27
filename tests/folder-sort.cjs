@@ -40,7 +40,7 @@ vm.createContext(context);
 vm.runInContext(fs.readFileSync('docs/app.js', 'utf8'), context);
 
 function positions(html) {
-  return ['H001', 'H002', 'H010'].map((code) => html.indexOf(`>${code}</button>`));
+  return ['H001', 'H002', 'H010'].map((code) => html.indexOf(`data-open="${code}"`));
 }
 
 function showFolder(order) {
@@ -62,6 +62,7 @@ html = showFolder('tone-asc');
 at = positions(html);
 assert(at[0] < at[2] && at[2] < at[1]);
 assert(html.includes('-5 · Sol · Mayor'));
+assert(html.includes('<b>-5</b><span>Sol Mayor</span>'));
 assert(html.includes('Sin tono · Mayor'));
 
 html = showFolder('title-asc');
