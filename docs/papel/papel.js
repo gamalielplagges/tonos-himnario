@@ -224,7 +224,8 @@
     $('b-marca').setAttribute('aria-pressed', marcada);
     $('b-marca').lastChild.textContent = marcada ? 'Marcada' : 'Marcar';
     const fuera = !abierto || (enIndice && !doble);
-    $('b-portada').disabled = !abierto; $('compartir').disabled = fuera;
+    $('b-portada').hidden = !abierto; $('b-apps').hidden = abierto;      // en la portada, ese lugar lleva a las otras apps
+    $('compartir').disabled = fuera;
     $('b-antes').disabled = fuera; $('b-despues').disabled = fuera || !destino(1);
     $('b-marca').disabled = fuera; $('b-indice').disabled = !canciones.length;
     if (abierto) {
@@ -411,6 +412,7 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
   }
   $('b-portada').addEventListener('click', cerrar);
+  $('b-apps').addEventListener('click', () => window.AppsICU?.abrir());
   $('tapa').addEventListener('click', () => abrir(pos.c === 0));
   $('b-indice').addEventListener('click', () => {
     if (!abierto) return abrir(true);

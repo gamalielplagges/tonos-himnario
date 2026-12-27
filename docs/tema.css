@@ -34,11 +34,15 @@
   & .tone-results-heading { background: #14273f; }
   & .tone-results-heading :is(.tone-results-kicker, strong) { color: #e9dcc1; }
   & input::placeholder { color: #8b97a5; }
-  & button:not(.search-tab, .edit-button, .cancel-button, .back-button, .editor-login, .text-result-link, [data-close]) { background: #24609a; border-color: #24609a; color: #fff; }
+  & button:not(.search-tab, .edit-button, .cancel-button, .back-button, .editor-login, .text-result-link, .apps-icu-btn, .cerrar, [data-close]) { background: #24609a; border-color: #24609a; color: #fff; }
   & .sync-status:not(.error) { background: #16291d; border-color: #2f5a3e; color: #a5d9b5; }
   & .sync-status.error { border-color: #5f5130; color: #e8cb8b; }
   & .search-tab.active { background: #35506e; color: #fff; }
   & .catalog-dialog button[data-close] { border-color: var(--borde); }
+  & .brand-apps { color: var(--navy); }
+  & .apps-icu { background: var(--paper); color: var(--ink); }
+  & .apps-icu :is(a:hover, a:focus-visible, a[aria-current]) { background: var(--suave); }
+  & .apps-icu .cerrar { border-color: var(--borde); }
   & #manage-error, & .auth-dialog .auth-error { color: #ffab95; }
   & .catalog-dialog a { color: var(--blue); }
 }

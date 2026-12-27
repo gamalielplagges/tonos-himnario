@@ -88,7 +88,8 @@ button{cursor:pointer}
 .doble #indice{left:0;border-radius:4px 1px 1px 4px}
 .doble #indice::after{transform:scaleX(-1)}
 .indice-cabeza{padding:20px var(--m-lado) 10px;border-bottom:1px solid var(--linea)}
-#indice h2{margin:0 0 8px;font:700 32px/1.05 var(--serif);color:var(--azul)}
+.indice-titulo{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;color:var(--azul)}
+#indice h2{margin:0;font:700 32px/1.05 var(--serif);color:var(--azul)}
 #buscar{width:100%;height:46px;padding:0 2px;border:0;border-bottom:2px solid var(--azul);border-radius:0;background:none;font-size:18px;outline-offset:4px;-webkit-appearance:none;appearance:none}
 #buscar::placeholder{color:var(--tenue);opacity:1}
 #carpetas{display:flex;gap:4px;overflow-x:auto;margin:10px calc(var(--m-lado) * -1) 0;padding:3px var(--m-lado);scrollbar-width:none}
@@ -148,3 +149,6 @@ button{cursor:pointer}
 @media (max-width:360px){#barra{gap:0;padding-inline:2px}#barra button{font-size:12px}}
 @media (hover:hover){#barra button:hover:enabled{background:#00000014}#lista button:hover .t{color:var(--azul)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root[data-papel=noche] .apps-icu{background:var(--papel);color:var(--tinta)}
+:root[data-papel=noche] .apps-icu :is(a:hover,a:focus-visible,a[aria-current]){background:#ffffff14}
+:root[data-papel=noche] .apps-icu .cerrar{border-color:var(--linea)}
