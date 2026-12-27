@@ -1,0 +1,17 @@
+/* La libreta de Mendoza: el mismo libro del himnario (../papel/papel.css), en tela color vino. */
+:root{--mesa:#3a0f1c;--tinta:#2b1a20;--tenue:#6b5a60;--linea:#e0d6d9;--azul:#6a1a30;--lleno:#6a1a30;--canto2:#c4b2b7;--tela:#6d1b32}
+:root[data-papel=crema]{--tenue:#6a5b45;--linea:#cdbd9c;--canto2:#bfae8d}
+:root[data-papel=noche]{--mesa:#1c080f;--papel:#2a2023;--papel-dorso:#231a1d;--tinta:#eee6e8;--tenue:#b8a7ac;--linea:#4b3b40;--azul:#f0b3c1;--lleno:#8a2b46;--canto:#4c3c41;--canto2:#231a1d;--tela:#4f1324}
+.lleno{color:#3a0f1c}
+.contenido mark{color:#2b1a20}
+.contenido button{grid-template-columns:auto minmax(0,1fr)}
+.contenido .r{grid-column:2}
+#aviso{background:#2b1a20}
+h1{font-size:clamp(40px,5.6vw,70px)}
+.rotulos{display:grid;justify-items:center;gap:calc(var(--u) * .045)}
+.titulo{font-size:calc(var(--u) * .15)}
+.lugar{font:700 calc(var(--u) * .042)/1 Montserrat,'Arial Black',sans-serif;letter-spacing:.24em;margin-right:-.24em}
+.estante{grid-template-columns:repeat(auto-fill,minmax(150px,210px))}
+/* Cada coro de un medley, separado por una raya como en la libreta */
+.parte{border-top:1px solid var(--linea);padding-top:.72em}
+@media(max-width:760px){.estante{grid-template-columns:repeat(2,minmax(0,1fr))}}

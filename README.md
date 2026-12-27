@@ -4,6 +4,7 @@ Buscador de cantos por número, tono y texto, con letra, tono numérico, nota y 
 
 - `docs/`: la app (sitio estático publicado con GitHub Pages).
 - `docs/papel/`: el himnario como libro de papel, una app aparte que solo lee la planilla (se publica en `/papel/`).
+- `docs/alabanzas/`: la libreta de alabanzas de la ICU Mendoza como libro de papel (se publica en `/alabanzas/`). Usa el libro de `docs/papel/` y su letra está en `alabanzas.json`.
 - `apps-script/Code.gs`: servicio de Google Apps Script que lee y guarda en la planilla «base de datos tonos Gama».
 - `tests/`: pruebas (`node tests/catalog.cjs`, etc.).
 
@@ -16,5 +17,5 @@ Tras 10 intentos fallidos, el servicio bloquea nuevos intentos por 15 minutos.
 
 ## Datos
 
-La planilla es el archivo madre. Este repositorio no guarda canciones; la app las lee en vivo.
+La planilla es el archivo madre. Este repositorio no guarda canciones; la app las lee en vivo. La excepción es la libreta de Mendoza (`docs/alabanzas/alabanzas.json`).
 `tests/fixtures/data.js` es solo un conjunto de prueba antiguo.
