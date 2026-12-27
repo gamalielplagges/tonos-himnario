@@ -7,7 +7,8 @@
     {id: 'tonos', nombre: 'Tonos Himnario', detalle: 'Buscar cantos por número, tono o letra', url: BASE + '/tonos-himnario/'},
     {id: 'papel', nombre: 'Himnario de papel', detalle: 'Leer los cantos como un libro', url: BASE + '/tonos-himnario/papel/'},
     {id: 'alabanzas', nombre: 'Libreta de alabanzas', detalle: 'Las alabanzas de la ICU Mendoza, Argentina', url: BASE + '/tonos-himnario/alabanzas/'},
-    {id: 'revista', nombre: 'Revista Unidos', detalle: 'La revista de la Iglesia Cristiana Unida', url: BASE + '/revista-unidos/'}
+    {id: 'revista', nombre: 'Revista Unidos', detalle: 'La revista de la Iglesia Cristiana Unida', url: BASE + '/revista-unidos/'},
+    {id: 'biblico', nombre: 'Material Bíblico ICU', detalle: 'Escuela Dominical y Mujeres de Fe 2027', url: BASE + '/tonos-himnario/material-biblico/'}
   ];
   const actual = document.currentScript && document.currentScript.dataset.app || '';
   const css = '.apps-icu-btn{width:auto;white-space:nowrap;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:600 14px/1 system-ui,sans-serif;cursor:pointer}' +
