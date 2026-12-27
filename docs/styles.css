@@ -412,3 +412,11 @@ body:not(.editor) .tone-editor { display: none !important; }
 .auth-dialog .auth-error { color: #b3261e; min-height: 1.4em; margin: 4px 0 0; }
 .catalog-toolbar .editor-login { background: transparent; color: inherit; border: 1px solid currentColor; opacity: .75; font-size: 14px; padding: 8px 14px; width: auto; min-height: 40px; }
 body.editor .catalog-toolbar .editor-login { opacity: 1; }
+
+/* Botón «Apps ICU» en la cabecera */
+.brand-apps { margin-left: auto; align-self: flex-start; color: #10243d; }
+@media (max-width: 600px) {
+  .brand { flex-wrap: wrap; }
+  .brand-apps { order: 3; flex: 1 0 100%; display: flex; justify-content: flex-end; margin: 4px 0 0; }
+  .brand-apps .apps-icu-btn { min-height: 36px; padding: 6px 12px; font-size: 13px; }
+}

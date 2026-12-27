@@ -78,8 +78,40 @@
   refreshFolders();
   window.CatalogManager.init({songs: () => hymns.map(h => ({...h, tone:correctionFor(h), harmony:harmonyFor(h)})), folders:()=>folders, toneNames, jsonp, refresh:syncFromSheet});
   updateCatalogCount();
+  const cachedCatalogKey = 'tonos-himnario-catalogo-v1';
+  let cachedCatalogDate = loadCachedCatalog();
   syncFromSheet();
   window.addEventListener('online', syncFromSheet);
+
+  // Copia de las canciones en este equipo, para abrir la app sin señal.
+  function loadCachedCatalog() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(cachedCatalogKey) || 'null');
+      if (!saved || !saved.payload || !Array.isArray(saved.payload.rows) || hymns.length) return '';
+      applyCatalog(saved.payload);
+      if (searchMode === 'number') search();
+      return saved.savedAt || '';
+    } catch (_) {
+      return '';
+    }
+  }
+
+  function saveCachedCatalog(payload) {
+    try {
+      localStorage.setItem(cachedCatalogKey, JSON.stringify({savedAt: new Date().toISOString(), payload}));
+    } catch (_) {}
+  }
+
+  function applyCatalog(payload) {
+    catalogV2 = Number(payload.catalogVersion) >= 2;
+    window.CatalogManager.setRemote(payload);
+    if (catalogV2) {
+      const catalog = payload.rows.map(row => ({number:row.code, folder:row.folder, title:row.title, tone:row.tone, id:row.id, lyrics:row.lyrics, lyricVariants:row.lyricVariants || [], originalCode:row.originalCode}));
+      hymns.splice(0,hymns.length,...catalog);
+      refreshFolders();
+      updateCatalogCount();
+    }
+  }
 
   function loadCorrections() {
     try {
@@ -218,14 +250,9 @@
       const payload = await jsonp({ action: 'list' });
       if (!Array.isArray(payload.rows)) throw new Error('Respuesta de catálogo inválida');
       const remoteRows = payload.rows;
-      catalogV2 = Number(payload.catalogVersion) >= 2;
-      window.CatalogManager.setRemote(payload);
-      if (catalogV2) {
-        const catalog = remoteRows.map(row => ({number:row.code, folder:row.folder, title:row.title, tone:row.tone, id:row.id, lyrics:row.lyrics, lyricVariants:row.lyricVariants || [], originalCode:row.originalCode}));
-        hymns.splice(0,hymns.length,...catalog);
-        refreshFolders();
-        updateCatalogCount();
-      }
+      applyCatalog(payload);
+      saveCachedCatalog(payload);
+      cachedCatalogDate = '';
       const migrations = [];
 
       remoteRows.forEach(function (row) {
@@ -255,7 +282,12 @@
       if (searchMode === 'tone') searchByTone();
       if (searchMode === 'text') searchByText();
     } catch (_) {
-      setSyncStatus('Trabajando sin conexión; se sincronizará más adelante', true);
+      if (cachedCatalogDate) {
+        const when = new Date(cachedCatalogDate);
+        setSyncStatus(`Sin señal: mostrando las canciones guardadas el ${when.toLocaleDateString('es-CL')} a las ${when.toLocaleTimeString('es-CL', {hour: '2-digit', minute: '2-digit'})}`, true);
+      } else {
+        setSyncStatus('Trabajando sin conexión; se sincronizará más adelante', true);
+      }
     } finally {
       syncing = false;
     }
