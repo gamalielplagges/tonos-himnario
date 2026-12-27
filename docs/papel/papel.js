@@ -15,7 +15,7 @@
   let pos = {c: 0, p: 0};            // canción y hoja dentro de la canción
   let enIndice = false, abierto = false, giro = null, filtro = 'H', limite = 300;
   let letra = guardado.leer('letra', 19);
-  let papel = guardado.leer('papel', 'crema');
+  let papel = guardado.leer('hoja', 'blanco');      // la clave antigua, «papel», guardaba crema sin que nadie la eligiera
   let corrido = guardado.leer('corrido', false);   // la canción completa en una sola hoja que se desliza
   const marcas = new Set(guardado.leer('marcas', []));
   const paginas = new Map();         // id de canción → hojas ya compuestas
@@ -464,7 +464,7 @@
   $('b-letra').addEventListener('click', () => ajustar($('ajustes').hidden));
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#ajustes,#b-letra')) ajustar(false); });
   function ponerPapel(p) {
-    papel = p; document.documentElement.dataset.papel = p; guardado.poner('papel', p);
+    papel = p; document.documentElement.dataset.papel = p; guardado.poner('hoja', p);
     document.querySelectorAll('[data-papel]:not(html)').forEach(b => b.setAttribute('aria-pressed', b.dataset.papel === p));
     document.querySelector('[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--mesa').trim();
   }

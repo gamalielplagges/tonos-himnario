@@ -7,12 +7,12 @@
 
 :root{
   color-scheme:light;
-  --mesa:#cbbca3;--mesa-tinta:#3a2f20;
-  --papel:#f5ecd8;--papel-dorso:#efe4cc;--tinta:#2a2520;--tenue:#75664f;--linea:#cdbd9c;
-  --azul:#1b3f73;--tela:#1c3c6b;--tela-honda:#122a4e;--oro:#d8b25a;--oro-hondo:#8a6416;
+  --mesa:#c6cad1;--mesa-tinta:#232a38;
+  --papel:#fefefe;--papel-dorso:#f4f5f7;--tinta:#1f2430;--tenue:#5c6473;--linea:#cfd3db;
+  --azul:#1b3f73;--tela:#1c3c6b;--tela-honda:#122a4e;--oro:#d8b25a;--oro-hondo:#80590d;
   --letra:19px;--serif:Alegreya,'Iowan Old Style',Georgia,serif;--sans:'Alegreya Sans',Candara,system-ui,sans-serif;
 }
-:root[data-papel=blanco]{--mesa:#c9c8c4;--papel:#fcfaf4;--papel-dorso:#f3f0e7;--tenue:#69645a;--linea:#d3cfc3}
+:root[data-papel=crema]{--mesa:#cbbca3;--mesa-tinta:#3a2f20;--papel:#f5ecd8;--papel-dorso:#efe4cc;--tinta:#2a2520;--tenue:#75664f;--linea:#cdbd9c;--oro-hondo:#8a6416}
 :root[data-papel=noche]{color-scheme:dark;--mesa:#14110d;--mesa-tinta:#cfc2a8;--papel:#29241c;--papel-dorso:#231e17;--tinta:#e9dec7;--tenue:#ab9d84;--linea:#4b4232;--azul:#a9c4ec;--tela:#16305a;--tela-honda:#0c1c37;--oro-hondo:#dcb963}
 
 *{box-sizing:border-box;min-width:0;font-variant-numeric:lining-nums!important}
@@ -42,9 +42,9 @@ button{cursor:pointer}
 .hoja{position:absolute;top:0;left:var(--x);width:var(--w);height:var(--h);overflow:hidden;background:url(grano.png),var(--papel);border-radius:1px 4px 4px 1px}
 .hoja.izquierda{left:0;border-radius:4px 1px 1px 4px}
 /* La curva del papel al entrar en el lomo */
-.hoja::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#3a270c55 0,#3a270c22 2%,#3a270c0c 7%,#fff0 15%,#fff1 40%,#fff0 70%,#3a270c12)}
+.hoja::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#141c2e55 0,#141c2e22 2%,#141c2e0c 7%,#fff0 15%,#fff1 40%,#fff0 70%,#141c2e12)}
 .hoja.izquierda::after{transform:scaleX(-1)}
-:not(.doble)>#hojas .hoja::after,:not(.doble)>#indice::after{background:linear-gradient(90deg,#3a270c40 0,#3a270c14 2.5%,#fff0 9%,#fff0 70%,#3a270c10)}
+:not(.doble)>#hojas .hoja::after,:not(.doble)>#indice::after{background:linear-gradient(90deg,#141c2e40 0,#141c2e14 2.5%,#fff0 9%,#fff0 70%,#141c2e10)}
 
 /* Con letra muy grande en una pantalla muy chica, un título largo puede no caber: esa hoja se desliza. */
 .cuerpo{overflow:hidden auto;scrollbar-width:thin;position:absolute;inset:var(--m-alto) var(--m-lado) var(--m-bajo);font:400 var(--letra)/1.38 var(--serif)}
@@ -79,11 +79,11 @@ button{cursor:pointer}
 .dorso{background:url(grano.png),var(--papel-dorso)}
 .dorso.sola::after{display:none}
 .dorso.sola>.cuerpo,.dorso.sola>.pie{transform:scaleX(-1);transform-origin:calc(var(--w) / 2 - var(--m-lado));opacity:.1}
-.borde{background:#1d1204;opacity:.2}.borde::after{display:none}
+.borde{background:#0e1526;opacity:.2}.borde::after{display:none}
 .velo{position:absolute;top:0;left:var(--x);width:var(--w);height:var(--h);overflow:hidden;pointer-events:none}
 .sombra,.pliegue{position:absolute;left:0;top:0;width:100px;transform-origin:0 0;pointer-events:none;z-index:1}
-.sombra{background:linear-gradient(90deg,#1d120480,#1d12042e 35%,#0000)}
-.pliegue{background:linear-gradient(90deg,#1d12044d,#1d120414 14%,#fff8 38%,#1d120414 75%,#0000)}
+.sombra{background:linear-gradient(90deg,#0e152680,#0e15262e 35%,#0000)}
+.pliegue{background:linear-gradient(90deg,#0e15264d,#0e152614 14%,#fff8 38%,#0e152614 75%,#0000)}
 
 /* Índice */
 #indice{display:flex;flex-direction:column;z-index:3}
