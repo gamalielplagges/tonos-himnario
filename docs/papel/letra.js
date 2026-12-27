@@ -34,6 +34,17 @@
     return String(valor || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   }
 
-  const api = {estrofas, normalizar};
+  // Sin tildes y con el mismo largo, para marcar la coincidencia en el texto original.
+  const llano = s => [...s].map(c => (c.normalize('NFD')[0].toLowerCase()[0] || c)).join('');
+  // Parte una línea en [antes, coincidencia, después]; la coincidencia empieza en el comienzo de una palabra.
+  function hallar(texto, busca) {
+    if (!busca) return null;
+    const m = llano(texto).match(new RegExp('(^|[^a-z0-9])(' + busca.split(' ').join('[^a-z0-9]+') + ')'));
+    if (!m) return null;
+    const letras = [...texto], i = m.index + m[1].length, f = i + m[2].length;
+    return [letras.slice(0, i).join(''), letras.slice(i, f).join(''), letras.slice(f).join('')];
+  }
+
+  const api = {estrofas, normalizar, hallar};
   if (typeof module !== 'undefined') module.exports = api; else raiz.Letra = api;
 })(this);

@@ -1,0 +1,52 @@
+/* Apariencias crema y oscura. El blanco es styles.css sin cambios; se cargan después de esa hoja. */
+.theme-picker { display: flex; align-items: center; gap: 10px; margin: 0; }
+.theme-picker select { width: auto; min-height: 40px; }
+
+[data-tema=crema] {
+  --cream: #f3ead6; --paper: #fbf5e7; --line: #dccfb2; --muted: #6b5f4a; --gold: #85600f; --gold-pale: #dfcda3;
+  --campo: #fffaf0; --borde: #cdbd9c; --suave: #eee2c8; --fila: #f6eedb; --aviso: #f3e6c4; --fondo-nav: rgba(243, 234, 214, .96);
+}
+[data-tema=oscuro] {
+  color-scheme: dark;
+  --navy: #e6eaf1; --navy-soft: #c6cfdb; --ink: #e6eaf1; --blue: #8dbdec; --gold: #d2ac5c; --gold-pale: #54492f;
+  --cream: #151a21; --paper: #1d242d; --muted: #a0acba; --line: #333d49; --shadow: 0 22px 55px rgba(0, 0, 0, .5);
+  --campo: #12171d; --borde: #465362; --suave: #232c37; --fila: #212933; --aviso: #302a1c; --fondo-nav: rgba(21, 26, 33, .96);
+}
+
+:is([data-tema=crema], [data-tema=oscuro]) {
+  & :is(.search-tabs, footer, .tone-editor, .renumber-list, .merge-note) { background: var(--suave); }
+  & :is(.tone-result-item, .duplicate-list li):nth-child(even), & .merge-summary { background: var(--fila); }
+  & :is(input, select, .catalog-dialog textarea),
+  & .catalog-dialog :is(input:not([type=checkbox]), select, textarea) { background: var(--campo); color: var(--navy); border-color: var(--borde); }
+  & input:focus { border-color: var(--gold); }
+  & .text-result-link { background: var(--paper); }
+  & :is(.text-result-link, .back-button, .edit-button, .cancel-button, .search-tab:not(.active)):hover { background: var(--suave); }
+  & :is(.edit-button, .cancel-button, .tone-editor .cancel-button, .empty-state, .not-found) { border-color: var(--borde); }
+  & :is(.tone-result-harmony, .combine-result, .merge-warning, .sync-status.error) { background: var(--aviso); }
+  & :is(.catalog-dialog, .auth-dialog) { background: var(--paper); color: var(--ink); }
+  & .catalog-dialog button[data-close] { background: transparent; color: var(--navy); }
+  & .harmony-line { border-top-color: var(--line); }
+}
+[data-tema=oscuro] {
+  &, & body { background: #0e1319; }
+  & .app-shell { border-color: #2a333e; }
+  & .brand-logo { content: url(logo-blanco.png); }          /* sobre fondo oscuro, el logo oficial va solo en blanco */
+  & .tone-results-heading { background: #14273f; }
+  & .tone-results-heading :is(.tone-results-kicker, strong) { color: #e9dcc1; }
+  & input::placeholder { color: #8b97a5; }
+  & button:not(.search-tab, .edit-button, .cancel-button, .back-button, .editor-login, .text-result-link, .apps-icu-btn, .cerrar, [data-close]) { background: #24609a; border-color: #24609a; color: #fff; }
+  & .sync-status:not(.error) { background: #16291d; border-color: #2f5a3e; color: #a5d9b5; }
+  & .sync-status.error { border-color: #5f5130; color: #e8cb8b; }
+  & .search-tab.active { background: #35506e; color: #fff; }
+  & .catalog-dialog button[data-close] { border-color: var(--borde); }
+  & .brand-apps { color: var(--navy); }
+  & .apps-icu { background: var(--paper); color: var(--ink); }
+  & .apps-icu :is(a:hover, a:focus-visible, a[aria-current]) { background: var(--suave); }
+  & .apps-icu .cerrar { border-color: var(--borde); }
+  & #manage-error, & .auth-dialog .auth-error { color: #ffab95; }
+  & .catalog-dialog a { color: var(--blue); }
+}
+@media (max-width: 520px) {
+  :is([data-tema=crema], [data-tema=oscuro]) .view-navigation { background: var(--fondo-nav); }
+  :is([data-tema=crema], [data-tema=oscuro]) body { background: var(--cream); }
+}

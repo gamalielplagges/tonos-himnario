@@ -15,7 +15,8 @@
   let pos = {c: 0, p: 0};            // canción y hoja dentro de la canción
   let enIndice = false, abierto = false, giro = null, filtro = 'H', limite = 300;
   let letra = guardado.leer('letra', 19);
-  let papel = guardado.leer('papel', 'crema');
+  let papel = guardado.leer('hoja', 'blanco');      // la clave antigua, «papel», guardaba crema sin que nadie la eligiera
+  let corrido = guardado.leer('corrido', false);   // la canción completa en una sola hoja que se desliza
   const marcas = new Set(guardado.leer('marcas', []));
   const paginas = new Map();         // id de canción → hojas ya compuestas
 
@@ -30,7 +31,7 @@
       const n = f.tone === null || f.tone === '' || f.tone === undefined ? null : Number(f.tone);
       const c = {id: String(f.id || f.code), codigo: String(f.code), carpeta: String(f.folder), titulo: String(f.title || 'Sin título'), tono: n in NOTAS ? n : null, menor: f.harmony === 'Menor', letra: String(f.lyrics || '')};
       c.nCodigo = Letra.normalizar(c.codigo); c.nTitulo = Letra.normalizar(c.titulo);
-      c.nTodo = Letra.normalizar([c.letra, ...(f.lyricVariants || []).map(v => v.title + ' ' + v.lyrics)].join(' '));
+      c.nTodo = ' ' + Letra.normalizar([c.letra, ...(f.lyricVariants || []).map(v => v.title + ' ' + v.lyrics)].join(' '));
       return c;
     }).sort((a, b) => lugar(a.carpeta) - lugar(b.carpeta) || a.carpeta.localeCompare(b.carpeta) || a.codigo.localeCompare(b.codigo, 'es', {numeric: true}));
   }
@@ -123,8 +124,8 @@
   }
 
   function encabezado(c) {
-    const tono = c.tono === null ? '<div class="nota">Sin tono registrado</div>' : `<div class="nota">${esc(NOTAS[c.tono])} ${c.menor ? 'Menor' : 'Mayor'}</div>`;
-    return `<header class="encabezado"><div><div class="codigo"><b>${esc(c.codigo)}</b> ${esc(CARPETAS[c.carpeta] || c.carpeta)}</div><h2>${esc(c.titulo)}</h2>${tono}</div>${c.tono === null ? '' : `<div class="sello" aria-label="Tono ${signo(c.tono)}">${signo(c.tono)}</div>`}</header>`;
+    const tono = c.tono === null ? '<div class="nota">Sin tono registrado</div>' : `<div class="nota">${esc(NOTAS[c.tono])} ${c.menor ? 'Menor' : 'Mayor'} <span aria-label="Tono ${signo(c.tono)}">(${signo(c.tono)})</span></div>`;
+    return `<header class="encabezado"><div><div class="codigo"><b>${esc(c.codigo)}</b> ${esc(CARPETAS[c.carpeta] || c.carpeta)}</div><h2>${esc(c.titulo)}</h2>${tono}</div></header>`;
   }
 
   function estrofaHTML(e, desde, hasta) {
@@ -137,7 +138,12 @@
   function componer(i) {
     const c = canciones[i];
     if (paginas.has(c.id)) return paginas.get(c.id);
-    const es = Letra.estrofas(c.letra), prueba = document.createElement('div');
+    const es = Letra.estrofas(c.letra);
+    if (corrido && es.length) {
+      const una = [encabezado(c) + es.map(e => estrofaHTML(e, 0)).join('')];
+      paginas.set(c.id, una); return una;
+    }
+    const prueba = document.createElement('div');
     prueba.className = 'hoja'; prueba.style.visibility = 'hidden';
     prueba.innerHTML = `<div class="cuerpo">${encabezado(c)}${es.map(e => estrofaHTML(e, 0)).join('')}</div>`;
     hojas.append(prueba);
@@ -203,7 +209,12 @@
     partes.push(hoja(v.der));
     hojas.replaceChildren(...partes);
     indice.hidden = !enIndice;
+    canto(pos.c / canciones.length);
     controles();
+  }
+
+  function canto(q) {
+    libro.style.setProperty('--gi', 1 + 5 * q + 'px'); libro.style.setProperty('--gd', 1 + 5 * (1 - q) + 'px');
   }
 
   function controles() {
@@ -213,7 +224,8 @@
     $('b-marca').setAttribute('aria-pressed', marcada);
     $('b-marca').lastChild.textContent = marcada ? 'Marcada' : 'Marcar';
     const fuera = !abierto || (enIndice && !doble);
-    $('b-portada').disabled = !abierto;
+    $('b-portada').hidden = !abierto; $('b-apps').hidden = abierto;      // en la portada, ese lugar lleva a las otras apps
+    $('compartir').disabled = fuera;
     $('b-antes').disabled = fuera; $('b-despues').disabled = fuera || !destino(1);
     $('b-marca').disabled = fuera; $('b-indice').disabled = !canciones.length;
     if (abierto) {
@@ -229,47 +241,71 @@
   }
 
   /* ---------- Dar vuelta la hoja ----------
-     El papel se dobla en una línea vertical que viaja desde el borde hacia el lomo.
-     t = 0: hoja sin girar; t = 1: hoja ya dada vuelta. Volver atrás es lo mismo al revés. */
-  function armarGiro(sentido, meta, frente) {
+     El papel se dobla desde la esquina tomada, igual que en la app de la revista Unidos: la esquina va a (x, y)
+     y el doblez es la mediatriz entre la esquina y ese punto. x va de 1 (sin girar) a -1 (ya dada vuelta);
+     y se mide en altos de hoja. Volver atrás es el mismo giro al revés. */
+  function armarGiro(sentido, meta, frente, base = 1) {
     const antes = sentido > 0 ? pos : meta, despues = sentido > 0 ? meta : pos;
-    const a = vista(antes), b = vista(despues), capas = [];
+    const a = vista(antes), b = vista(despues), capas = [], viejo = hojas.querySelector('.hoja:not(.izquierda) .cuerpo');
+    const bajado = viejo ? viejo.scrollTop : 0;
+    const nueva = (clase, dentro) => { const d = document.createElement('div'); d.className = clase; if (dentro) d.append(dentro); return d; };
     if (doble) capas.push(hoja(a.izq, 'izquierda'));
     capas.push(hoja(b.der));
-    const g = {sentido, meta, frente: frente || hoja(a.der), dorso: doble ? hoja(b.izq, 'izquierda') : hoja(null, 'dorso')};
-    g.sombra = Object.assign(document.createElement('div'), {className: 'sombra'});
-    g.fuera = Object.assign(document.createElement('div'), {className: 'sombra fuera'});
-    g.pliegue = Object.assign(document.createElement('div'), {className: 'pliegue'});
-    g.dorso.style.left = '0';
-    capas.push(g.sombra); if (!frente) capas.push(g.frente); capas.push(g.fuera, g.dorso, g.pliegue);
+    const g = {sentido, meta, base, vuelo: .14, frente: frente || hoja(a.der)};
+    g.dorso = doble ? hoja(b.izq, 'izquierda dorso') : hoja(frente ? null : antes, 'dorso sola');
+    g.sombra = nueva('sombra'); g.pliegue = nueva('pliegue'); g.borde = nueva('hoja borde');
+    g.dorso.append(g.pliegue);
+    capas.push(nueva('velo', g.sombra)); if (!frente) capas.push(g.frente); capas.push(g.borde, g.dorso);
     hojas.replaceChildren(...capas);
-    giro = g; doblar(sentido > 0 ? 0 : 1);
+    if (corrido && bajado) {                                     // la hoja que se da vuelta sigue donde se estaba leyendo
+      const quieta = sentido > 0 ? g.frente : capas[doble ? 1 : 0];
+      const cuerpo = quieta.querySelector('.cuerpo'); if (cuerpo) cuerpo.scrollTop = bajado;
+    }
+    giro = g; doblar(sentido, 0);
     return g;
   }
 
-  function doblar(t) {
-    const g = giro, x = doble ? W : 0, f = W * (1 - t), ancho = W - f, izq = x + 2 * f - W, curva = Math.sin(Math.PI * Math.min(1, Math.max(0, t)));
-    g.t = t;
-    g.frente.style.clipPath = `inset(0 ${ancho}px 0 0)`;
-    g.dorso.style.transform = `translateX(${izq}px)`;
-    g.dorso.style.clipPath = `inset(0 ${W - ancho}px 0 0)`;
-    g.pliegue.style.transform = `translateX(${izq + ancho * .35}px) scaleX(${ancho * .65 / 100})`;
-    g.pliegue.style.opacity = curva;
-    g.sombra.style.transform = `translateX(${x + f}px) scaleX(${Math.min(f ? W - f : 0, W * .35) / 100})`;
-    g.sombra.style.opacity = curva;
-    g.fuera.style.transform = `translateX(${izq - 26}px) scaleX(.26)`;
-    g.fuera.style.opacity = curva;
+  function doblar(gx, gy) {
+    const g = giro, w = W, h = H, lomo = doble ? W : 0, cy = g.base * h, oy = h - cy;
+    g.x = gx; g.y = gy;
+    let x = Math.min(gx * w, w - .5), y = cy + gy * h;
+    const cenir = (ay, r) => { const l = Math.hypot(x, y - ay); if (l > r) { x = x * r / l; y = ay + (y - ay) * r / l; } };
+    cenir(cy, w - .25); cenir(oy, Math.hypot(w, h) - .25);       // el papel no se estira ni se suelta del lomo
+    const l = Math.hypot(w - x, cy - y), nx = (w - x) / l, ny = (cy - y) / l;
+    const mx = (w + x) / 2, my = (cy + y) / 2, k = mx * nx + my * ny, esquinas = [[0, 0], [w, 0], [w, h], [0, h]];
+    const cortar = lado => {
+      const r = [];
+      esquinas.forEach((p, i) => {
+        const s = esquinas[(i + 1) % 4], dp = (p[0] * nx + p[1] * ny - k) * lado, ds = (s[0] * nx + s[1] * ny - k) * lado;
+        if (dp >= 0) r.push(p);
+        if (dp * ds < 0) { const u = dp / (dp - ds); r.push([p[0] + (s[0] - p[0]) * u, p[1] + (s[1] - p[1]) * u]); }
+      });
+      return r;
+    };
+    const poligono = ps => ps.length ? `polygon(${ps.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',')})` : 'inset(100%)';
+    g.frente.style.clipPath = poligono(cortar(-1));
+    g.dorso.style.clipPath = g.borde.style.clipPath = poligono(cortar(1).map(p => [w - p[0], p[1]]));
+    const A = 1 - 2 * nx * nx, B = -2 * nx * ny, D = 1 - 2 * ny * ny;             // reflejo a través del doblez
+    const matriz = c => `matrix(${-A},${-B},${B},${D},${lomo + A * w + 2 * k * nx - c},${B * w + 2 * k * ny + c * .6})`;
+    g.dorso.style.transform = matriz(0); g.borde.style.transform = matriz(5);
+    const t = Math.max(0, Math.min(1, (1 - gx) / 2)), curva = Math.sin(Math.PI * t), largo = 3 * h;
+    const franja = (e, x0, ang, tam) => { e.style.height = largo + 'px'; e.style.transform = `translate(${x0}px,${my}px) rotate(${ang}rad) translateY(${-largo / 2}px) scaleX(${Math.max(1, tam) / 100})`; };
+    franja(g.sombra, mx, Math.atan2(ny, nx), Math.min(l * .6, w * .4)); g.sombra.style.opacity = curva;
+    franja(g.pliegue, w - mx, Math.atan2(ny, -nx), Math.min(l * .5, w * .45)); g.pliegue.style.opacity = .25 + .75 * curva;
+    const antes = g.sentido > 0 ? pos : g.meta, despues = g.sentido > 0 ? g.meta : pos;
+    canto((antes.c + (despues.c - antes.c) * t) / canciones.length);
   }
 
   function soltar(completa) {
     const g = giro; if (!g) return;
-    const fin = (g.sentido > 0) === completa ? 1 : 0, ini = g.t, dura = quieto.matches ? 0 : 180 + 420 * Math.abs(fin - ini), t0 = performance.now();
+    const fin = (g.sentido > 0) === completa ? -1 : 1, x0 = g.x, y0 = g.y, dura = quieto.matches ? 0 : 200 + 300 * Math.abs(fin - x0), t0 = performance.now();
     g.completa = completa;
     const paso = ahora => {
       if (giro !== g) return;
-      const k = dura ? Math.min(1, (ahora - t0) / dura) : 1;
-      doblar(ini + (fin - ini) * (k < .5 ? 2 * k * k : 1 - Math.pow(2 - 2 * k, 2) / 2));
-      if (k < 1) g.cuadro = requestAnimationFrame(paso); else pintar();
+      const u = dura ? Math.min(1, Math.max(0, (ahora - t0) / dura)) : 1, s = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2;
+      if (u >= 1) { pintar(); return; }
+      doblar(x0 + (fin - x0) * s, y0 * (1 - s) - g.vuelo * Math.sin(Math.PI * s) * (g.base ? 1 : -1));
+      g.cuadro = requestAnimationFrame(paso);
     };
     g.cuadro = requestAnimationFrame(paso);
   }
@@ -321,8 +357,12 @@
 
   function trozo(c, busca) {
     const lineas = c.letra.split('\n').map(l => l.trim()).filter(Boolean);
-    const l = lineas.find(x => Letra.normalizar(x).includes(busca));
-    return l ? `<span class="r">${esc(l)}</span>` : '';
+    const l = lineas.find(x => Letra.hallar(x, busca));
+    return l ? `<span class="r">${resaltar(l, busca)}</span>` : '';
+  }
+  function resaltar(texto, busca) {
+    const p = Letra.hallar(texto, busca);
+    return p ? `${esc(p[0])}<mark>${esc(p[1])}</mark>${esc(p[2])}` : esc(texto);
   }
 
   function encontrar() {
@@ -332,9 +372,9 @@
       const m = c.nCodigo.match(/^([a-z]+)(\d+)(?: (\d+))?$/);
       if (c.nCodigo === busca || (numero !== null && m && Number(m[2]) === numero)) return 5;
       if (c.nCodigo.startsWith(busca) || c.nCodigo.replace(/^[a-z]+/, '') === busca) return 4;
-      if (numero !== null) return c.nTodo.includes(busca) ? 1 : 0;
+      if (numero !== null) return c.nTodo.includes(' ' + busca) ? 1 : 0;
       if (c.nTitulo.startsWith(busca)) return 3;
-      return c.nTitulo.includes(busca) ? 2 : c.nTodo.includes(busca) ? 1 : 0;
+      return (' ' + c.nTitulo).includes(' ' + busca) ? 2 : c.nTodo.includes(' ' + busca) ? 1 : 0;
     };
     const r = [];
     canciones.forEach((c, i) => {
@@ -351,7 +391,7 @@
   function pintarLista() {
     const {r, busca} = encontrar(), actual = canciones[pos.c];
     $('cuenta').textContent = r.length ? `${r.length} ${r.length === 1 ? 'canción' : 'canciones'}${busca && filtro !== 'marcadas' ? ' en todo el himnario' : ''}` : filtro === 'marcadas' && !busca ? 'Todavía no marcas ninguna canción. Ábrela y toca «Marcar».' : 'No hay canciones con esa búsqueda.';
-    lista.innerHTML = r.slice(0, limite).map(({c, i, p}) => `<button type="button" data-i="${i}" data-id="${esc(c.id)}"${actual && c.id === actual.id ? ' aria-current="true"' : ''}><span class="c">${esc(c.codigo.replace(/^[A-Za-z]{3,}0*/, ''))}</span><span class="t">${esc(c.titulo)}</span><span class="n">${esc(notaCorta(c))}</span>${busca && p === 1 ? trozo(c, busca) : ''}</button>`).join('') + (r.length > limite ? `<button type="button" class="mas" data-mas>Ver las ${r.length - limite} que faltan</button>` : '');
+    lista.innerHTML = r.slice(0, limite).map(({c, i, p}) => `<button type="button" data-i="${i}" data-id="${esc(c.id)}"${actual && c.id === actual.id ? ' aria-current="true"' : ''}><span class="c">${esc(c.codigo.replace(/^[A-Za-z]{3,}0*/, ''))}</span><span class="t"><span>${resaltar(c.titulo, busca)}</span></span><span class="n">${esc(notaCorta(c))}</span>${busca && p === 1 ? trozo(c, busca) : ''}</button>`).join('') + (r.length > limite ? `<button type="button" class="mas" data-mas>Ver las ${r.length - limite} que faltan</button>` : '');
   }
   const deNuevo = () => { limite = 300; pintarLista(); lista.scrollTop = 0; };
 
@@ -372,6 +412,7 @@
     try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
   }
   $('b-portada').addEventListener('click', cerrar);
+  $('b-apps').addEventListener('click', () => window.AppsICU?.abrir());
   $('tapa').addEventListener('click', () => abrir(pos.c === 0));
   $('b-indice').addEventListener('click', () => {
     if (!abierto) return abrir(true);
@@ -384,6 +425,7 @@
     if (giro) pintar();
     const id = canciones[pos.c].id; marcas.has(id) ? marcas.delete(id) : marcas.add(id);
     guardado.poner('marcas', [...marcas]); pintarLista(); pintar();
+    avisar(marcas.has(id) ? 'Canción marcada. La encuentras en Índice, en «Marcadas».' : 'Marca quitada.');
   });
   $('carpetas').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; filtro = b.dataset.f; $('buscar').value = ''; $('carpetas').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); deNuevo(); });
   $('buscar').addEventListener('input', deNuevo);
@@ -394,15 +436,42 @@
     if ('mas' in b.dataset) { limite = Infinity; pintarLista(); } else irA(Number(b.dataset.i));
   });
 
-  const ajustar = ver => { $('ajustes').hidden = !ver; $('b-letra').setAttribute('aria-expanded', ver); };
+  function avisar(t) {
+    $('aviso').textContent = t; $('aviso').classList.add('ver');
+    clearTimeout(avisar.reloj); avisar.reloj = setTimeout(() => $('aviso').classList.remove('ver'), 2600);
+  }
+  $('compartir').addEventListener('click', async () => {
+    const c = canciones[pos.c], url = location.href.split('#')[0] + '#' + encodeURIComponent(c.codigo), title = `${c.codigo} ${c.titulo}`;
+    ajustar(false);
+    if (navigator.share) { try { await navigator.share({title, text: title, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(`${title}\n${url}`); avisar('Enlace a esta canción copiado'); }
+    catch (_) { avisar('No se pudo copiar el enlace.'); }
+  });
+  if (!window.HIMNARIO_COPIA && !matchMedia('(display-mode:standalone)').matches && !navigator.standalone) {
+    if (/iPhone|iPad/.test(navigator.userAgent)) {
+      $('instalar-texto').textContent = 'Para tenerlo como app: en Safari, toca Compartir y luego «Agregar a inicio».';
+      $('instalar-texto').hidden = false;
+    }
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault(); $('instalar').hidden = false;
+      $('instalar').onclick = async () => { e.prompt(); await e.userChoice; $('instalar').hidden = true; };
+    });
+  }
+  function ponerModo(c) {
+    corrido = c; guardado.poner('corrido', c);
+    document.querySelectorAll('[data-modo]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.modo === 'corrido') === c));
+  }
+
+  const ajustar = ver => { if (ver) $('aviso').classList.remove('ver'); $('ajustes').hidden = !ver; $('b-letra').setAttribute('aria-expanded', ver); };
   $('b-letra').addEventListener('click', () => ajustar($('ajustes').hidden));
   document.addEventListener('pointerdown', e => { if (!e.target.closest('#ajustes,#b-letra')) ajustar(false); });
   function ponerPapel(p) {
-    papel = p; document.documentElement.dataset.papel = p; guardado.poner('papel', p);
+    papel = p; document.documentElement.dataset.papel = p; guardado.poner('hoja', p);
     document.querySelectorAll('[data-papel]:not(html)').forEach(b => b.setAttribute('aria-pressed', b.dataset.papel === p));
     document.querySelector('[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--mesa').trim();
   }
-  $('ajustes').addEventListener('click', e => { const b = e.target.closest('[data-papel]'); if (b) ponerPapel(b.dataset.papel); });
+  $('ajustes').addEventListener('click', e => { const b = e.target.closest('[data-papel]'); if (b) ponerPapel(b.dataset.papel);
+    const m = e.target.closest('[data-modo]'); if (m) { ponerModo(m.dataset.modo === 'corrido'); pos.p = 0; recomponer(); } });
   const ponerLetra = d => { letra = Math.min(31, Math.max(15, letra + d)); guardado.poner('letra', letra); $('menos').disabled = letra <= 15; $('mas').disabled = letra >= 31; recomponer(); };
   $('menos').addEventListener('click', () => ponerLetra(-2)); $('mas').addEventListener('click', () => ponerLetra(2));
 
@@ -419,10 +488,11 @@
       if (dedo.tipo === 'mouse' || Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       const s = dx < 0 ? 1 : -1, meta = destino(s);
       if (!meta || quieto.matches) { girar(s); dedo = null; return; }
-      dedo.gira = armarGiro(s, meta);
+      dedo.gira = armarGiro(s, meta, null, dedo.y - hojas.getBoundingClientRect().top > H / 2 ? 1 : 0);
+      dedo.gira.vuelo = 0;
     }
-    const s = dedo.gira.sentido, avance = Math.min(.98, Math.max(0, -dx * s / (W * (doble ? 1.6 : 1))));
-    if (giro === dedo.gira) doblar(s > 0 ? avance : 1 - avance);
+    const g = dedo.gira, s = g.sentido, avance = Math.min(.98, Math.max(0, -dx * s / (W * (doble ? 1.7 : 1))));
+    if (giro === g) doblar(s * (1 - 2 * avance), Math.max(-.45, Math.min(.45, dy / H)) - .05 * Math.sin(Math.PI * avance) * (g.base ? 1 : -1));
   });
   const levantar = e => {
     const d = dedo; if (!d || e.pointerId !== d.id) return;
@@ -456,7 +526,7 @@
     ancho = m.clientWidth; alto = m.clientHeight; recomponer();
   });
 
-  ponerPapel(papel); medir(); controles(); vigia.observe($('mesa'));
+  ponerPapel(papel); ponerModo(corrido); medir(); controles(); vigia.observe($('mesa'));
   $('buscar').addEventListener('blur', () => setTimeout(() => { const m = $('mesa'); if (m.clientHeight !== alto) { alto = m.clientHeight; recomponer(); } }, 300));
   document.fonts.ready.then(recomponer);
   Promise.all(['400 19px Alegreya', '700 19px Alegreya', 'italic 19px Alegreya', '500 16px "Alegreya Sans"', '700 16px "Alegreya Sans"'].map(f => document.fonts.load(f))).then(recomponer, () => {});
