@@ -55,8 +55,9 @@
     pos = {c: i >= 0 ? i : actual ? Math.min(pos.c, canciones.length - 1) : 0, p: actual && i >= 0 ? pos.p : 0};
     pintarFiltros(); pintarLista(); pintar();
     if (!abierto) {
-      $('abrir').textContent = i > 0 ? 'Seguir en ' + canciones[i].codigo : 'Abrir';
-      if (location.hash && i >= 0) abrir(false);
+      textoTapa();
+      // Un enlace a otra canción la abre directo. Volver a la que ya se leía empieza por la portada.
+      if (location.hash && i >= 0 && pedido !== guardado.leer('ultima', '')) abrir(false);
     }
   }
 
@@ -208,11 +209,12 @@
   function controles() {
     const c = canciones[pos.c]; if (!c) return;
     const marcada = marcas.has(c.id);
-    $('b-indice').setAttribute('aria-pressed', enIndice);
+    $('b-indice').setAttribute('aria-pressed', enIndice && abierto);
     $('b-marca').setAttribute('aria-pressed', marcada);
     $('b-marca').lastChild.textContent = marcada ? 'Marcada' : 'Marcar';
     const fuera = !abierto || (enIndice && !doble);
-    $('b-antes').disabled = fuera || !destino(-1); $('b-despues').disabled = fuera || !destino(1);
+    $('b-portada').disabled = !abierto;
+    $('b-antes').disabled = fuera; $('b-despues').disabled = fuera || !destino(1);
     $('b-marca').disabled = fuera; $('b-indice').disabled = !canciones.length;
     if (abierto) {
       guardado.poner('ultima', c.codigo);
@@ -282,7 +284,8 @@
   function girar(sentido) {
     if (!abierto || (enIndice && !doble)) return;
     if (giro) pintar();
-    const meta = destino(sentido); if (!meta) return;
+    const meta = destino(sentido);
+    if (!meta) { if (sentido < 0) cerrar(); return; }             // antes de la primera hoja está la portada
     if (enIndice || quieto.matches) { pos = meta; pintar(); return; }
     armarGiro(sentido, meta); soltar(true);
   }
@@ -359,6 +362,16 @@
     libro.classList.remove('cerrado'); libro.classList.add('abierto');
     $('tapa').tabIndex = -1; pintar();
   }
+  function textoTapa() { $('abrir').textContent = pos.c > 0 ? 'Seguir en ' + canciones[pos.c].codigo : 'Abrir'; }
+  function cerrar() {
+    if (!abierto) return;
+    if (giro) pintar();
+    ajustar(false); abierto = false; textoTapa();
+    libro.classList.remove('abierto'); libro.classList.add('cerrado');
+    $('tapa').tabIndex = 0; $('buscar').blur(); controles();
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+  }
+  $('b-portada').addEventListener('click', cerrar);
   $('tapa').addEventListener('click', () => abrir(pos.c === 0));
   $('b-indice').addEventListener('click', () => {
     if (!abierto) return abrir(true);
@@ -405,7 +418,7 @@
     if (!dedo.gira) {
       if (dedo.tipo === 'mouse' || Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       const s = dx < 0 ? 1 : -1, meta = destino(s);
-      if (!meta || quieto.matches) { if (meta) girar(s); dedo = null; return; }
+      if (!meta || quieto.matches) { girar(s); dedo = null; return; }
       dedo.gira = armarGiro(s, meta);
     }
     const s = dedo.gira.sentido, avance = Math.min(.98, Math.max(0, -dx * s / (W * (doble ? 1.6 : 1))));
