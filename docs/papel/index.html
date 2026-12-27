@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Himnario de papel</title>
+<meta name="claude:search" content="Himnario cristiano en español que se lee como un libro de papel: portada de tela azul, índice impreso y páginas que se dan vuelta con el dedo. Se busca una canción por número, título, letra o tono y se marca con una cinta. También: cancionero, libro de himnos, letras con tono.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#cbbca3">
+<meta name="description" content="El himnario de la Iglesia Cristiana Unida como un libro de papel: letra, tono e índice.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="stylesheet" href="papel.css">
+</head>
+<body>
+<main id="mesa">
+  <div id="libro" class="cerrado">
+    <div id="tapa-atras"></div>
+    <div id="canto"></div>
+    <div id="hojas"></div>
+
+    <section id="indice" class="hoja" aria-label="Índice" hidden>
+      <div class="indice-cabeza">
+        <h2>Índice</h2>
+        <label class="oculto" for="buscar">Buscar por número, título o letra</label>
+        <input id="buscar" type="search" placeholder="Número, título o letra" autocomplete="off" enterkeyhint="search">
+        <div id="carpetas" role="group" aria-label="Carpetas"></div>
+        <div class="filtros">
+          <label for="tono">Tono</label><select id="tono"></select>
+          <label for="orden">Orden</label><select id="orden"><option value="numero">Número</option><option value="titulo">Título A–Z</option></select>
+        </div>
+      </div>
+      <p id="cuenta" role="status"></p>
+      <div id="lista"></div>
+    </section>
+
+    <button id="tapa" type="button" aria-label="Abrir el himnario">
+      <span class="tapa-frente">
+        <span class="marco"></span>
+        <span class="etiqueta"><img src="logo.png" alt="Iglesia Cristiana Unida. Un Señor, una fe, un bautismo. Efesios 4:5" width="360" height="360"></span>
+        <span class="titulo">Himnario</span>
+        <span id="abrir" class="abrir">Abrir</span>
+      </span>
+      <span class="tapa-dorso"></span>
+    </button>
+  </div>
+</main>
+
+<nav id="barra" aria-label="Controles del libro">
+  <button id="b-indice" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 6h2M18 12h2M18 18h2"/></svg>Índice</button>
+  <button id="b-antes" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior</button>
+  <button id="b-despues" type="button"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>Siguiente</button>
+  <button id="b-marca" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg>Marcar</button>
+  <button id="b-letra" type="button" aria-expanded="false" aria-controls="ajustes"><b>Aa</b>Papel</button>
+</nav>
+
+<div id="ajustes" hidden>
+  <div class="fila"><span>Tamaño de la letra</span><button id="menos" type="button" aria-label="Achicar la letra">A−</button><button id="mas" type="button" aria-label="Agrandar la letra">A+</button></div>
+  <div class="fila" role="group" aria-label="Color del papel"><span>Papel</span><button type="button" data-papel="crema">Crema</button><button type="button" data-papel="blanco">Blanco</button><button type="button" data-papel="noche">Noche</button></div>
+  <p id="estado" role="status"></p>
+</div>
+
+<script src="config.js"></script>
+<script src="letra.js"></script>
+<script src="papel.js"></script>
+</body>
+</html>
