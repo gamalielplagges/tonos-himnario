@@ -5,6 +5,11 @@ const CLAVE = 'escuela-2027';
 const G = Object.assign({ lang: /^pt/i.test(navigator.language || '') ? 'pt' : 'es', papel: 'blanco', letra: 21, marcas: {}, estud: {}, txt: {}, pint: {}, ultima: '', ultimaM: 0 }, (() => { try { return JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch { return {}; } })());
 function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify(G)); } catch { /* sin almacenamiento la app sigue igual */ } }
 
+// Las tres apps y la entrada común guardan en el mismo lugar: si otra escribió algo, se toma antes de seguir.
+const ponerAlDia = v => { try { Object.assign(G, JSON.parse(v ?? localStorage.getItem(CLAVE)) || {}, { lang: G.lang }); } catch { /* nada guardado */ } };
+addEventListener('storage', e => { if (e.key === CLAVE && e.newValue) ponerAlDia(e.newValue); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) ponerAlDia(); });
+
 const D = {}, cargas = {};
 const t = () => T[G.lang];
 function cargar(lg) {

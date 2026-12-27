@@ -3,39 +3,44 @@
 {
 const $ = id => document.getElementById(id), Q = (s, r = document) => [...r.querySelectorAll(s)];
 const quieto = matchMedia('(prefers-reduced-motion:reduce)');
-let rev = null, pag = 1, doble = false, W = 0, H = 0, ancho = 0, alto = 0, z = 1, px = 0, py = 0, giro = null, cuadro = 0, enTexto = null, listo = false, busca = '', vista = ''; // vista: '' el menú, 'c' estudio bíblico, 'k' niños
+let rev = null, pag = 1, doble = false, W = 0, H = 0, ancho = 0, alto = 0, z = 1, px = 0, py = 0, giro = null, cuadro = 0, enTexto = null, listo = false, busca = '', vista = document.documentElement.dataset.app || ''; // vista: '' el menú, 'c' estudio bíblico, 'k' niños
 const alturas = {}, mesa = $('mesa'), inicio = $('inicio');
 
 /* ---------- Inicio ---------- */
+// Los mismos archivos sirven a tres apps (data-app en su index.html: 'c' Escuela Dominical, 'k' Niños, 'm' Mujeres de Fe) y a la entrada con las tres.
+const APP = document.documentElement.dataset.app || '', CARPETA = { c: 'escuela-dominical', k: 'ninos', m: 'mujeres-de-fe' };
 const itemsHtml = (r, a) => r.contenido.map(s => `<li><button data-a="${a}" data-v="${s.pagina}"><b>${s.num || s.pagina}</b><span><strong>${esc(s.tit)}</strong><small>${s.sub}</small></span></button></li>`).join('');
 const RUTA = { c: 'estudio', k: 'ninos', m: 'mujeres', e: 'estudio' }, LIBRO = { c: 'clase', k: 'ninos', m: 'mujeres', e: 'expositor' }; // direcciones de cada parte y de sus libros
 const idiomasHtml = () => `<span class="idiomas" role="group" aria-label="${t().idioma}">${['es', 'pt'].map(g => `<button data-a="lang" data-v="${g}" lang="${g}" aria-pressed="${G.lang === g}">${g === 'es' ? 'Español' : 'Português'}</button>`).join('')}</span>`;
 const pieHtml = () => { const x = t(); return `<footer><img src="img/logo.svg" alt="${x.iglesia}" width="2907" height="2094"><div><p class="lema">${x.lemaT}</p><p>${x.lemaR}</p><p>${x.instalar}</p></div></footer>`; };
 const suelta = matchMedia('(display-mode:standalone)').matches || navigator.standalone, iPhone = /iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
 let instalador = null; // el aviso del navegador para instalar la app
-const instalarHtml = () => window.claude || suelta || !(instalador || iPhone) ? '' : `<section class="instala"><div><h2>${t().instalarT}</h2><p>${instalador ? t().instalarA : t().instalarI}</p></div>${instalador ? `<button class="linea" data-a="instalar">${ico('bajar')}${t().instalarB}</button>` : ''}</section>`;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; if (listo && !rev && !vista) pintarMenu(); });
-function pintarInicio() { if (vista === 'm') pintarMujeres(); else if (vista) pintarParte(); else pintarMenu(); }
+const instalarHtml = () => !APP || suelta || !(instalador || iPhone) ? '' : `<section class="instala"><div><h2>${t().instalarT}</h2><p>${instalador ? t().instalarA : t().instalarI}</p></div>${instalador ? `<button class="linea" data-a="instalar">${ico('bajar')}${t().instalarB}</button>` : ''}</section>`;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; if (listo && !rev && !busca) pintarInicio(); });
+function pintarInicio() {
+  if (vista === 'm') pintarMujeres(); else if (vista) pintarParte(); else pintarMenu();
+  if (window.AppsICU) Q('[data-apps-icu]:empty', inicio).forEach(e => e.append(AppsICU.boton())); // menú compartido por las apps de la iglesia; solo en la dirección pública
+}
 function pintarMenu() { // primero se elige qué ver
   const x = t(), l = L(proxima(D[G.lang].l)), o = M(proxima(D[G.lang].m.l)), h = hoyISO();
   const puerta = (a, v, tapa, nombre, sub, fecha, que) => `<button class="puerta" data-a="${a}" data-v="${v}"><span class="ejemplar">${tapa}</span><span class="p-dicho"><strong>${nombre}</strong><span>${sub}</span><small>${fecha}: ${que}</small></span></button>`;
   const dom = l.fecha === h ? x.hoy : `${x.domingo} ${fechaL(l.fecha)}`;
-  inicio.innerHTML = `<header class="cabeza"><span class="marca">${x.app}</span><span>${G.lang === 'pt' ? 'Igreja Cristã Unida' : 'Iglesia Cristiana Unida'} · 2027</span><span class="apps" data-apps-icu></span>${idiomasHtml()}</header>
+  inicio.innerHTML = `${cabeza(x.app)}
   <main class="menu"><div class="m-tit"><h1>${x.queVer}</h1><button class="linea" data-a="fecha">${ico('fecha')}${x.porFecha}</button></div><div class="puertas">
-    ${puerta('ir', RUTA.c, tapaE(), x.estudio, x.estudioSub, dom, esc(l.tema))}
-    ${puerta('ir', RUTA.k, tapaK(), x.ninosC, x.ninosSub, dom, esc(l.tema))}
-    ${puerta('ir', RUTA.m, tapaM(), x.mujeres, x.cadaLunes, o.fecha === h ? x.hoy : `${x.lunesD} ${fechaL(o.fecha)}`, o.libre ? x.reunion : esc(o.t))}
-  </div>${instalarHtml()}</main>${pieHtml()}`;
-  if (window.AppsICU) Q('[data-apps-icu]:empty', inicio).forEach(e => e.append(AppsICU.boton())); // menú compartido por las apps de la iglesia; solo en la dirección pública
+    ${puerta('puerta', 'c', tapaE(), x.apps.c, x.estudioSub, dom, esc(l.tema))}
+    ${puerta('puerta', 'k', tapaK(), x.apps.k, x.ninosSub, dom, esc(l.tema))}
+    ${puerta('puerta', 'm', tapaM(), x.apps.m, x.cadaLunes, o.fecha === h ? x.hoy : `${x.lunesD} ${fechaL(o.fecha)}`, o.libre ? x.reunion : esc(o.t))}
+  </div></main>${pieHtml()}`;
 }
-const cabezaParte = tit => `<header class="cabeza parte"><button class="volver" data-a="ir" data-v=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t().inicioB}</button><span class="marca">${tit}</span>${idiomasHtml()}</header>`;
+const cabeza = marca => `<header class="cabeza"><span class="marca">${marca}</span><span>${G.lang === 'pt' ? 'Igreja Cristã Unida' : 'Iglesia Cristiana Unida'} · 2027</span><span class="apps" data-apps-icu></span>${idiomasHtml()}</header>`;
+const cabezaParte = tit => APP ? cabeza(t().apps[APP]) : `<header class="cabeza parte"><button class="volver" data-a="ir" data-v=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t().inicioB}</button><span class="marca">${tit}</span>${idiomasHtml()}</header>`;
 function pintarMujeres() {
   const x = t(), n = proxima(D[G.lang].m.l), o = M(n);
   inicio.innerHTML = `${cabezaParte(x.mujeres)}
   <section class="ultimo"><button class="ejemplar" data-a="ir" data-v="mujeres-p1" aria-label="${x.abrirExp}">${tapaM()}</button>
     <div class="dicho"><p>${o.fecha === hoyISO() ? x.hoy : `${x.lunesD} ${fechaL(o.fecha)}`}</p><h1>${o.libre ? x.libre : esc(o.t)}</h1><p>${o.libre ? x.reunion : esc(o.lec)}</p>
     <div class="botones"><button class="lleno" data-a="ir" data-v="mujeres-p1">${x.abrirExp}</button><button class="linea" data-a="ir" data-v="mujeres-p${paginaLunes(n) + 2}">${x.esteLunes}</button><button class="linea" data-a="fecha">${ico('fecha')}${x.porFecha}</button></div></div></section>
-  <main>${seccionPdf('m', n)}<section class="pliego"><h2>${x.enLibro}</h2><ol class="contenido dos">${itemsHtml(numero('m', 0), 'pag-n')}</ol></section></main>${pieHtml()}`;
+  <main>${seccionPdf('m', n)}<section class="pliego"><h2>${x.enLibro}</h2><ol class="contenido dos">${itemsHtml(numero('m', 0), 'pag-n')}</ol></section>${instalarHtml()}</main>${pieHtml()}`;
 }
 function pintarParte() { // la próxima clase y los 52 domingos de la parte elegida
   const x = t(), n = proxima(D[G.lang].l), l = L(n), h = hoyISO(), u = (G.ultimas ||= {})[vista];
@@ -45,7 +50,7 @@ function pintarParte() { // la próxima clase y los 52 domingos de la parte eleg
     <div class="botones">${vista === 'c' ? `<button class="lleno" data-a="ir" data-v="expositor-p1">${x.abrirExp}</button><button class="linea" data-a="clase-n" data-v="${n}">${x.guiaDom}</button>` : `<button class="lleno" data-a="clase-n" data-v="${n}">${x.leerC}</button>`}${u && u[1] > 1 ? `<button class="linea" data-a="ir" data-v="${LIBRO[vista]}-${u[0]}-p${u[1]}">${x.seguirEn(u[0], u[1])}</button>` : ''}<button class="linea" data-a="fecha">${ico('fecha')}${x.porFecha}</button></div></div></section>
   <main><section class="pliego"><h2>${x.enClase}</h2><ol class="contenido dos">${itemsHtml(numero(vista, n), 'pag-n')}</ol></section>
     ${seccionPdf(vista, n)}
-    <section id="sec-todos"><h2>${x.todos}</h2><label class="buscador">${ico('lupa')}<input type="search" id="busca-todo" value="${esc(busca)}" placeholder="${x.buscarTodo}" aria-label="${x.buscarTodo}" autocomplete="off" enterkeyhint="search"></label><div id="estante"></div></section></main>${pieHtml()}`;
+    <section id="sec-todos"><h2>${x.todos}</h2><label class="buscador">${ico('lupa')}<input type="search" id="busca-todo" value="${esc(busca)}" placeholder="${x.buscarTodo}" aria-label="${x.buscarTodo}" autocomplete="off" enterkeyhint="search"></label><div id="estante"></div></section>${instalarHtml()}</main>${pieHtml()}`;
   pintarEstante();
 }
 const planos = new WeakMap();
@@ -76,7 +81,7 @@ function segunDireccion() {
   const nc = +((a || v || [])[1] || 0);
   if (nc >= 1 && nc <= 52) { const de = v && ({ actividades: 'pintar' }[v[2]] || v[2]), tipo = h.startsWith('ninos') || PARTES.k.includes(de) ? 'k' : 'c', r = numero(tipo, nc), s = v && v[2] && r.secs.find(y => y.id === de); abrirEn(r, a ? +(a[2] || 1) : s ? s.pagina : 1); }
   else if (m) { abrirEn(numero(m[1] === 'mujeres' ? 'm' : 'e', 0), +m[2]); }
-  else cerrar(h === RUTA.c ? 'c' : h === RUTA.k ? 'k' : h === RUTA.m ? 'm' : '');
+  else cerrar(APP || (h === RUTA.c ? 'c' : h === RUTA.k ? 'k' : h === RUTA.m ? 'm' : ''));
 }
 function abrirEn(r, p) {
   p = Math.min(r.paginas, Math.max(1, p));
@@ -206,7 +211,7 @@ function controles() {
 }
 function asentar() {
   (G.ultimas ||= {})[rev.tipo] = [rev.n, pag];
-  preparar(); guardar(); const h = '#' + dirDe(rev, pag); if (location.hash !== h) history.replaceState(null, '', h);
+  preparar(); guardar(); const h = '#' + dirDe(rev, pag); if (location.hash !== h) history.replaceState(null, '', location.pathname + location.search + h);
 }
 function mostrar(p) { cancelAnimationFrame(cuadro); giro = null; pag = inicioDe(p); px = 0; py = 1e6; pintar(); asentar(); }
 // Lleva la hoja hasta un lado: fin = 1 (sin girar) o -1 (dada vuelta).
@@ -429,6 +434,8 @@ const A = {
     const x = t(), src = `hojas/${G.lang}-${rev.n}-${v}.png`, nom = v === 'a' ? x.hojaAn : x.hojaBn; foco = b; lamina.hidden = false; lamina.setAttribute('aria-label', nom);
     lamina.innerHTML = `<div class="c-cab"><button class="ico" data-a="l-cerrar" aria-label="${x.cerrar}">${ico('x')}</button><p>${nom}</p><button class="linea" data-a="pdf" data-descarga data-v="hojas-${rev.n}" ${bajar ? '' : 'hidden'}>${ico('imprimir')}PDF</button></div><div class="l-cuerpo"><img src="${src}" alt="${esc(L(rev.n).tema)}"></div>`; lamina.querySelector('button').focus();
   },
+  // desde la entrada común cada puerta abre su app; si ya la tienes instalada, o sin internet, se abre aquí mismo, donde están tus notas
+  puerta: v => { if (window.AppsICU && !suelta && navigator.onLine) location.href = `../${CARPETA[v]}/`; else ir(RUTA[v]); },
   instalar: async () => { instalador.prompt(); await instalador.userChoice; instalador = null; pintarInicio(); },
   fecha: () => {
     const s = rev && (enTexto || seccionAqui()), m = rev ? rev.tipo === 'm' : vista === 'm', a = m ? D[G.lang].m.l : D[G.lang].l, f = a[(rev?.n || s?.n || proxima(a)) - 1].fecha;
@@ -477,6 +484,7 @@ addEventListener('keydown', e => {
 const ponerLetra = () => document.documentElement.style.setProperty('--letra', G.letra + 'px');
 function ponerPapel(p) { G.papel = p; guardar(); document.documentElement.dataset.papel = p; document.querySelector('meta[name=theme-color]').content = p === 'noche' ? '#0b1226' : '#17243f'; }
 function ponerTextos() {
+  if (APP) document.title = t().apps[APP];
   const x = t(), s = (id, v) => { $(id).querySelector('span').textContent = v; }; document.documentElement.lang = G.lang === 'pt' ? 'pt-BR' : 'es';
   s('b-indice', x.contenido); s('ant', x.nav.antes); s('sig', x.nav.despues); s('b-marca', x.marcar); s('b-letra', x.letraB);
   $('cerrar').setAttribute('aria-label', x.volver); $('b-pdf').setAttribute('aria-label', x.pdfT); $('p-fecha').setAttribute('aria-label', x.porFecha); $('b-compartir').setAttribute('aria-label', x.copiarR); mesa.setAttribute('aria-label', x.ayudaLibro); $('p-cerrar').setAttribute('aria-label', x.cerrar); $('buscar').placeholder = x.buscarEn; $('buscar').setAttribute('aria-label', x.buscarEn); $('panel').setAttribute('aria-label', x.contenido);

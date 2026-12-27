@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es" data-app="m">
+<head>
+<meta charset="utf-8">
+<base href="../material-biblico/">
+<title>Mujeres de Fe ICU</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17243f">
+<meta name="description" content="El expositor 2027 de Mujeres de Fe, estudio del libro de Ester, en español y portugués.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gamalielplagges.github.io/tonos-himnario/mujeres-de-fe/">
+<meta property="og:title" content="Mujeres de Fe ICU">
+<meta property="og:description" content="El expositor 2027 de Mujeres de Fe, estudio del libro de Ester, en español y portugués.">
+<meta property="og:image" content="https://gamalielplagges.github.io/tonos-himnario/mujeres-de-fe/compartir.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Mujeres de Fe ICU, 2027">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="/tonos-himnario/mujeres-de-fe/manifest.webmanifest">
+<link rel="icon" href="/tonos-himnario/mujeres-de-fe/icono-192.png">
+<link rel="apple-touch-icon" href="/tonos-himnario/mujeres-de-fe/icono-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="inicio"></div>
+
+<div id="lector" hidden>
+  <div class="barra">
+    <button id="cerrar" class="ico"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <p><strong id="l-titulo"></strong><span id="l-pag" role="status"></span></p>
+    <button id="b-zoom" class="ico" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg></button>
+    <button id="b-pdf" class="ico" data-descarga hidden aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M7 8V3.5h10V8M7 17H4V8.5h16V17h-3M7 13.5h10v7H7z"/></svg></button>
+    <button id="b-compartir" class="ico"><svg viewBox="0 0 24 24"><path d="M12 15V3M7.5 7L12 3l4.5 4M5 12v8h14v-8"/></svg></button>
+  </div>
+  <div id="mesa" tabindex="0" role="group">
+    <div id="libro">
+      <div class="canto" id="canto-i"></div><div class="canto" id="canto-d"></div>
+      <div class="hoja izq" id="fija-i"><div class="cara"></div></div>
+      <div class="hoja der" id="fija-d"><div class="cara"></div><i class="sombra"></i></div>
+      <div class="hoja der" id="frente" hidden inert><div class="cara"></div></div>
+      <div id="borde" hidden></div>
+      <div class="hoja" id="dorso" hidden inert><div class="cara"></div><i class="pliegue"></i></div>
+      <i class="cinta" id="cinta" hidden></i>
+    </div>
+  </div>
+  <article id="lectura" hidden></article>
+  <nav class="abajo">
+    <button id="b-indice" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 6h2M18 12h2M18 18h2"/></svg><span></span></button>
+    <button id="ant"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+    <button id="sig"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span></span></button>
+    <button id="b-marca" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span></span></button>
+    <button id="b-letra" aria-expanded="false"><b>Aa</b><span></span></button>
+  </nav>
+  <div id="ajustes" hidden></div>
+  <aside id="panel" hidden>
+    <div class="p-cab"><input type="search" id="buscar" enterkeyhint="search" autocomplete="off"><button id="p-fecha" class="ico" data-a="fecha"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10.5h16M8.5 3.5V8M15.5 3.5V8"/></svg></button><button id="p-cerrar" class="ico"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="p-cuerpo"></div>
+    <div id="p-res" hidden aria-live="polite"></div>
+  </aside>
+</div>
+<div id="clase" role="dialog" aria-modal="true" hidden></div>
+<div id="lamina" role="dialog" aria-modal="true" hidden></div>
+<dialog id="calendario"></dialog>
+<div id="aviso" role="status"></div>
+<div id="regla" aria-hidden="true"></div>
+<script src="textos.js"></script>
+<script src="biblia.js"></script>
+<script src="paginas.js"></script>
+<script src="juegos.js"></script>
+<script src="../apps-icu.js" data-app="mujeres-de-fe"></script>
+<script src="app.js"></script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('/tonos-himnario/mujeres-de-fe/sw.js').catch(() => {});</script>
+</body>
+</html>
