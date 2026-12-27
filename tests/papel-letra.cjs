@@ -14,4 +14,9 @@ assert.deepEqual(estrofas('Vi. la luz\nCoronadle a Él\nMi final feliz\n5.000 co
 assert.equal(estrofas('5.000 comieron')[0].versos[0].texto, '5.000 comieron');
 assert.deepEqual(estrofas(''), []);
 assert.equal(normalizar('¡Oh, Jesús!'), 'oh jesus');
+const {hallar} = require('../docs/papel/letra.js');
+assert.deepEqual(hallar('Todo a Dios en ORACIÓN, sí', 'oracion'), ['Todo a Dios en ', 'ORACIÓN', ', sí']);
+assert.deepEqual(hallar('¡Oh, Jesús, mi bien!', 'jesus mi'), ['¡Oh, ', 'Jesús, mi', ' bien!']);
+assert.equal(hallar('Himno de adoración', 'oracion'), null);          // solo desde el comienzo de una palabra
+assert.equal(hallar('texto', ''), null);
 console.log('papel-letra ok');

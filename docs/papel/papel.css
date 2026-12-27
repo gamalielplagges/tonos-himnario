@@ -30,9 +30,12 @@ button{cursor:pointer}
 #libro{position:relative;width:calc(var(--x) + var(--w));height:var(--h);transition:transform .8s ease}
 #libro.doble.cerrado{transform:translateX(calc(var(--w) / -2))}
 #tapa-atras{position:absolute;inset:-7px -9px -7px -9px;background:var(--tela);border-radius:4px 9px 9px 4px;box-shadow:0 2px 3px #0005,0 14px 30px #0005}
-#canto{position:absolute;inset:0 -5px -3px 2px;border-radius:0 4px 4px 0;background:repeating-linear-gradient(90deg,var(--papel-dorso) 0 1px,var(--linea) 1px 2px)}
-.doble #canto{left:-5px}
-.doble.cerrado #tapa-atras,.doble.cerrado #canto{left:var(--w)}
+/* El canto muestra las hojas que quedan a cada lado: --gi y --gd cambian al avanzar en el libro */
+.canto{position:absolute;top:0;bottom:-3px;width:var(--w);background:repeating-linear-gradient(90deg,var(--papel-dorso) 0 1px,var(--linea) 1px 2px)}
+#canto-i{left:calc(var(--gi) * -1);border-radius:4px 0 0 4px}
+#canto-d{left:calc(var(--x) + var(--gd));border-radius:0 4px 4px 0}
+:not(.doble)>#canto-i,.cerrado #canto-i{display:none}
+.doble.cerrado #tapa-atras{left:var(--w)}
 .doble.cerrado .izquierda,.doble.cerrado #indice{visibility:hidden}
 #hojas{position:absolute;inset:0;touch-action:pan-y pinch-zoom}
 
@@ -45,6 +48,7 @@ button{cursor:pointer}
 
 /* Con letra muy grande en una pantalla muy chica, un título largo puede no caber: esa hoja se desliza. */
 .cuerpo{overflow:hidden auto;scrollbar-width:thin;position:absolute;inset:var(--m-alto) var(--m-lado) var(--m-bajo);font:400 var(--letra)/1.38 var(--serif)}
+.cuerpo>:last-child{margin-bottom:0}
 .pie{position:absolute;inset:auto var(--m-lado) 12px;display:flex;justify-content:space-between;gap:12px;color:var(--tenue);font-size:14px;line-height:1.3}
 .pie span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pie span:last-child{flex:none}
@@ -70,12 +74,16 @@ button{cursor:pointer}
 /* Cinta marcadora */
 .cinta{position:absolute;top:0;right:calc(var(--m-lado) + 16px);width:18px;height:var(--m-alto);background:linear-gradient(90deg,#8d1f2a,#b93543 45%,#8d1f2a);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 8px),0 100%);z-index:2}
 
-/* Hoja en movimiento */
+/* Hoja en movimiento: se dobla desde la esquina que se toma */
+.dorso,.borde{left:0;transform-origin:0 0;border-radius:0}
 .dorso{background:url(grano.png),var(--papel-dorso)}
-.pliegue,.sombra{position:absolute;top:0;height:var(--h);pointer-events:none;transform-origin:0 0;left:0}
-.pliegue{width:100px;background:linear-gradient(90deg,#0000,#2c1c0614 35%,#fff6 72%,#2c1c0640)}
-.sombra{width:100px;background:linear-gradient(90deg,#1d12046e,#1d120424 35%,#0000)}
-.sombra.fuera{background:linear-gradient(270deg,#1d120455,#0000)}
+.dorso.sola::after{display:none}
+.dorso.sola>.cuerpo,.dorso.sola>.pie{transform:scaleX(-1);transform-origin:calc(var(--w) / 2 - var(--m-lado));opacity:.1}
+.borde{background:#1d1204;opacity:.2}.borde::after{display:none}
+.velo{position:absolute;top:0;left:var(--x);width:var(--w);height:var(--h);overflow:hidden;pointer-events:none}
+.sombra,.pliegue{position:absolute;left:0;top:0;width:100px;transform-origin:0 0;pointer-events:none;z-index:1}
+.sombra{background:linear-gradient(90deg,#1d120480,#1d12042e 35%,#0000)}
+.pliegue{background:linear-gradient(90deg,#1d12044d,#1d120414 14%,#fff8 38%,#1d120414 75%,#0000)}
 
 /* Índice */
 #indice{display:flex;flex-direction:column;z-index:3}
@@ -99,7 +107,7 @@ button{cursor:pointer}
 #lista .t::after{content:'';flex:1;min-width:14px;border-bottom:2px dotted var(--linea)}
 #lista .n{font:500 16px/1.2 var(--sans);white-space:nowrap}
 #lista .r{grid-column:2/4;color:var(--tenue);font-style:italic;font-size:16px}
-#lista mark{background:#e8c86a66;color:inherit}
+#lista mark{background:#e8c86a;color:#2a2520}
 #lista .mas{display:block;text-align:center;color:var(--azul);font-weight:700}
 
 /* Tapa de tela con letras doradas */
@@ -133,6 +141,11 @@ button{cursor:pointer}
 .fila span{flex:1}
 .fila button{min-width:48px;height:44px;padding:0 10px;border:1px solid var(--linea);border-radius:3px;background:none}
 .fila button[aria-pressed=true]{background:var(--tela);border-color:var(--tela);color:#fff}
+.lleno{width:100%;min-height:46px;margin:2px 0 10px;border:0;border-radius:4px;background:var(--tela);color:#fff;font-weight:700}
+.lleno:disabled{display:none}
+#instalar-texto{margin:0 0 8px;font-size:15px}
+#aviso{position:fixed;z-index:10;left:50%;transform:translateX(-50%);bottom:calc(78px + env(safe-area-inset-bottom,0px));width:max-content;max-width:90vw;padding:10px 18px;border-radius:5px;background:var(--tela-honda);border:1px solid #ffffff4d;color:#fff;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+#aviso.ver{opacity:1}
 #estado{margin:0;color:var(--tenue);font-size:15px}
 @media (max-width:360px){#barra{gap:0;padding-inline:2px}#barra button{font-size:12px}}
 @media (hover:hover){#barra button:hover:enabled{background:#00000014}#lista button:hover .t{color:var(--azul)}}
