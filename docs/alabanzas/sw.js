@@ -1,6 +1,6 @@
 // Guarda la app para abrirla sin internet. Con conexión siempre se usa la versión nueva.
-const CAJA = 'alabanzas-mendoza-v1';
-const ARCHIVOS = ['./', 'alabanzas.css', 'alabanzas.js', 'alabanzas.json', 'estrofas.js', 'grano.png', 'icono-192.png', 'manifest.webmanifest', '../apps-icu.js',
+const CAJA = 'alabanzas-mendoza-v2';
+const ARCHIVOS = ['./', 'alabanzas.css', 'alabanzas.js', 'alabanzas.json', 'estrofas.js', 'grano.png', 'icono-192.png', 'manifest.webmanifest',
   ...['papel.css', 'letra.js', 'retrato.js', 'hojeo.js', 'grano.png', 'paloma.svg', 'logo-blanco.png', 'bandera-ar.svg'].map(f => '../papel/' + f),
   ...['alegreya-latin-400-normal', 'alegreya-latin-800-normal', 'alegreya-latin-400-italic', 'alegreya-sans-latin-400-normal', 'alegreya-sans-latin-500-normal', 'alegreya-sans-latin-700-normal', 'montserrat-latin-700-normal'].map(f => `../papel/fuentes/${f}.woff2`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
