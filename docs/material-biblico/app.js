@@ -423,7 +423,7 @@ const directo = { save: async ({ filename, data }) => {
 async function salvar(nombre, blob, listo = t().guardada) { try { await bajar.save({ filename: nombre, data: blob }); avisar(listo); } catch (e) { if (e?.name !== 'AbortError') avisar(t().noGuarda); } }
 /* PDF para imprimir. Cada archivo de pdf/ trae varias semanas seguidas, una tras otra;
    indice.json dice cuánto mide cada una, y de ahí se saca solo la que se pide. */
-const PDFS = { c: ['expositor', 'guia'], e: ['expositor', 'guia'], k: ['maestro', 'hojas'], m: ['mujeres'] }, trozos = {};
+const PDFS = { c: ['guia', 'expositor'], e: ['expositor', 'guia'], k: ['maestro', 'hojas'], m: ['mujeres'] }, trozos = {};
 const traer = (ruta, como) => (trozos[ruta] ||= fetch(ruta).then(r => { if (!r.ok) throw new Error(ruta); return r[como](); }).catch(e => { delete trozos[ruta]; throw e; }));
 async function pdfDe(tipo, n) {
   const clave = `${tipo}-${G.lang}`, partes = (await traer('pdf/indice.json', 'json'))[clave];
@@ -437,7 +437,8 @@ const seccionPdf = (tipo, n) => `<section class="pliego" data-descarga ${bajar ?
 function menuPdf() {
   const n = rev.n || (enTexto || seccionAqui()).n || proxima(rev.tipo === 'm' ? D[G.lang].m.l : D[G.lang].l);
   ajustes(true); $('b-letra').setAttribute('aria-expanded', false); $('b-pdf').setAttribute('aria-expanded', true);
-  $('ajustes').innerHTML = `<div class="m-pdf"><strong>${t().pdfT}</strong><p>${semanaDe(rev.tipo, n)}</p>${botonesPdf(rev.tipo, n)}</div>`;
+  $('ajustes').innerHTML = `<div class="m-pdf">${bajar ? `<strong>${t().pdfT}</strong><p>${semanaDe(rev.tipo, n)}</p>${botonesPdf(rev.tipo, n)}` : ''}<button class="m-texto" data-a="resumen">${t().copiarR}</button></div>`;
+  if (bajar) PDFS[rev.tipo].forEach(k => pdfDe(k, n).catch(() => {})); // se van trayendo, para entregarlos apenas los pidan
 }
 function avisar(s) { const a = $('aviso'); a.textContent = s; a.classList.add('ver'); clearTimeout(avisar.t); avisar.t = setTimeout(() => a.classList.remove('ver'), 2600); }
 async function copiar(s) {
@@ -485,6 +486,7 @@ const A = {
   dia: v => { calendario(v, mes); cal.querySelector(`[data-v="${v}"]`).focus(); },
   mes: v => { calendario(dia, mes + +v); (cal.querySelector(`[data-a=mes][data-v="${v}"]:enabled`) || cal.querySelector('[data-a=mes]:enabled')).focus(); },
   'cal-cerrar': () => cal.close(), 'a-fecha': v => { cal.close(); panel(false); if (enTexto) lectura(null); ir(v); },
+  resumen: () => { copiar(resumen()); ajustes(false); },
   pdf: async (v, b) => {
     const [k, n] = v.split('-'), x = t(); b.disabled = true; avisar(x.pdfYa);
     try { const f = await pdfDe(k, +n); await salvar(`${x.pdfs[k]} - ${semanaDe(k === 'mujeres' ? 'm' : 'c', +n).replace(' ·', ',')} 2027.pdf`, f, x.pdfListo); } catch { avisar(x.pdfNo); }
@@ -504,7 +506,7 @@ document.addEventListener('input', e => {
   else if (e.target.id === 'busca-todo') { busca = e.target.value; pintarEstante(); } else if (e.target.id === 'buscar') buscar();
 });
 $('ant').onclick = () => pasar(-1); $('sig').onclick = () => pasar(1); $('b-zoom').onclick = () => { if (chico && !foco && z <= 1.02) acercarse(inicioDe(pedida) === pag ? pedida : pag); else alternar(W / 2, 0); };
-$('cerrar').onclick = () => ir(RUTA[rev?.tipo] || ''); $('b-pdf').onclick = () => { panel(false); if ($('b-pdf').getAttribute('aria-expanded') === 'true') ajustes(false); else menuPdf(); }; $('b-compartir').onclick = () => copiar(resumen());
+$('cerrar').onclick = () => ir(RUTA[rev?.tipo] || ''); $('b-pdf').onclick = () => { panel(false); if ($('b-pdf').getAttribute('aria-expanded') === 'true') ajustes(false); else menuPdf(); };
 $('b-indice').onclick = () => { ajustes(false); panel($('panel').hidden); }; $('p-cerrar').onclick = () => { panel(false); $('b-indice').focus(); };
 $('b-letra').onclick = () => { panel(false); ajustes($('ajustes').hidden); };
 $('b-marca').onclick = () => {
@@ -528,7 +530,7 @@ function ponerTextos() {
   if (APP) document.title = t().apps[APP];
   const x = t(), s = (id, v) => { $(id).querySelector('span').textContent = v; }; document.documentElement.lang = G.lang === 'pt' ? 'pt-BR' : 'es';
   s('b-indice', x.contenido); s('ant', x.nav.antes); s('sig', x.nav.despues); s('b-marca', x.marcar); s('b-letra', x.letraB);
-  $('cerrar').setAttribute('aria-label', x.volver); $('b-pdf').setAttribute('aria-label', x.pdfT); $('p-fecha').setAttribute('aria-label', x.porFecha); $('b-compartir').setAttribute('aria-label', x.copiarR); mesa.setAttribute('aria-label', x.ayudaLibro); $('p-cerrar').setAttribute('aria-label', x.cerrar); $('buscar').placeholder = x.buscarEn; $('buscar').setAttribute('aria-label', x.buscarEn); $('panel').setAttribute('aria-label', x.contenido);
+  $('cerrar').setAttribute('aria-label', x.volver); $('b-pdf').setAttribute('aria-label', x.imprimeC); $('p-fecha').setAttribute('aria-label', x.porFecha); mesa.setAttribute('aria-label', x.ayudaLibro); $('p-cerrar').setAttribute('aria-label', x.cerrar); $('buscar').placeholder = x.buscarEn; $('buscar').setAttribute('aria-label', x.buscarEn); $('panel').setAttribute('aria-label', x.contenido);
 }
 const fallo = () => { $('lector').hidden = true; inicio.hidden = false; inicio.innerHTML = `<div class="espera"><p>${t().error}</p><button class="lleno" data-a="recargar">${t().reintentar}</button></div>`; };
 function partir() {
