@@ -31,7 +31,10 @@ h1{grid-column:1/-1;margin:24px 0 0;font-size:clamp(2rem,9vw,2.5rem);font-weight
 #dias span{opacity:.5}
 #dias .hoy{background:var(--oro);color:var(--sobre-oro)}#dias .hoy b{color:inherit}
 :is(a,button):focus-visible{outline:3px solid var(--oro);outline-offset:2px}
-main{padding-bottom:64px}
+main{padding-bottom:16px}
+/* Pie institucional: el logo oficial centrado, sin borde y con una sombra suave detrás. */
+footer{padding:48px 24px max(48px,env(safe-area-inset-bottom));background:radial-gradient(ellipse 208px 112px at 50% 50%,#34506f,transparent)}
+footer img{display:block;width:168px;height:auto;margin:0 auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 .dia{padding-top:32px;scroll-margin-top:64px}
 .dia h2,.peticiones h2{margin:0 0 16px;font-size:1.5rem;font-weight:800;line-height:1.2}
 .dia h2 span{color:var(--oro)}
@@ -53,4 +56,4 @@ main{padding-bottom:64px}
 .vacio strong{display:block;font-size:1.5rem;font-weight:800;line-height:1.2;margin-bottom:8px}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(prefers-reduced-transparency:reduce){.hoja,.barra{background:var(--noche)}}
-@media print{:root{color-scheme:light;--tinta:#000;--suave:#333;--oro:#000}#fondo,header img,.apps,.barra,#filtro{display:none}body,.hoja,.tarjeta{background:none!important;border-color:#999}h1,#periodo{text-shadow:none}.tarjeta{break-inside:avoid}}
+@media print{:root{color-scheme:light;--tinta:#000;--suave:#333;--oro:#000}#fondo,header img,footer,.apps,.barra,#filtro{display:none}body,.hoja,.tarjeta{background:none!important;border-color:#999}h1,#periodo{text-shadow:none}.tarjeta{break-inside:avoid}}
