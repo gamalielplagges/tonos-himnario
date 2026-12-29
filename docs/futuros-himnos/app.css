@@ -195,4 +195,9 @@ footer p{max-width:62ch;margin-bottom:8px}
 .abajo a{flex:0 1 96px;height:54px;display:grid;justify-items:center;align-content:center;gap:1px;border-radius:6px;font-size:15px;line-height:1.15;color:inherit;text-decoration:none}
 @media(hover:hover){.abajo a:hover{background:#ffffff1f}}
 @media(max-width:420px){.abajo{gap:0}.abajo a,.abajo button{font-size:14px}}
+/* iPhone: el lector iba en una capa fija sobre una página sin altura y Safari a veces no la dibujaba (pantalla vacía).
+   Ahora es el contenido normal de la página y ocupa su alto. */
+#lector{position:relative;inset:auto;height:100vh;height:100dvh}
+@media screen{.leyendo,.leyendo body{overflow:hidden;background:#0d1629}}
+:root:not([data-papel=crema]):not([data-papel=noche]) .hoja img{mix-blend-mode:normal}
 @media(max-width:760px){.apps{order:2;flex-basis:100%;margin:12px 0 0}.apps a{padding:0 8px}}

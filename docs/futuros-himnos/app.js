@@ -14,7 +14,7 @@ const TOCAR = 'M8 5l11 7-11 7z', PAUSA = 'M7 5h3v14H7zM14 5h3v14h-3z';
 /* ---------- Contraseña ----------
    Todo el contenido está cifrado en c/ (AES-GCM). La llave sale de la contraseña con PBKDF2 y solo
    se recuerda mientras la app esté abierta. */
-const SAL = '5babf1419bd8b666a06c784af257e6f7', VUELTAS = 1500000;
+const SAL = 'f5498241881970c05fc3c4242e5c74cc', VUELTAS = 1500000;
 let llave = null;
 const aBytes = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
 const nombreDe = f => f.replaceAll('/', '-');
@@ -105,6 +105,8 @@ function segunDireccion() {
 
 function abrir(p) {
   abierto = true;
+  scrollTo(0, 0);           // antes de ocultar el inicio: si no, el iPhone puede quedar mirando más abajo del final
+  document.documentElement.classList.add('leyendo');
   $('inicio').hidden = true; $('lector').hidden = false;
   document.documentElement.style.overflow = 'hidden';
   if (!$('p-minis').children.length) $('p-minis').append(...Array.from({length: PAGINAS}, (_, i) => {
@@ -123,6 +125,7 @@ function abrir(p) {
 function cerrar() {
   if (abierto) { cancelAnimationFrame(cuadro); giro = null; abierto = false; pausar(); panel(false); }
   $('lector').hidden = true; $('inicio').hidden = false;
+  document.documentElement.classList.remove('leyendo');
   document.documentElement.style.overflow = '';
   pintarInicio();
 }
@@ -808,6 +811,9 @@ $('enviar').onkeydown = e => e.stopPropagation();   // las flechas y Escape no m
 
 new ResizeObserver(() => { if (abierto && ($('mesa').clientWidth !== W || $('mesa').clientHeight !== H)) medir(); }).observe(mesa);
 addEventListener('hashchange', () => { if (cantos.length) segunDireccion(); });
+// al volver desde otra app, Safari puede no repintar: se rehace la vista y se vuelve arriba
+const repintar = () => { if (document.hidden || !abierto) return; const l = $('lector'); scrollTo(0, 0); l.style.transform = 'translateZ(0)'; requestAnimationFrame(() => { l.style.transform = ''; if ($('mesa').clientWidth !== W || $('mesa').clientHeight !== H) medir(); }); };
+addEventListener('pageshow', repintar); document.addEventListener('visibilitychange', repintar);
 const json = f => leerArchivo(f).then(b => JSON.parse(new TextDecoder().decode(b)));
 desbloqueada.then(() => Promise.all([json('cantos.json'), json('textos.json').catch(() => []), urlDe('paginas/minis.webp').catch(() => '')])).then(async ([lista, textos, m]) => {
   minis = m;
