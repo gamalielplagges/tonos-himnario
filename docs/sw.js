@@ -3,7 +3,7 @@
 const CAJA = 'tonos-himnario-v2';
 const ARCHIVOS = ['./', 'styles.css', 'tema.css', 'diseno.css', 'tema.js', 'diseno.js', 'fondo-cordillera.webp',
   'papel/logo-blanco.png', 'papel/fuentes/alegreya-latin-400-normal.woff2', 'papel/fuentes/alegreya-latin-800-normal.woff2', 'papel/fuentes/alegreya-sans-latin-500-normal.woff2', 'papel/fuentes/alegreya-sans-latin-700-normal.woff2',
-  'app.js', 'catalog-manager.js', 'auth.js', 'apps-icu.js', 'sheet-sync-config.js',
+  'app.js', 'catalog-manager.js', 'auth.js', 'sheet-sync-config.js',
   'logo-iglesia-cristiana-unida.png', 'logo-blanco.png', 'icono-192.png', 'apple-touch-icon.png', 'manifest.webmanifest'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

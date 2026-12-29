@@ -1,16 +1,12 @@
 // Menú «Apps ICU»: salta entre las apps de la iglesia.
-// Para sumar una app nueva, agrega una línea a APPS.
+// Solo llevan el botón y salen en el menú las apps que eligió Gamaliel: Himnario Digital, Revista Unidos y Avisos.
+// Para sumar otra, agrega una línea a APPS y carga este archivo en su página.
 (function () {
   'use strict';
   const BASE = 'https://gamalielplagges.github.io';
   const APPS = [
-    {id: 'tonos', nombre: 'Tonos Himnario', detalle: 'Buscar cantos por número, tono o letra', url: BASE + '/tonos-himnario/'},
     {id: 'papel', nombre: 'Himnario Digital ICU', detalle: 'Leer los cantos como un libro', url: BASE + '/tonos-himnario/papel/'},
-    {id: 'alabanzas', nombre: 'Libreta de alabanzas', detalle: 'Las alabanzas de la ICU Mendoza, Argentina', url: BASE + '/tonos-himnario/alabanzas/'},
     {id: 'revista', nombre: 'Revista Unidos', detalle: 'La revista de la Iglesia Cristiana Unida', url: BASE + '/revista-unidos/'},
-    {id: 'escuela-dominical', nombre: 'Escuela Dominical ICU', detalle: 'El expositor y la guía de estudio bíblico', url: BASE + '/tonos-himnario/escuela-dominical/'},
-    {id: 'ninos', nombre: 'Niños ICU', detalle: 'La guía del maestro y las actividades', url: BASE + '/tonos-himnario/ninos/'},
-    {id: 'mujeres-de-fe', nombre: 'Mujeres de Fe ICU', detalle: 'El expositor de cada lunes', url: BASE + '/tonos-himnario/mujeres-de-fe/'},
     {id: 'avisos', nombre: 'Avisos ICU', detalle: 'Los avisos de la semana', url: BASE + '/tonos-himnario/avisos/'}
   ];
   const actual = document.currentScript && document.currentScript.dataset.app || '';

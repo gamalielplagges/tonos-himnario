@@ -20,7 +20,6 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = 
 function pintarInicio() {
   fondo(vista);
   if (vista === 'm') pintarMujeres(); else if (vista) pintarParte(); else pintarMenu();
-  if (window.AppsICU) Q('[data-apps-icu]:empty', inicio).forEach(e => e.append(AppsICU.boton())); // menú compartido por las apps de la iglesia; solo en la dirección pública
 }
 function pintarMenu() { // primero se elige qué ver
   const x = t(), l = L(proxima(D[G.lang].l)), o = M(proxima(D[G.lang].m.l)), h = hoyISO();
@@ -34,7 +33,7 @@ function pintarMenu() { // primero se elige qué ver
   </div></main>${pieHtml()}`;
 }
 const bajoHtml = () => `<div class="bajo"><span>${G.lang === 'pt' ? 'Igreja Cristã Unida' : 'Iglesia Cristiana Unida'} · 2027</span>${idiomasHtml()}</div>`;
-const cabeza = marca => `<header class="cabeza"><span class="marca">${marca}</span><span class="apps" data-apps-icu></span></header>${bajoHtml()}`;
+const cabeza = marca => `<header class="cabeza"><span class="marca">${marca}</span></header>${bajoHtml()}`;
 const cabezaParte = tit => APP ? cabeza(t().apps[APP]) : `<header class="cabeza parte"><span class="marca">${tit}</span><button class="volver" data-a="ir" data-v=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t().inicioB}</button></header>${bajoHtml()}`;
 const fondo = v => { document.documentElement.dataset.fondo = { k: 'k', m: 'm' }[v] || 'c'; }; // la portada desenfocada que va detrás del vidrio
 function pintarMujeres() {
@@ -480,7 +479,7 @@ const A = {
     lamina.innerHTML = `<div class="c-cab"><button class="ico" data-a="l-cerrar" aria-label="${x.cerrar}">${ico('x')}</button><p>${nom}</p><button class="linea" data-a="pdf" data-descarga data-v="hojas-${rev.n}" ${bajar ? '' : 'hidden'}>${ico('imprimir')}PDF</button></div><div class="l-cuerpo"><img src="${src}" alt="${esc(L(rev.n).tema)}"></div>`; lamina.querySelector('button').focus();
   },
   // desde la entrada común cada puerta abre su app; si ya la tienes instalada, o sin internet, se abre aquí mismo, donde están tus notas
-  puerta: v => { if (window.AppsICU && !suelta && navigator.onLine) location.href = `../${CARPETA[v]}/`; else ir(RUTA[v]); },
+  puerta: v => { if (location.hostname.endsWith('.github.io') && !suelta && navigator.onLine) location.href = `../${CARPETA[v]}/`; else ir(RUTA[v]); },
   instalar: async () => { instalador.prompt(); await instalador.userChoice; instalador = null; pintarInicio(); },
   fecha: () => {
     const s = rev && (enTexto || seccionAqui()), m = rev ? rev.tipo === 'm' : vista === 'm', a = m ? D[G.lang].m.l : D[G.lang].l, f = a[(rev?.n || s?.n || proxima(a)) - 1].fecha;
