@@ -27,11 +27,14 @@
   <img src="img/logo.svg" alt="Iglesia Cristiana Unida" width="2907" height="2094">
   <h1>Carpeta del coro</h1>
   <form id="k-form">
-    <label for="k-clave">Contraseña</label>
+    <label for="k-nombre">Nombre y apellido</label>
+    <input id="k-nombre" type="text" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" maxlength="60" required>
+    <label for="k-clave" id="k-clave-t">Contraseña</label>
     <input id="k-clave" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
     <button class="lleno" type="submit">Entrar</button>
   </form>
   <p id="k-mal" role="alert"></p>
+  <p class="k-aviso">Tu nombre y la hora de ingreso quedan registrados para el encargado del coro.</p>
   <a class="a-carpeta" href="../futuros-himnos/">Ir a Futuros himnos</a>
 </div></div>
 <div id="inicio" hidden>

@@ -236,7 +236,10 @@ footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
 .placa input{height:56px;border:0;border-radius:16px;background:var(--v2);box-shadow:var(--filo2);color:var(--tinta);font-size:28px;text-align:center;letter-spacing:.2em}
 .placa button{background:var(--oro);color:var(--sobre-oro)}
 .placa button:disabled{opacity:.7}
+.placa #k-nombre{font-size:20px;letter-spacing:0}
+.placa [hidden]{display:none}
 #k-mal{min-height:24px;margin-top:8px}
+.k-aviso{font-size:16px;line-height:24px;opacity:.85;margin:0 0 8px}
 .a-carpeta{display:inline-block;padding:12px 0}
 /* iPhone: el lector iba en una capa fija sobre una página sin altura y Safari a veces no la dibujaba (pantalla vacía).
    Ahora es el contenido normal de la página y ocupa su alto. */
