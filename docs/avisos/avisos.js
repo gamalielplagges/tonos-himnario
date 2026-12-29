@@ -55,7 +55,7 @@
   const el = (tipo, clase, texto) => { const n = document.createElement(tipo); if (clase) n.className = clase; if (texto) n.textContent = texto; return n; };
 
   function mensaje(titulo, detalle) {
-    const p = el('p', 'vacio');
+    const p = el('p', 'vidrio vacio');
     p.append(el('strong', '', titulo), detalle);
     periodo.textContent = '';
     barra.hidden = filtro.hidden = true;
@@ -87,7 +87,7 @@
       return n;
     }));
     const nodos = dias.map(dia => {
-      const s = el('section', 'dia' + (dia.fecha === hoy ? ' hoy' : dia.fecha < hoy ? ' pasado' : ''));
+      const s = el('section', 'vidrio dia' + (dia.fecha === hoy ? ' hoy' : dia.fecha < hoy ? ' pasado' : ''));
       s.id = 'd' + dia.fecha;
       const h = el('h2', '', nombreDia(dia.fecha));
       if (dia.fecha === hoy) h.append(' ', el('span', '', '(hoy)'));
@@ -111,12 +111,12 @@
       return s;
     });
     if (semana.peticiones && semana.peticiones.length) {
-      const s = el('section', 'peticiones'), ul = el('ul');
+      const s = el('section', 'vidrio peticiones'), ul = el('ul');
       semana.peticiones.forEach(p => ul.append(el('li', '', p)));
       s.append(el('h2', '', 'Peticiones de oración'), ul);
       nodos.push(s);
     }
-    if (semana.saludo) nodos.push(el('p', 'saludo', semana.saludo));
+    if (semana.saludo) nodos.push(el('p', 'vidrio saludo', semana.saludo));
     caja.replaceChildren(...nodos);
   }
 

@@ -1,59 +1,56 @@
-@font-face{font-family:Figtree;font-weight:500;font-display:swap;src:url(fuentes/figtree-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:Figtree;font-weight:700;font-display:swap;src:url(fuentes/figtree-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(fuentes/figtree-latin-800-normal.woff2) format("woff2")}
-/* Medidas en múltiplos de 8. Letra: 40 título, 24 día, 20 lugar y hora, 18 texto. */
-:root{color-scheme:dark;--noche:#121b26;--tinta:#fff;--suave:#c9d4e0;--linea:#ffffff33;--oro:#ffce85;--sobre-oro:#1c1608;--vidrio:#ffffff1c}
+@font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(fuentes/montserrat-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(fuentes/montserrat-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(fuentes/montserrat-latin-800-normal.woff2) format("woff2")}
+/* Como el pendón de la ICU: dorado sólido, logo blanco arriba y la paloma grande en marca de agua.
+   Medidas en múltiplos de 8. Letra: 32 título, 22 día, 18 lugar y hora, 16 texto. */
+:root{color-scheme:light;--oro:#d2a02a;--tinta:#1c1504;--hora:#5c3a00;--borde:#ffffffb3}
 *{box-sizing:border-box}
-body{margin:0;background:var(--noche);color:var(--tinta);font:500 18px/1.35 Figtree,system-ui,sans-serif;overflow-wrap:break-word}
-#fondo{position:fixed;inset:0 0 auto;height:608px;background:linear-gradient(#0a2f55b3,#0a2f5566 40%,transparent 60%,var(--noche)),url(fondo.jpg) 80% 0/cover}
-#fondo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 78% 46%,#ffd9a066,transparent 45%)}
-.ancho{max-width:720px;margin:0 auto;padding-inline:max(24px,env(safe-area-inset-left)) max(24px,env(safe-area-inset-right))}
-header{position:relative;padding:max(32px,env(safe-area-inset-top)) 0 128px}
-header .ancho{display:grid;grid-template-columns:1fr auto;align-items:center}
-header img{display:block;width:136px;height:auto}
-.apps button{background:#0a2f5599;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-h1{grid-column:1/-1;margin:24px 0 0;font-size:clamp(2rem,9vw,2.5rem);font-weight:800;line-height:1.05;text-wrap:balance;text-shadow:0 2px 16px #062340}
-#periodo{grid-column:1/-1;margin:8px 0 0;font-size:1.0625rem;font-weight:700;text-wrap:balance;text-shadow:0 1px 8px #062340}
-.hoja{position:relative;min-height:60vh;background:linear-gradient(#142130b8,#121b26f2 320px,var(--noche) 480px);border-radius:32px 32px 0 0;border-top:1px solid #ffffff73;box-shadow:inset 0 1px 24px #ffc37a40}
-.hoja::before{content:"";position:absolute;inset:0 0 auto;height:480px;z-index:-1;border-radius:inherit;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
-#filtro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding-block:24px 8px}
-#filtro[hidden],.barra[hidden]{display:none}
-#filtro h2{margin:0;font-size:1.25rem;font-weight:800;line-height:1.2}
+[hidden]{display:none!important}
+body{margin:0;background:var(--oro);color:var(--tinta);font:500 1rem/1.5 Montserrat,system-ui,sans-serif;overflow-wrap:break-word}
+.ancho{max-width:752px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+header{padding-block:max(16px,env(safe-area-inset-top)) 24px;text-align:center}
+.apps{display:flex;justify-content:flex-end;height:40px;margin-bottom:8px}
+.paloma{display:block;height:auto;margin:0 auto 16px;filter:drop-shadow(0 4px 8px rgba(60,40,0,.35))}
+.iglesia{margin:0;color:#fff;font-size:clamp(1.0625rem,5vw,1.3125rem);font-weight:700;line-height:24px;letter-spacing:.11em;text-transform:uppercase}
+.banderas{display:flex;justify-content:center;gap:8px;margin:16px 0 24px}
+.banderas img{width:40px;height:28px;object-fit:cover}
+h1{margin:0;font-size:clamp(1.625rem,7.6vw,2rem);font-weight:700;line-height:40px;letter-spacing:-.01em}
+#periodo{margin:0;font-weight:700}
+.avisos{position:relative;isolation:isolate;min-height:448px}
+.marca{position:sticky;z-index:-1;top:calc(50vh - 213px);display:block;width:min(400px,100%);height:auto;aspect-ratio:400/427;margin:0 auto calc(-1*min(427px,106.7vw - 34px));opacity:.42}
+.vidrio{margin:0 0 16px;padding:16px;border-radius:24px;border:1px solid var(--borde);background:linear-gradient(160deg,#ffffff80,#ffffff59);box-shadow:0 16px 32px #5a3c0033,inset 0 1px 0 #fff}
+#filtro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+#filtro h2{margin:0;font-size:1.125rem;font-weight:700;line-height:24px}
 #localidades{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
-#filtro button{min-height:48px;padding:8px 4px;border:1px solid #ffffff52;border-radius:16px;background:var(--vidrio);color:inherit;font:inherit;font-weight:700;cursor:pointer}
-#filtro button[aria-pressed=true]{background:var(--oro);border-color:var(--oro);color:var(--sobre-oro)}
-#filtro #compartir{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;margin-right:-8px}
-.barra{position:sticky;top:0;z-index:1;background:#121b26e6;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:8px 0;border-bottom:1px solid var(--linea)}
+#filtro button{min-height:48px;padding:8px 2px;border:1px solid #ffffffcc;border-radius:16px;background:#ffffff73;color:inherit;font:700 .9375rem/1.2 Montserrat,system-ui,sans-serif;cursor:pointer}
+#filtro button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+#filtro #compartir{min-height:40px;background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+#barra{padding:8px}
 #dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
-#dias a,#dias span{display:grid;place-items:center;align-content:center;min-height:56px;border-radius:16px;color:var(--suave);text-decoration:none;font-size:1rem;line-height:1.2}
-#dias b{font-size:1.25rem;font-weight:800;color:var(--tinta)}
-#dias a:hover{background:var(--vidrio)}
-#dias span{opacity:.5}
-#dias .hoy{background:var(--oro);color:var(--sobre-oro)}#dias .hoy b{color:inherit}
-:is(a,button):focus-visible{outline:3px solid var(--oro);outline-offset:2px}
-main{padding-bottom:16px}
-/* Pie institucional: el logo oficial centrado, sin borde y con una sombra suave detrás. */
-footer{padding:48px 24px max(48px,env(safe-area-inset-bottom));background:radial-gradient(ellipse 208px 112px at 50% 50%,#34506f,transparent)}
-footer img{display:block;width:168px;height:auto;margin:0 auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
-.dia{padding-top:32px;scroll-margin-top:64px}
-.dia h2,.peticiones h2{margin:0 0 16px;font-size:1.5rem;font-weight:800;line-height:1.2}
-.dia h2 span{color:var(--oro)}
-.dia.pasado h2,.dia.pasado .lugar{color:var(--suave)}
-.nota{margin:0 0 16px;color:var(--suave)}
-.tarjeta{padding:16px;margin-bottom:8px;border-radius:24px;background:var(--vidrio);border:1px solid var(--linea)}
-.dia.hoy .tarjeta{background:#ffffff2b;border-color:#ffce8599}
-.lugar{margin:0 0 8px;font-size:1.25rem;font-weight:800;line-height:1.2}
-.lugar :is(small,a){font-size:1.125rem;font-weight:500;color:var(--suave)}
+#dias a,#dias span{display:grid;place-items:center;align-content:center;min-height:56px;border-radius:16px;color:inherit;text-decoration:none;font-size:.9375rem;line-height:1.3}
+#dias b{font-size:1.125rem;font-weight:800}
+#dias a:hover{background:#ffffff73}
+#dias span{opacity:.6}
+#dias .hoy{background:var(--tinta);color:#fff;opacity:1}
+:is(a,button):focus-visible{outline:3px solid var(--tinta);outline-offset:2px}
+.dia{scroll-margin-top:16px}
+.dia h2,.peticiones h2{margin:0 0 8px;font-size:1.375rem;font-weight:700;line-height:32px}
+.nota{margin:0 0 8px}
+.tarjeta{padding:12px 16px;margin-top:8px;border-radius:16px;background:#ffffff59;border:1px solid #ffffff99}
+.dia.hoy .tarjeta{background:#ffffff8c}
+.lugar{margin:0 0 4px;font-size:1.125rem;font-weight:700;line-height:24px}
+.lugar :is(small,a){font-size:1rem;font-weight:500;color:inherit}
 .lugar a{text-underline-offset:4px}
-.tarjeta ul{list-style:none;margin:0;padding:0}
+.tarjeta ul,.peticiones ul{margin:0;padding:0;list-style:none}
 .tarjeta li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:4px 0}
-.hora{font-weight:800;color:var(--oro);font-variant-numeric:tabular-nums}
-.peticiones{padding-top:40px}
-.peticiones ul{margin:0;padding-left:1.1em}
+.hora{font-weight:800;color:var(--hora);font-variant-numeric:tabular-nums}
+.peticiones ul{padding-left:1.1em;list-style:disc}
 .peticiones li{padding:4px 0}
-.saludo{margin:32px 0 0;padding-top:24px;border-top:1px solid var(--linea)}
-.vacio{padding:40px 0;margin:0}
-.vacio strong{display:block;font-size:1.5rem;font-weight:800;line-height:1.2;margin-bottom:8px}
+.vacio{padding:24px}
+.vacio strong{display:block;font-size:1.375rem;font-weight:700;line-height:32px;margin-bottom:8px}
+/* Pie institucional: el logo centrado, sin borde y con una sombra suave detrás. */
+footer{padding:32px 16px max(48px,env(safe-area-inset-bottom));text-align:center;font-weight:700}
+footer .iglesia{font-size:1rem}
+footer p{margin:8px 0 0}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-@media(prefers-reduced-transparency:reduce){.hoja,.barra{background:var(--noche)}}
-@media print{:root{color-scheme:light;--tinta:#000;--suave:#333;--oro:#000}#fondo,header img,footer,.apps,.barra,#filtro{display:none}body,.hoja,.tarjeta{background:none!important;border-color:#999}h1,#periodo{text-shadow:none}.tarjeta{break-inside:avoid}}
+@media print{body{background:#fff}.apps,.marca,.paloma,#filtro,#barra,footer{display:none}.iglesia{color:#000}.vidrio{box-shadow:none;background:none;border-color:#999;break-inside:avoid}}
