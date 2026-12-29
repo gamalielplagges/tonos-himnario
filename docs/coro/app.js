@@ -15,7 +15,7 @@ let cantos = [];
 let abierto = false;
 let pag = 1;               // página actual
 let doble = false;         // dos páginas a la vista
-let W = 0, H = 0;          // tamaño de la mesa
+let W = 0, H = 0, cima = 0; // espacio libre entre las barras de vidrio y dónde empieza; la mesa sigue por debajo
 let ancho = 0, alto = 0;   // tamaño de una página sin zoom
 let z = 1, px = 0, py = 0; // zoom y desplazamiento
 let giro = null;           // hoja doblándose: {a, b, base, x, y, destino}
@@ -114,10 +114,10 @@ function poner(hoja, p) {
 
 function medir() {
   if (!abierto) return;
-  W = $('mesa').clientWidth; H = $('mesa').clientHeight;
+  W = $('hueco').clientWidth; H = $('hueco').clientHeight; cima = $('hueco').offsetTop;
   if (!W || !H) return;
   doble = W > 760 && W / H > 1.05;
-  ancho = Math.min((W - (doble ? 60 : 22)) / (doble ? 2 : 1), (H - 20) / PROPORCION);
+  ancho = Math.min((W - (doble ? 64 : 24)) / (doble ? 2 : 1), (H - 24) / PROPORCION);
   alto = ancho * PROPORCION;
   $('libro').classList.toggle('una', !doble);
   z = 1; px = py = 0;
@@ -136,7 +136,7 @@ function pintar() {
   px = Math.max(-mx, Math.min(mx, px)); py = Math.max(-my, Math.min(my, py));
   const L = $('libro').style;
   L.width = total + 'px'; L.height = h + 'px';
-  L.transform = `translate(${(W - total) / 2 + c + px}px,${(H - h) / 2 + py}px)`;
+  L.transform = `translate(${(W - total) / 2 + c + px}px,${cima + (H - h) / 2 + py}px)`;
   const [i, d, f, dorso, borde] = ['fija-i', 'fija-d', 'frente', 'dorso', 'borde'].map($);
   for (const x of [i, d, f, dorso, borde]) x.style.width = w + 'px';
   i.style.left = 0; d.style.left = f.style.left = lomo + 'px';
@@ -266,7 +266,7 @@ function alternar(x, y) { acercar(z > 1.02 ? 1 : nivel(), x, y); }
 
 const dedos = new Map(), mesa = $('mesa');
 let gesto = null, toque = 0;
-const punto = e => { const r = mesa.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top}; };
+const punto = e => { const r = mesa.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top - cima}; };
 
 mesa.addEventListener('pointerdown', e => {
   if (e.button) return;
@@ -532,7 +532,7 @@ function seguirLinea() {
 }
 // Con la página acercada, la mueve para que la línea no se salga de la vista.
 function acompañar([, p, x, y0, y1]) {
-  const w = ancho * z, h = alto * z, r = $('libro').getBoundingClientRect(), m = mesa.getBoundingClientRect();
+  const w = ancho * z, h = alto * z, r = $('libro').getBoundingClientRect(), m = $('hueco').getBoundingClientRect();
   const lx = r.left - m.left + (doble && p === derecha(pag) ? w : 0) + x * w, a = r.top - m.top + y0 * h, b = r.top - m.top + y1 * h;
   let dx = 0, dy = 0;
   if (lx > W * .8 || lx < W * .05) dx = W * .25 - lx;
@@ -764,7 +764,7 @@ $('enviar').onkeydown = e => e.stopPropagation();   // las flechas y Escape no m
 
 /* ---------- Partida ---------- */
 
-new ResizeObserver(() => { if (abierto && ($('mesa').clientWidth !== W || $('mesa').clientHeight !== H)) medir(); }).observe(mesa);
+new ResizeObserver(() => { if (abierto && ($('hueco').clientWidth !== W || $('hueco').clientHeight !== H)) medir(); }).observe($('hueco'));
 addEventListener('hashchange', segunDireccion);
 const json = f => fetch(f).then(r => { if (!r.ok) throw r; return r.json(); });
 Promise.all([json('cantos.json'), json('textos.json').catch(() => [])]).then(([lista, textos]) => {

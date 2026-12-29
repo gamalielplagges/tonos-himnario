@@ -60,7 +60,7 @@ function xcol(i,t){const b=S.compases[i];let x=b.X[Object.keys(b.X).find(k=>Math
 function marca(){document.querySelectorAll('.marca').forEach((g,p)=>{let s='';const caja=(i,t,c)=>{const b=S.compases[i];return b.pg===p?`<rect class="${c}" x="${R(xcol(i,t)-8)}" y="${R(b.y[0]-22)}" width="16" height="${R(b.y[1]-b.y[0]+44)}" rx="3"/>`:''};
   if(sel){const b=S.compases[sel.i];if(b.pg===p){s+=`<rect class="com" x="${b.x[0]}" y="${b.y[0]-22}" width="${R(b.x[1]-b.x[0])}" height="${R(b.y[1]-b.y[0]+44)}"/>`+caja(sel.i,sel.t,'col');const q=enCol(sel.i,sel.t,sel.v);if(q>=0)b.V[sel.v][q][2].forEach((h,k)=>{const n=act(sel.i,sel.v,q,k),P=pent(b,sel.v);s+=`<circle class="aro" cx="${R(n._x??h.x)}" cy="${R(yde(P,n.p))}" r="6"/>`})}}
   if(toca?.i!=null)s+=caja(toca.i,toca.t,'suena');g.innerHTML=s})}
-function aLaVista(i,t){const b=S.compases[i],m=$('mesa'),h=document.querySelectorAll('.hoja')[b.pg];if(!h)return;const e=h.offsetWidth/612,x=h.offsetLeft+xcol(i,t)*e,y0=h.offsetTop+(b.y[0]-28)*e,y1=h.offsetTop+(b.y[1]+28)*e;let l=m.scrollLeft,tp=m.scrollTop;if(x<l+40||x>l+m.clientWidth-40)l=x-m.clientWidth*.35;if(y0<tp||y1>tp+m.clientHeight)tp=y1-y0>m.clientHeight?y0:(y0+y1)/2-m.clientHeight/2;m.scrollTo({left:l,top:tp,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+function aLaVista(i,t){const b=S.compases[i],m=$('mesa'),h=document.querySelectorAll('.hoja')[b.pg];if(!h)return;const e=h.offsetWidth/612,x=h.offsetLeft+xcol(i,t)*e,y0=h.offsetTop+(b.y[0]-28)*e,y1=h.offsetTop+(b.y[1]+28)*e;const {a,v}=libre();let l=m.scrollLeft,tp=m.scrollTop;if(x<l+40||x>l+m.clientWidth-40)l=x-m.clientWidth*.35;if(y0<tp+a||y1>tp+a+v)tp=y1-y0>v?y0-a:(y0+y1)/2-a-v/2;const o=y1-y0>v&&sel?.i===i&&sel.t===t&&document.querySelector('.aro')?.getBoundingClientRect();if(o){const n=o.top+o.height/2-m.getBoundingClientRect().top+m.scrollTop;if(n>tp+a+v-24)tp=n-a-v/2}m.scrollTo({left:l,top:tp,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 
 // ---------- sonido ----------
 let ctx,buf={},carga;const G=[];
@@ -109,12 +109,16 @@ function toque(e){const s=e.target.closest('svg[data-pg]');if(!s)return;const r=
  if(iguales.length>1&&sel?.i===m.i&&Math.abs(sel.t-t)<.01){const k=iguales.indexOf(sel.v);if(k>=0)v=iguales[(k+1)%iguales.length]}   // unísono: tocar de nuevo pasa a la otra voz
  dice('');elige(m.i,t,v,false);tocar('acorde');if(zoom<1.4&&innerWidth<700)acerca(2,x,y,pg)}
 // ---------- acercar ----------
-function acerca(z,x,y,pg){const m=$('mesa'),H=$('hojas'),a=m.scrollLeft+m.clientWidth/2,b=m.scrollTop+m.clientHeight/2,w=H.offsetWidth;zoom=Math.max(1,Math.min(4,z));ancho();
- if(x!=null){const h=document.querySelectorAll('.hoja')[pg],e=h.offsetWidth/612;m.scrollTo(h.offsetLeft+x*e-m.clientWidth/2,h.offsetTop+y*e-m.clientHeight/2)}else{const f=H.offsetWidth/w;m.scrollTo(a*f-m.clientWidth/2,b*f-m.clientHeight/2)}}
+// Lo que dejan libre las placas de vidrio: a, tapado arriba; b, tapado abajo; v, alto a la vista.
+function libre(){const E=$('editor'),n=document.querySelector('nav'),p=$('panel'),a=n.offsetTop+n.offsetHeight+8,b=p.offsetWidth>E.clientWidth/2?E.clientHeight-p.offsetTop+8:8;return{a,b,v:Math.max(80,$('mesa').clientHeight-a-b)}}
+const margenes=()=>{if($('editor').hidden)return;const {a,b}=libre(),s=$('mesa').style;s.setProperty('--a',a+'px');s.setProperty('--b',b+'px')};
+{const o=new ResizeObserver(margenes);o.observe($('panel'));o.observe(document.querySelector('nav'));o.observe($('editor'))}
+function acerca(z,x,y,pg){const {a:A,v:V}=libre(),m=$('mesa'),H=$('hojas'),a=m.scrollLeft+m.clientWidth/2,b=m.scrollTop+V/2,w=H.offsetWidth;zoom=Math.max(1,Math.min(4,z));ancho();
+ if(x!=null){const h=document.querySelectorAll('.hoja')[pg],e=h.offsetWidth/612;m.scrollTo(h.offsetLeft+x*e-m.clientWidth/2,h.offsetTop+y*e-A-V/2)}else{const f=H.offsetWidth/w;m.scrollTo(a*f-m.clientWidth/2,b*f-V/2)}}
 function ancho(){const m=$('mesa');$('hojas').style.width=Math.round(Math.min(m.clientWidth,820)*zoom)+'px'}
 {let z0,d0,cx,cy;const D=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),m=$('mesa');
  m.addEventListener('touchstart',e=>{if(e.touches.length===2){z0=zoom;d0=D(e.touches)}},{passive:true});
- m.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();const r=m.getBoundingClientRect(),t=e.touches,px=(t[0].clientX+t[1].clientX)/2-r.left,py=(t[0].clientY+t[1].clientY)/2-r.top,w=$('hojas').offsetWidth,sx=m.scrollLeft+px,sy=m.scrollTop+py;zoom=Math.max(1,Math.min(4,z0*D(t)/d0));ancho();const f=$('hojas').offsetWidth/w;m.scrollLeft=sx*f-px;m.scrollTop=sy*f-py},{passive:false});
+ m.addEventListener('touchmove',e=>{if(e.touches.length!==2||!d0)return;e.preventDefault();const r=m.getBoundingClientRect(),t=e.touches,px=(t[0].clientX+t[1].clientX)/2-r.left,py=(t[0].clientY+t[1].clientY)/2-r.top-libre().a,w=$('hojas').offsetWidth,sx=m.scrollLeft+px,sy=m.scrollTop+py;zoom=Math.max(1,Math.min(4,z0*D(t)/d0));ancho();const f=$('hojas').offsetWidth/w;m.scrollLeft=sx*f-px;m.scrollTop=sy*f-py},{passive:false});
  m.addEventListener('touchend',e=>{if(e.touches.length<2)d0=0})}
 
 // ---------- guardar ----------
@@ -140,7 +144,7 @@ function verCambios(){const g=grupos(),li=g.map(k=>{const [i,v,q]=k.split('_').m
  if(!$('cambios').open)$('cambios').showModal()}
 async function abre(id){try{S=await json(`datos/${id}.json`)}catch{$('aviso').textContent='No pude abrir el himno. Revisa la conexión y vuelve a tocarlo.';return}
  const d=docs[id];cam={};pend=[];estado='borrador';if(d&&d.rev===S.rev){cam=clon(d.cambios||{});pend=clon(d.pendientes||[]);estado=d.estado||'borrador'}
- atras=[];adelante=[];charla=[];sel=null;original=false;$('antes').setAttribute('aria-pressed',false);$('titulo').textContent=(S.lib==='coro'?S.n+'. ':'')+S.titulo;$('lista').hidden=true;$('editor').hidden=false;zoom=1;ancho();hojas();todo();$('mesa').scrollTo(0,0);dice(d&&d.rev!==S.rev&&contar(d)?'La partitura se actualizó desde tus últimos cambios, así que empiezas de la versión nueva.':'')}
+ atras=[];adelante=[];charla=[];sel=null;original=false;$('antes').setAttribute('aria-pressed',false);$('titulo').textContent=(S.lib==='coro'?S.n+'. ':'')+S.titulo;$('lista').hidden=true;$('editor').hidden=false;margenes();zoom=1;ancho();hojas();todo();$('mesa').scrollTo(0,0);dice(d&&d.rev!==S.rev&&contar(d)?'La partitura se actualizó desde tus últimos cambios, así que empiezas de la versión nueva.':'')}
 
 // ---------- órdenes escritas sin Claude ----------
 // Entiende frases cortas: voz, compás y nota, intervalo o signo. Si sobra una palabra que no conoce, no hace nada.

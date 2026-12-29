@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="candado">
+<div id="candado"><div class="placa">
   <img src="icono-192.png" alt="" width="192" height="192">
   <h1>Futuros himnos del coro</h1>
   <form id="k-form">
@@ -32,9 +32,9 @@
   </form>
   <p id="k-mal" role="alert"></p>
   <a class="a-carpeta" href="../coro/">Ir a la carpeta del coro</a>
-</div>
+</div></div>
 <div id="inicio" hidden>
-  <header class="cabeza"><span class="marca">FUTUROS HIMNOS DEL CORO</span><span class="bajada">Iglesia Cristiana Unida</span><nav class="apps" aria-label="Apps del coro"><a href="../coro/">Carpeta</a><a href="./" aria-current="page">Futuros himnos</a></nav></header>
+  <header class="cabeza"><span class="marca">FUTUROS HIMNOS DEL CORO</span><span class="bajada">Iglesia Cristiana Unida</span><nav class="cambio" aria-label="Cambiar de app"><a href="https://gamalielplagges.github.io/tonos-himnario/coro/">Carpeta</a><a aria-current="page">Futuros himnos</a></nav></header>
   <section class="ultimo">
     <button class="ejemplar" id="u-ejemplar" type="button" aria-label="Abrir los himnos"><img id="u-tapa" alt="" width="1100" height="1424"></button>
     <div class="dicho">
@@ -81,6 +81,7 @@
       <i class="cinta" id="cinta" hidden></i>
     </div>
   </div>
+  <div id="hueco"></div>
   <section id="letra" aria-label="Letra que se va cantando" hidden>
     <div id="k-lineas"></div>
     <div class="k-lado">
@@ -107,7 +108,7 @@
     <button id="b-audio" type="button" aria-expanded="false" aria-controls="audio"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg>Escuchar</button>
     <button id="sig" type="button"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>Siguiente</button>
     <button id="b-marca" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span>Marcar</span></button>
-    <a href="../coro/"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.500 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg>Carpeta</a>
+    <a href="https://gamalielplagges.github.io/tonos-himnario/coro/"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-13C17 4.5 14 5 12 6.5zM12 6.500v13"/></svg>Carpeta</a>
   </nav>
   <aside id="panel" hidden aria-label="Himnos">
     <div class="p-cab"><input type="search" id="buscar" placeholder="Título o letra" aria-label="Buscar por título o letra" autocomplete="off" enterkeyhint="search"><button id="p-cerrar" class="ico" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
