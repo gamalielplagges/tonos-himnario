@@ -1,0 +1,32 @@
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(../material-biblico/fuentes/alegreya-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(../material-biblico/fuentes/alegreya-sans-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:800;font-display:swap;src:url(../material-biblico/fuentes/alegreya-sans-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--fondo:light-dark(#f5f8fc,#10161f);--hoy:light-dark(#fff,#1b2533);--tinta:light-dark(#17243f,#e6eaf1);--suave:light-dark(#4f6178,#a9b5c4);--linea:light-dark(#d3dde8,#313d4c);--oro:light-dark(#80600f,#d9b566)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:19px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow-wrap:break-word}
+.ancho{max-width:720px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
+header{background:#17243f;color:#fff;padding:max(18px,env(safe-area-inset-top)) 0 22px}
+header .ancho{display:grid;grid-template-columns:1fr auto;align-items:center}
+header img{display:block;height:auto}
+h1{grid-column:1/-1;margin:20px 0 0;font-size:clamp(2rem,8.5vw,2.9rem);font-weight:800;line-height:1.05;text-wrap:balance}
+#periodo{grid-column:1/-1;margin:6px 0 0;font-size:1.1rem;color:#dbe3ee}
+main{padding-bottom:56px}
+.dia{padding:26px 0;border-bottom:1px solid var(--linea)}
+.dia h2{margin:0 0 12px;font-size:1.5rem;font-weight:800;line-height:1.15}
+.dia.pasado h2,.dia.pasado .lugar{color:var(--suave)}
+.dia.hoy{background:var(--hoy);margin-inline:-20px;padding-inline:20px;border-bottom:3px solid var(--oro);border-top:3px solid var(--oro);margin-top:-1px}
+.dia h2 span{color:var(--oro)}
+.nota{margin:0 0 14px;color:var(--suave)}
+.lugar{margin:16px 0 4px;font-size:1.1rem;font-weight:700;line-height:1.25}
+.lugar small{font-size:1rem;font-weight:400;color:var(--suave)}
+.dia ul{list-style:none;margin:0;padding:0}
+.dia li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:10px;padding:3px 0}
+.dia time,.hora{font-weight:700;font-variant-numeric:tabular-nums}
+.peticiones{padding:28px 0 0}
+.peticiones h2{margin:0 0 8px;font-size:1.5rem;font-weight:800}
+.peticiones ul{margin:0;padding-left:1.1em}
+.peticiones li{padding:3px 0}
+.vacio{padding:36px 0;font-size:1.2rem}
+.vacio strong{display:block;font-size:1.5rem;line-height:1.2;margin-bottom:8px}
+@media(max-width:430px){.dia li{grid-template-columns:1fr;gap:0;padding:4px 0}}
+@media print{header{background:none;color:#000}header img,.apps{display:none}#periodo{color:#000}.dia{break-inside:avoid;padding:12px 0}}

@@ -10,7 +10,8 @@
     {id: 'revista', nombre: 'Revista Unidos', detalle: 'La revista de la Iglesia Cristiana Unida', url: BASE + '/revista-unidos/'},
     {id: 'escuela-dominical', nombre: 'Escuela Dominical ICU', detalle: 'El expositor y la guía de estudio bíblico', url: BASE + '/tonos-himnario/escuela-dominical/'},
     {id: 'ninos', nombre: 'Niños ICU', detalle: 'La guía del maestro y las actividades', url: BASE + '/tonos-himnario/ninos/'},
-    {id: 'mujeres-de-fe', nombre: 'Mujeres de Fe ICU', detalle: 'El expositor de cada lunes', url: BASE + '/tonos-himnario/mujeres-de-fe/'}
+    {id: 'mujeres-de-fe', nombre: 'Mujeres de Fe ICU', detalle: 'El expositor de cada lunes', url: BASE + '/tonos-himnario/mujeres-de-fe/'},
+    {id: 'avisos', nombre: 'Avisos ICU', detalle: 'Los avisos de la semana', url: BASE + '/tonos-himnario/avisos/'}
   ];
   const actual = document.currentScript && document.currentScript.dataset.app || '';
   const css = '.apps-icu-btn{width:auto;white-space:nowrap;letter-spacing:0;text-transform:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:600 14px/1 system-ui,sans-serif;cursor:pointer}' +
