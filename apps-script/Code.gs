@@ -5,7 +5,7 @@ function getSheet_(){const s=SpreadsheetApp.openById(SPREADSHEET_ID).getSheetByN
 function read_(){const s=getSheet_();return s.getLastRow()<2?[]:s.getRange(2,1,s.getLastRow()-1,Math.min(s.getMaxColumns(),11)).getValues().filter(r=>r[0]);}
 function revision_(rows){return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,JSON.stringify(rows)));}
 function listTones_(){const values=read_();return {success:true,catalogVersion:4,revision:revision_(values),rows:values.map(r=>({code:String(r[0]),folder:String(r[1]),title:String(r[2]),tone:r[3]===''?null:Number(r[3]),note:String(r[4]||''),harmony:r[5]==='Menor'?'Menor':'Mayor',updatedAt:r[6] instanceof Date?r[6].toISOString():String(r[6]||''),lyrics:String(r[7]||''),id:String(r[8]||r[0]),lyricVariants:parseVariants_(r[9]),originalCode:String(r[10]||r[0])}))};}
-// Respuesta mínima para que el himnario de papel pregunte seguido si algo cambió, sin bajar todas las canciones.
+// Respuesta mínima para que el Himnario Digital ICU pregunte seguido si algo cambió, sin bajar todas las canciones.
 function version_(){const cache=CacheService.getScriptCache();let r=cache.get('version');if(!r){r=revision_(read_());cache.put('version',r,5);}return {success:true,revision:r};}
 // Si la memoria temporal falla, la edición ya guardada no se pierde: el aviso solo tarda 5 segundos más.
 function olvidarVersion_(){try{CacheService.getScriptCache().remove('version');}catch(_){}}

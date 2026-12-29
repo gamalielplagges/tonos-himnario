@@ -5,7 +5,7 @@
   const BASE = 'https://gamalielplagges.github.io';
   const APPS = [
     {id: 'tonos', nombre: 'Tonos Himnario', detalle: 'Buscar cantos por número, tono o letra', url: BASE + '/tonos-himnario/'},
-    {id: 'papel', nombre: 'Himnario de papel', detalle: 'Leer los cantos como un libro', url: BASE + '/tonos-himnario/papel/'},
+    {id: 'papel', nombre: 'Himnario Digital ICU', detalle: 'Leer los cantos como un libro', url: BASE + '/tonos-himnario/papel/'},
     {id: 'alabanzas', nombre: 'Libreta de alabanzas', detalle: 'Las alabanzas de la ICU Mendoza, Argentina', url: BASE + '/tonos-himnario/alabanzas/'},
     {id: 'revista', nombre: 'Revista Unidos', detalle: 'La revista de la Iglesia Cristiana Unida', url: BASE + '/revista-unidos/'},
     {id: 'escuela-dominical', nombre: 'Escuela Dominical ICU', detalle: 'El expositor y la guía de estudio bíblico', url: BASE + '/tonos-himnario/escuela-dominical/'},

@@ -1,0 +1,57 @@
+/* Aspecto de la app de la revista Unidos: el fondo toma la luz de la foto de la portada y los controles son translúcidos.
+   Va aparte de papel.css porque ese archivo también lo usa la libreta de alabanzas. */
+:root{--a:#8d665f;--b:#5a6a5c;--c:#24413d;--tela:#fff;--foto:url(fotos/himnario.webp);--vidrio:#0a142838;--filo:#ffffff38}
+.luz{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--a) 0,var(--b) 50%,var(--c) 100%)}
+:root[data-papel=noche] .luz::after{content:'';position:absolute;inset:0;background:#0009}
+#lector{background:none}
+
+/* La portada: blanca, con el logo oficial para fondo claro y la foto enmarcada */
+.tapa-frente{display:block;padding:0;overflow:hidden;color:#1c2b4a;background:#fff}
+.tapa-frente::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0c163355 0,#0c163318 1.5%,#fff5 2.6%,#0c163318 4.5%,#0000 10%),linear-gradient(115deg,#fff3,#0000 40%)}
+.cab{position:absolute;inset:0 9% 78% 12%;display:flex;align-items:center;gap:calc(var(--u) * .035);padding-top:3%}
+.logo{flex:none}
+.logo>img:first-child{display:block;width:calc(var(--u) * .2);height:auto}
+.banderas{gap:calc(var(--u) * .01);margin-top:calc(var(--u) * .014)}
+.banderas img{width:calc(var(--u) * .034)}
+.titulo,.estante .titulo{flex:1;font:800 calc(var(--u) * .132)/.95 var(--serif);text-align:start;color:#1c2b4a}
+.titulo i{display:block;margin-top:.12em;font:italic 400 .5em/1.1 var(--serif)}
+.estante .titulo{font-size:calc(var(--u) * .108)}
+.marco,.estante .marco{inset:22.5% 10% 10.5% 12%;border:0;outline:0;border-radius:calc(var(--u) * .008);background:var(--foto) 50% 50%/cover}
+.pie-tapa{position:absolute;inset:auto 10% 4.4% 12%;text-align:center;font:700 calc(var(--u) * .027)/1.2 Montserrat,var(--sans);letter-spacing:.12em;text-transform:uppercase}
+[data-f=L]{--foto:url(fotos/letras.webp)}[data-f=C]{--foto:url(fotos/alabanzas.webp)}[data-f=Cuarteto]{--foto:url(fotos/cuarteto.webp)}
+[data-f=Coro]{--foto:url(fotos/coro.webp)}[data-f=Otras]{--foto:url(fotos/otras.webp)}
+:root[data-papel=noche] .tapa-frente{filter:brightness(.8)}
+.tapa-dorso{border-color:#e6e9ef}
+
+/* Inicio */
+body .apps .apps-icu-btn{background:#ffffff26;border-color:#ffffff59}
+.dicho{background:var(--vidrio);border:1px solid var(--filo);border-radius:10px;padding:28px 30px 30px;-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3)}
+.dicho p{font-weight:500}
+h1{font-size:clamp(38px,5vw,64px);margin:6px 0 22px}
+
+/* Lector */
+.barra{gap:8px;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 6px}
+.barra .ico{width:44px;height:44px;background:#ffffff26;border:1px solid #ffffff59}
+.abajo{width:min(560px,100% - 20px);margin:8px auto calc(8px + env(safe-area-inset-bottom,0px));padding:3px;background:var(--vidrio);border:1px solid var(--filo);border-radius:10px}
+.abajo [aria-expanded=true]{background:#ffffff33}
+.abajo button:disabled{opacity:.5}
+#b-marca[aria-pressed=true] svg{fill:#ffb0b7;stroke:#ffb0b7}
+@media(hover:hover){.barra .ico:hover{background:#ffffff40}}
+#ajustes{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#aviso{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+
+@media(min-width:761px){
+  .luz{background:linear-gradient(168deg in oklab,color-mix(in oklab,var(--a) 62%,var(--b)),var(--b) 78%,var(--c))}
+  @supports(color:oklch(from red l c h)){.luz{--m:oklch(from var(--b) l calc(c + .022) h);background:
+    radial-gradient(95% 120% at 0 0 in oklab,color-mix(in oklab,var(--a) 85%,#0000),color-mix(in oklab,var(--a) 48%,#0000) 35%,color-mix(in oklab,var(--a) 14%,#0000) 70%,#0000),
+    linear-gradient(180deg in oklab,var(--m),oklch(from var(--m) calc(l - .1) c h))}}
+  .estante{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
+}
+@media(max-width:760px){
+  .ultimo{display:block;padding:14px 0 52px}
+  #portada{width:min(76vw,340px,(100svh - 330px)/1.455)}
+  .dicho{position:relative;margin:26px 14px 0;padding:18px 20px 20px;text-align:start}
+  .dicho p{font-size:18px}h1{font-size:36px;margin:2px 0 14px}
+  .dicho .botones>*{flex:1 1 auto;text-align:center}
+}
+@media(max-width:350px){.abajo button{font-size:13.5px}.barra{gap:4px;padding-inline:6px}}
