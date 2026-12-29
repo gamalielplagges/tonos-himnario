@@ -25,13 +25,13 @@
     <p id="periodo"></p>
   </div>
 </header>
+<section class="ancho" id="filtro" hidden>
+  <h2 id="elige">Elige tu localidad</h2>
+  <button id="compartir" type="button">Compartir</button>
+  <div id="localidades" role="group" aria-labelledby="elige"></div>
+</section>
 <div class="barra" id="barra" hidden>
-  <div class="ancho">
-    <nav id="dias" aria-label="Días de la semana"></nav>
-    <label for="local">Local</label>
-    <select id="local"></select>
-    <button id="compartir" type="button">Compartir</button>
-  </div>
+  <nav class="ancho" id="dias" aria-label="Días de la semana"></nav>
 </div>
 <main class="ancho" id="contenido">
   <p class="vacio">Cargando los avisos…</p>

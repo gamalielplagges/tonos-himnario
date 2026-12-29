@@ -16,13 +16,20 @@
   function elegirSemana(semanas, hoy) {
     return semanas.filter(s => s.hasta >= hoy).sort((a, b) => a.desde < b.desde ? -1 : 1)[0] || null;
   }
-  // Los lugares con «general» (los hogares, Google Meet) son para todos los locales.
-  function localesDe(semana) {
-    return [...new Set(semana.dias.flatMap(d => d.lugares.filter(l => !l.general).map(l => l.lugar)))].sort((a, b) => a.localeCompare(b, 'es'));
+  // El filtro va por localidad. Brisamar y el Templo Central son de Michaihue y van siempre juntos.
+  const LOCALIDADES = ['Michaihue', 'Paine', 'San Carlos', 'Tomé', 'Lirquén', 'Cipolletti'];
+  const DE_MICHAIHUE = ['brisamar', 'brisadelmar', 'lacentral', 'templocentral'];
+  function localidadDe(lugar) { return DE_MICHAIHUE.includes(lugar.toLowerCase().replace(/\s/g, '')) ? 'Michaihue' : lugar; }
+  // Los lugares con «general» (los hogares, Google Meet) son para todas las localidades.
+  function localidadesDe(semana) {
+    const orden = l => (LOCALIDADES.indexOf(l) + 100) % 100;
+    return [...new Set(semana.dias.flatMap(d => d.lugares.filter(l => !l.general).map(l => localidadDe(l.lugar))))]
+      .sort((a, b) => orden(a) - orden(b) || a.localeCompare(b, 'es'));
   }
-  function filtrar(dias, local) {
-    if (!local) return dias;
-    return dias.map(d => ({ ...d, lugares: d.lugares.filter(l => l.general || l.lugar === local) })).filter(d => d.lugares.length);
+  function filtrar(dias, localidad) {
+    if (!localidad) return dias;
+    return dias.map(d => ({ ...d, nota: d.notaDe && localidadDe(d.notaDe) !== localidad ? '' : d.nota,
+      lugares: d.lugares.filter(l => l.general || localidadDe(l.lugar) === localidad) })).filter(d => d.lugares.length);
   }
   function diasEntre(desde, hasta) {
     const r = [];
@@ -36,13 +43,14 @@
     return 'Semana del ' + inicio + ' al ' + b.d + ' de ' + MESES[b.m - 1] + ' de ' + b.a;
   }
 
-  if (typeof module !== 'undefined') { module.exports = { hoyEnChile, elegirSemana, localesDe, filtrar, diasEntre, nombreDia, nombrePeriodo }; return; }
+  if (typeof module !== 'undefined') { module.exports = { hoyEnChile, elegirSemana, localidadDe, localidadesDe, filtrar, diasEntre, nombreDia, nombrePeriodo }; return; }
 
   const caja = document.getElementById('contenido');
   const periodo = document.getElementById('periodo');
   const barra = document.getElementById('barra');
-  const selector = document.getElementById('local');
-  const CLAVE = 'avisos-icu-local';
+  const filtro = document.getElementById('filtro');
+  const botones = document.getElementById('localidades');
+  const CLAVE = 'avisos-icu-localidad';
   const leer = () => { try { return localStorage.getItem(CLAVE) || ''; } catch (_) { return ''; } };
   const el = (tipo, clase, texto) => { const n = document.createElement(tipo); if (clase) n.className = clase; if (texto) n.textContent = texto; return n; };
 
@@ -50,20 +58,27 @@
     const p = el('p', 'vacio');
     p.append(el('strong', '', titulo), detalle);
     periodo.textContent = '';
-    barra.hidden = true;
+    barra.hidden = filtro.hidden = true;
     caja.replaceChildren(p);
   }
   function dibujar(semana, hoy) {
     periodo.textContent = nombrePeriodo(semana.desde, semana.hasta);
-    const locales = localesDe(semana), guardado = leer(), local = locales.includes(guardado) ? guardado : '';
-    selector.replaceChildren(new Option('Todos', ''), ...locales.map(l => new Option(l, l)));
-    selector.value = local;
-    selector.onchange = () => { try { localStorage.setItem(CLAVE, selector.value); } catch (_) {} mostrar(semana, hoy, selector.value); };
-    barra.hidden = false;
-    mostrar(semana, hoy, local);
+    const localidades = localidadesDe(semana), guardada = leer();
+    const elegir = localidad => {
+      botones.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.value === localidad)));
+      mostrar(semana, hoy, localidad);
+    };
+    botones.replaceChildren(...['', ...localidades].map(l => {
+      const b = el('button', '', l || 'Todas');
+      b.type = 'button'; b.value = l;
+      b.addEventListener('click', () => { try { localStorage.setItem(CLAVE, l); } catch (_) {} elegir(l); });
+      return b;
+    }));
+    barra.hidden = filtro.hidden = false;
+    elegir(localidades.includes(guardada) ? guardada : '');
   }
-  function mostrar(semana, hoy, local) {
-    const dias = filtrar(semana.dias, local);
+  function mostrar(semana, hoy, localidad) {
+    const dias = filtrar(semana.dias, localidad);
     document.getElementById('dias').replaceChildren(...diasEntre(semana.desde, semana.hasta).map(f => {
       const hay = dias.some(d => d.fecha === f), n = el(hay ? 'a' : 'span', f === hoy ? 'hoy' : '', DIAS[partes(f).s].slice(0, 3));
       n.append(el('b', '', String(partes(f).d)));
@@ -79,7 +94,8 @@
       s.append(h);
       if (dia.nota) s.append(el('p', 'nota', dia.nota));
       dia.lugares.forEach(l => {
-        const t = el('h3', 'lugar', l.lugar);
+        const localidad = localidadDe(l.lugar), t = el('h3', 'lugar', localidad);
+        if (localidad !== l.lugar) t.append(' ', el('small', '', l.lugar));
         if (l.mapa) {
           const a = el('a', '', l.direccion || 'Ver mapa');
           a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.mapa);
