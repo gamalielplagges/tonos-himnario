@@ -1,17 +1,91 @@
-// Carpeta del coro. El libro de papel es el mismo de la revista Unidos.
+// App del coro: la carpeta y, en ./?futuros, los futuros himnos. El libro de papel es el mismo de la revista Unidos.
 {
+const FUTUROS = new URLSearchParams(location.search).has('futuros'), SECCION = FUTUROS ? 'futuros' : 'carpeta', PREFIJO = FUTUROS ? 'futuros-' : 'coro-';
 const $ = id => document.getElementById(id);
 const dos = n => String(n).padStart(2, '0');
 const quieto = matchMedia('(prefers-reduced-motion:reduce)');
-const guardar = (k, v) => { try { localStorage.setItem('coro-' + k, v); } catch {} };
-const leer = k => { try { return localStorage.getItem('coro-' + k); } catch { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(PREFIJO + k, v); } catch {} };
+const leer = k => { try { return localStorage.getItem(PREFIJO + k); } catch { return null; } };
 const el = (tag, texto, clase) => { const e = document.createElement(tag); if (texto) e.textContent = texto; if (clase) e.className = clase; if (tag === 'button') e.type = 'button'; return e; };
-const PAGINAS = 50, PROPORCION = 11 / 8.5;       // portada, orden, 47 de partitura y contraportada
+const PROPORCION = 11 / 8.5;
+let PAGINAS = 4;           // portada, lista, partituras y contraportada: se calcula al cargar cantos.json
 const VOCES = ['General', 'Soprano', 'Contralto', 'Tenor', 'Bajo'];
 const TOCAR = 'M8 5l11 7-11 7z', PAUSA = 'M7 5h3v14H7zM14 5h3v14h-3z';
-const ruta = (tipo, p) => `paginas/${tipo}${dos(p)}.webp`;   // p normal, g grande
 
-let cantos = [];
+/* ---------- Contraseña ----------
+   Todo el contenido está cifrado en c/ (AES-GCM) con una llave al azar. Esa llave viene en c/llave.json,
+   cerrada con la contraseña (PBKDF2). c/indice dice qué archivo es cada nombre. Se arma con herramientas/coro.mjs.
+   La llave se recuerda mientras la app esté abierta, o en el teléfono si la persona lo pide. */
+let llave = null, indice = {};
+const texto = b => new TextDecoder().decode(b);
+const importar = b => crypto.subtle.importKey('raw', b, 'AES-GCM', false, ['decrypt']);
+const descifrar = (b, nombre, k = llave) => crypto.subtle.decrypt({name: 'AES-GCM', iv: b.slice(0, 12), additionalData: new TextEncoder().encode(nombre)}, k, b.slice(12));
+const traer = f => fetch(f).then(r => { if (!r.ok) throw r; return r.arrayBuffer(); });
+const enC = f => { const n = indice[`${SECCION}/${f}`]; if (!n) throw Error(`falta ${f}`); return `c/${n}`; };
+const abrirArchivo = (b, f) => descifrar(b, `${SECCION}/${f}`);
+const leerArchivo = async f => abrirArchivo(await traer(enC(f)), f);
+const urls = new Map();       // archivo -> promesa de su URL local
+const urlDe = f => { if (!urls.has(f)) urls.set(f, leerArchivo(f).then(b => URL.createObjectURL(new Blob([b], {type: 'image/webp'}))).catch(e => { urls.delete(f); throw e; })); return urls.get(f); };
+const chicas = [];            // página -> URL local de la hoja normal, cuando ya está
+const chica = p => urlDe(`paginas/p${dos(p)}.webp`).then(u => chicas[p] = u);
+const grande = p => urlDe(`paginas/g${dos(p)}.webp`);
+
+const desbloqueada = new Promise(lista => {
+  const cajas = () => ['sessionStorage', 'localStorage'].flatMap(c => { try { return [window[c]]; } catch { return []; } });
+  const probar = async bytes => {
+    const cifrado = await traer('c/indice'), k = await importar(bytes);
+    try { indice = JSON.parse(texto(await descifrar(cifrado, 'indice', k))); } catch { return false; }
+    llave = k;
+    return true;
+  };
+  const entrar = () => { $('candado').hidden = true; $('inicio').hidden = false; lista(); };
+  const boton = $('k-form').querySelector('button');
+  $('k-ver-clave').onchange = e => { $('k-clave').type = e.target.checked ? 'text' : 'password'; };
+  $('k-form').onsubmit = async e => {
+    e.preventDefault();
+    boton.disabled = true; boton.textContent = 'Abriendo…'; $('k-mal').textContent = '';
+    try {
+      const l = JSON.parse(texto(await traer('c/llave.json')));
+      const base = await crypto.subtle.importKey('raw', new TextEncoder().encode($('k-clave').value.trim().normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+      const k = await crypto.subtle.deriveKey({name: 'PBKDF2', hash: 'SHA-256', salt: Uint8Array.from(l.sal.match(/../g), x => parseInt(x, 16)), iterations: l.vueltas}, base, {name: 'AES-GCM', length: 256}, false, ['decrypt']);
+      let bytes = null;
+      try { bytes = await descifrar(Uint8Array.from(atob(l.llave), x => x.charCodeAt(0)), 'llave', k); } catch {}
+      if (bytes && await probar(bytes)) {
+        const g = JSON.stringify([...new Uint8Array(bytes)]);
+        try { sessionStorage.setItem('coro-llave', g); if ($('k-recordar').checked) localStorage.setItem('coro-llave', g); } catch {}
+        entrar(); return;
+      }
+      $('k-mal').textContent = 'Esa contraseña no es. Prueba otra vez.';
+    } catch { $('k-mal').textContent = 'No se pudo abrir. Revisa tu conexión y prueba otra vez.'; }
+    boton.disabled = false; boton.textContent = 'Entrar'; $('k-clave').select();
+  };
+  $('salir').onclick = async () => {
+    cajas().forEach(c => c.removeItem('coro-llave'));
+    location.replace(location.pathname);
+  };
+  const guardada = cajas().map(c => c.getItem('coro-llave')).find(Boolean);
+  if (guardada) {
+    $('candado').classList.add('abriendo');      // sin mostrar el formulario un instante
+    (async () => probar(new Uint8Array(JSON.parse(guardada))))().then(si => { if (si) entrar(); else cajas().forEach(c => c.removeItem('coro-llave')); })
+      .catch(() => { $('k-mal').textContent = 'No se pudo abrir. Revisa tu conexión y prueba otra vez.'; })
+      .finally(() => $('candado').classList.remove('abriendo'));
+  }
+});
+
+const NOMBRE = FUTUROS ? 'Futuros himnos del coro' : 'Coro Iglesia Cristiana Unida';
+const titulo = c => FUTUROS ? c.titulo : `${c.n}. ${c.titulo}`;
+if (FUTUROS) {                // la página viene escrita para la carpeta
+  document.title = NOMBRE;
+  document.querySelectorAll('[data-futuros]').forEach(e => { e.textContent = e.dataset.futuros; });
+  $('buscar').placeholder = 'Título o letra'; $('buscar').setAttribute('aria-label', 'Buscar por título o letra');
+}
+document.documentElement.dataset.seccion = SECCION;
+document.querySelectorAll('.apps a')[+FUTUROS].setAttribute('aria-current', 'page');
+$('a-otra').href = FUTUROS ? './' : './?futuros';
+$('a-otra').lastElementChild.textContent = FUTUROS ? 'Carpeta' : 'Futuros';
+$('a-otra').setAttribute('aria-label', FUTUROS ? 'Ir a la carpeta del coro' : 'Ir a Futuros himnos');
+
+let cantos = [], minis = '';
 let abierto = false;
 let pag = 1;               // página actual
 let doble = false;         // dos páginas a la vista
@@ -32,7 +106,8 @@ function listaCantos(ol, lista) {
   ol.replaceChildren(...lista.map(c => {
     const li = el('li'), b = el('button', '', 'ir'), d = el('span'), o = el('button', '', 'oir');
     d.append(el('strong', c.titulo), el('small', `Página ${c.pagina} · ${minutos(c.segundos)}`));
-    b.append(el('b', String(c.n)), d);
+    if (!FUTUROS) b.append(el('b', String(c.n)));
+    b.append(d);
     b.onclick = () => { panel(false); ir(c.pagina); };
     o.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg>';
     o.setAttribute('aria-label', `Escuchar ${c.titulo}`);
@@ -63,11 +138,13 @@ function segunDireccion() {
 
 function abrir(p) {
   abierto = true;
+  scrollTo(0, 0);           // antes de ocultar el inicio: si no, el iPhone puede quedar mirando más abajo del final
+  document.documentElement.classList.add('leyendo');
   $('inicio').hidden = true; $('lector').hidden = false;
   document.documentElement.style.overflow = 'hidden';
   if (!$('p-minis').children.length) $('p-minis').append(...Array.from({length: PAGINAS}, (_, i) => {
     const b = el('button'), im = el('i');
-    im.style.backgroundPosition = `${i % 10 / 9 * 100}% ${Math.floor(i / 10) / 4 * 100}%`; b.setAttribute('aria-label', `Página ${i + 1}`);
+    im.style.backgroundPosition = `${i % 10 / 9 * 100}% ${Math.floor(i / 10) / Math.max(1, Math.ceil(PAGINAS / 10) - 1) * 100}%`; im.style.backgroundImage = `url(${minis})`; im.style.backgroundSize = `1000% ${Math.ceil(PAGINAS / 10) * 100}%`; b.setAttribute('aria-label', `Página ${i + 1}`);
     b.append(im, String(i + 1)); b.onclick = () => { panel(false); ir(i + 1); };
     return b;
   }));
@@ -81,6 +158,7 @@ function abrir(p) {
 function cerrar() {
   if (abierto) { cancelAnimationFrame(cuadro); giro = null; abierto = false; pausar(); panel(false); }
   $('lector').hidden = true; $('inicio').hidden = false;
+  document.documentElement.classList.remove('leyendo');
   document.documentElement.style.overflow = '';
   pintarInicio();
 }
@@ -103,12 +181,16 @@ function poner(hoja, p) {
   const clave = `${p}-${z > 1.15 ? 'g' : 'p'}`;
   if (im.dataset.p === clave) return;
   im.dataset.p = clave;
-  const chica = ruta('p', p);
-  if (!(im.getAttribute('src') || '').endsWith(chica)) im.src = chica;
+  if (chicas[p]) { if (im.getAttribute('src') !== chicas[p]) im.src = chicas[p]; }
+  else {                                // todavía no se descifra: la hoja queda en blanco hasta que llegue
+    im.removeAttribute('src');
+    chica(p).then(u => { if (im.dataset.p === clave && !im.getAttribute('src')) im.src = u; })
+      .catch(() => { if (im.dataset.p === clave) { im.dataset.p = ''; avisar('No se pudo cargar la página. Revisa tu conexión.'); } });
+  }
   if (z > 1.15) {                       // al acercar: primero la liviana, luego la nítida
     const g = new Image();
     g.onload = () => { if (im.dataset.p === clave) im.src = g.getAttribute('src'); };
-    g.src = ruta('g', p);
+    grande(p).then(u => { g.src = u; }).catch(() => {});
   }
 }
 
@@ -200,7 +282,7 @@ function doblar(w, h, lomo, frente, dorso, borde, sombra) {
 function controles() {
   const f = doble && pag > 1 && existe(pag + 1) ? `Páginas ${pag} y ${pag + 1}` : `Página ${pag}`;
   $('l-pag').textContent = `${f} de ${PAGINAS}`;
-  $('l-titulo').textContent = aLaVista().map(c => `${c.n}. ${c.titulo}`).join(' · ') || 'Coro Iglesia Cristiana Unida';
+  $('l-titulo').textContent = aLaVista().map(titulo).join(' · ') || NOMBRE;
   $('b-enviar').disabled = !aLaVista().length;
   $('ant').disabled = pag <= 1;
   $('sig').disabled = !existe(siguiente(pag));
@@ -214,7 +296,7 @@ function asentar() {
   const h = `#p${pag}`;
   if (location.hash !== h) { try { history.replaceState(null, '', h); } catch {} }
   for (const p of [siguiente(pag), siguiente(pag) + 1, anterior(pag), anterior(pag) + 1])
-    if (existe(p)) new Image().src = ruta('p', p);
+    if (existe(p)) chica(p).catch(() => {});
   [...$('p-minis').children].forEach((b, i) => inicioDe(i + 1) === pag ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   audioSegunPagina();
 }
@@ -384,7 +466,7 @@ const archivo = () => `audio/${dos(canto.n)}-${voz.toLowerCase()}.mp3`;
 
 async function bajar(f, avance) {
   if (bajados.has(f)) return bajados.get(f);
-  const r = await fetch(f);
+  const r = await fetch(enC(f));
   if (!r.ok) throw r;
   const total = +r.headers.get('content-length') || 0, partes = [], lector = r.body.getReader();
   for (let van = 0;;) {
@@ -393,7 +475,7 @@ async function bajar(f, avance) {
     partes.push(value); van += value.length;
     avance(total ? `${Math.min(99, Math.round(van / total * 100))} %` : `${(van / 1048576).toFixed(1).replace('.', ',')} MB`);
   }
-  const url = URL.createObjectURL(new Blob(partes, {type: 'audio/mpeg'}));
+  const url = URL.createObjectURL(new Blob([await abrirArchivo(await new Blob(partes).arrayBuffer(), f)], {type: 'audio/mpeg'}));
   bajados.set(f, url);
   if (bajados.size > 8) { const [k, u] = [...bajados].find(([k]) => k !== puesto); bajados.delete(k); URL.revokeObjectURL(u); }
   return url;
@@ -427,7 +509,7 @@ async function sonar() {
     puesto = f;
   }
   son.playbackRate = velocidad;
-  if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({title: `${canto.n}. ${canto.titulo}`, artist: voz, album: 'Coro Iglesia Cristiana Unida'}); } catch {}
+  if ('mediaSession' in navigator) try { navigator.mediaSession.metadata = new MediaMetadata({title: titulo(canto), artist: voz, album: NOMBRE}); } catch {}
   try { await son.play(); } catch { if (yo === turno) { quiere = false; avisar('Toca el botón otra vez para que suene.'); } }
   pintarAudio();
 }
@@ -643,7 +725,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && $('letra').classLis
 $('b-marca').onclick = () => {
   const ps = [izquierda(pag), derecha(pag)].filter(existe), puesta = ps.filter(p => marcas.has(p));
   if (puesta.length) puesta.forEach(p => marcas.delete(p));
-  else { marcas.add(ps[0]); avisar('Página marcada. La encuentras en Cantos.'); }
+  else { marcas.add(ps[0]); avisar(`Página marcada. La encuentras en ${FUTUROS ? 'Himnos' : 'Cantos'}.`); }
   guardar('marcas', [...marcas].join(','));
   pintarMarcas(); pintar();
 };
@@ -674,7 +756,7 @@ $('p-cerrar').onclick = () => { panel(false); $('b-indice').focus(); };
 // Solo letras y números, sin tildes ni espacios: en la partitura las palabras van cortadas en sílabas.
 const llano = s => s.normalize('NFD').toLowerCase().replace(/[^a-z0-9]/g, '');
 function buscar() {
-  const q = llano($('buscar').value), num = /^\d+$/.test(q);
+  const q = llano($('buscar').value), num = !FUTUROS && /^\d+$/.test(q);
   const l = !q ? cantos : num ? cantos.filter(c => String(c.n).startsWith(q))
     : cantos.map(c => [c, llano(c.titulo).includes(q) ? 0 : q.length > 3 && c.letra.includes(q) ? 1 : 2]).filter(x => x[1] < 2).sort((a, b) => a[1] - b[1]).map(x => x[0]);
   listaCantos($('p-contenido'), l);
@@ -697,8 +779,8 @@ const enClaude = !!window.claude?.use;
 const descargas = enClaude ? claude.use('downloads').catch(() => null) : Promise.resolve(null);
 const hojas = new Map();     // n -> promesa del PDF
 const pdfDe = c => {
-  if (!hojas.has(c.n)) hojas.set(c.n, fetch(`partituras/${dos(c.n)}.pdf`).then(r => { if (!r.ok) throw r; return r.blob(); })
-    .then(b => new File([b], `${dos(c.n)} - ${c.titulo.replace(/[¿?¡!]/g, '')}.pdf`, {type: 'application/pdf'})).catch(e => { hojas.delete(c.n); throw e; }));
+  if (!hojas.has(c.n)) hojas.set(c.n, leerArchivo(`partituras/${dos(c.n)}.pdf`)
+    .then(b => new File([b], `${FUTUROS ? '' : `${dos(c.n)} - `}${c.titulo.replace(/[¿?¡!]/g, '')}.pdf`, {type: 'application/pdf'})).catch(e => { hojas.delete(c.n); throw e; }));
   return hojas.get(c.n);
 };
 const puedeCompartir = f => { try { return !!navigator.canShare?.({files: [f]}); } catch { return false; } };
@@ -715,14 +797,14 @@ async function enviar(f, d) {
     else { bajarArchivo(f); avisar('Partitura guardada en tus descargas.'); }
   } catch (e) {
     if (e?.name === 'AbortError' || e?.code === 'declined') return;
-    $('e-nota').textContent = e?.code === 'host_unavailable' ? 'Esta app no puede guardar archivos. Abre la carpeta en el navegador para enviar o imprimir.'
+    $('e-nota').textContent = e?.code === 'host_unavailable' ? 'Esta app no puede guardar archivos. Ábrela en el navegador para enviar o imprimir.'
       : e?.code === 'rate_limited' ? 'Ya hay un aviso abierto. Ciérralo y toca otra vez.' : 'No se pudo entregar la partitura. Toca otra vez.';
   }
 }
 async function imprimir(c) {     // imprime las hojas grandes del canto; ver @media print en app.css
   document.querySelector('.impresora')?.remove();
   const d = el('div', '', 'impresora');
-  for (let p = c.pagina; p < c.pagina + c.paginas; p++) { const i = el('img'); i.alt = ''; i.src = ruta('g', p); d.append(i); }
+  for (let p = c.pagina; p < c.pagina + c.paginas; p++) { const i = el('img'); i.alt = ''; d.append(i); try { i.src = await grande(p); } catch {} }
   document.body.append(d);
   try { await Promise.all([...d.children].map(i => i.decode())); print(); }
   catch { $('e-nota').textContent = 'No se pudo preparar la impresión. Guarda el PDF e imprímelo desde ahí.'; }
@@ -740,9 +822,9 @@ async function abrirEnviar() {
     if (conImpresora) b.push(el('button', 'Imprimir', 'linea'));
     b.forEach(x => x.disabled = true);
     fila.append(...b);
-    s.append(el('strong', `${c.n}. ${c.titulo}`), el('small', `PDF, ${c.paginas} ${c.paginas === 1 ? 'hoja' : 'hojas'}`), fila);
+    s.append(el('strong', titulo(c)), el('small', `PDF, ${c.paginas} ${c.paginas === 1 ? 'hoja' : 'hojas'}`), fila);
     const preparar = () => Promise.all([pdfDe(c), descargas]).then(([f, d]) => {
-      if (enClaude && !d) { b[0].textContent = 'No disponible aquí'; $('e-nota').textContent = 'Para enviar o imprimir, abre la carpeta con tu cuenta de Claude.'; return; }
+      if (enClaude && !d) { b[0].textContent = 'No disponible aquí'; $('e-nota').textContent = 'Para enviar o imprimir, abre la app con tu cuenta de Claude.'; return; }
       b[0].textContent = tactil ? 'Enviar o imprimir' : enClaude ? 'Guardar PDF' : puedeCompartir(f) ? 'Enviar' : 'Guardar PDF';
       b.forEach(x => x.disabled = false);
       b[0].onclick = () => enviar(f, d);
@@ -762,18 +844,42 @@ $('e-cerrar').onclick = () => $('enviar').close();
 $('enviar').onclick = e => { if (e.target === $('enviar')) $('enviar').close(); };
 $('enviar').onkeydown = e => e.stopPropagation();   // las flechas y Escape no mueven la carpeta
 
+/* ---------- Sin internet ----------
+   Deja guardadas las hojas y la letra de las dos secciones, siempre cifradas, y borra lo que ya no se usa.
+   Los audios y PDF se guardan al abrirlos (ver sw.js). */
+async function guardarHojas() {
+  if (!window.caches || !('serviceWorker' in navigator)) return;
+  await navigator.serviceWorker.ready;
+  const caja = await caches.open('coro-contenido'), url = n => new URL(`c/${n}`, location.href).href;
+  const sirven = new Set(Object.values(indice).map(url)), hay = new Set();
+  for (const r of await caja.keys()) if (sirven.has(r.url)) hay.add(r.url); else await caja.delete(r);
+  const faltan = Object.entries(indice).filter(([f]) => /\.json$|paginas\/(p\d+|minis)\./.test(f)).sort(([a], [b]) => b.startsWith(SECCION) - a.startsWith(SECCION)).map(([, n]) => url(n)).filter(u => !hay.has(u));
+  await Promise.all([1, 2, 3].map(async () => { for (let u; u = faltan.shift();) await caja.add(u).catch(() => {}); }));
+}
+
 /* ---------- Partida ---------- */
 
 new ResizeObserver(() => { if (abierto && ($('mesa').clientWidth !== W || $('mesa').clientHeight !== H)) medir(); }).observe(mesa);
-addEventListener('hashchange', segunDireccion);
-const json = f => fetch(f).then(r => { if (!r.ok) throw r; return r.json(); });
-Promise.all([json('cantos.json'), json('textos.json').catch(() => [])]).then(([lista, textos]) => {
+addEventListener('hashchange', () => { if (cantos.length) segunDireccion(); });
+// al volver desde otra app, Safari puede no repintar: se rehace la vista y se vuelve arriba
+const repintar = () => { if (document.hidden || !abierto) return; const l = $('lector'); scrollTo(0, 0); l.style.transform = 'translateZ(0)'; requestAnimationFrame(() => { l.style.transform = ''; if ($('mesa').clientWidth !== W || $('mesa').clientHeight !== H) medir(); }); };
+addEventListener('pageshow', repintar); document.addEventListener('visibilitychange', repintar);
+const json = f => leerArchivo(f).then(b => JSON.parse(texto(b)));
+desbloqueada.then(() => Promise.all([json('cantos.json'), json('textos.json').catch(() => []), urlDe('paginas/minis.webp').catch(() => '')])).then(async ([lista, textos, m]) => {
+  minis = m;
   cantos = lista.map(c => ({...c, letra: llano(textos.slice(c.pagina - 1, c.pagina - 1 + c.paginas).join(' '))}));
-  $('a-canto').append(...cantos.map(c => { const o = el('option', `${c.n}. ${c.titulo}`); o.value = c.n; return o; }));
+  const libre = Math.max(...cantos.map(c => c.pagina + c.paginas));
+  PAGINAS = libre + libre % 2;      // la contraportada queda siempre sola, en página par
+  const que = FUTUROS ? 'himno' : 'canto';
+  $('u-cuantos').textContent = `${cantos.length} ${que}${cantos.length === 1 ? '' : 's'} en partitura y audio`;
+  chica(1).then(u => { $('u-tapa').src = u; }).catch(() => {});
+  $('a-canto').append(...cantos.map(c => { const o = el('option', titulo(c)); o.value = c.n; return o; }));
   canto = cantos[0];
   listaCantos($('u-contenido'), cantos); buscar();
   pintarAudio(); segunDireccion();
   json('letra.json').then(l => { letras = Object.fromEntries(l.map(c => [c.n, c])); moverLinea(); }).catch(() => {});
   json('sincronia.json').then(l => { puntos = Object.fromEntries(l.map(c => [c.n, c.puntos])); moverLinea(); }).catch(() => {});
-}).catch(() => { $('u-contenido').textContent = 'No se pudo cargar la lista de cantos. Revisa tu conexión y vuelve a abrir la carpeta.'; });
+}).catch(() => { $('u-contenido').textContent = 'No se pudo cargar la lista. Revisa tu conexión y vuelve a abrir la app.'; });
+
+desbloqueada.then(guardarHojas).catch(() => {});
 }

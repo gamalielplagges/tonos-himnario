@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gamalielplagges.github.io/tonos-himnario/coro/">
 <meta property="og:title" content="Coro Iglesia Cristiana Unida">
-<meta property="og:description" content="24 cantos en partitura y audio, para hojear y ensayar por voz.">
+<meta property="og:description" content="24 cantos en partitura y audio, para hojear y ensayar por voz. Se abre con contraseña.">
 <meta property="og:image" content="https://gamalielplagges.github.io/tonos-himnario/coro/compartir.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,14 +23,26 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="inicio">
-  <header class="cabeza"><span class="marca">CORO</span><span class="bajada">Iglesia Cristiana Unida</span><nav class="cambio" aria-label="Cambiar de app"><a aria-current="page">Carpeta</a><a href="https://gamalielplagges.github.io/tonos-himnario/futuros-himnos/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Futuros himnos</a></nav></header>
+<div id="candado">
+  <img src="icono-192.png" alt="" width="192" height="192">
+  <h1>Coro Iglesia Cristiana Unida</h1>
+  <form id="k-form">
+    <label for="k-clave">Contraseña</label>
+    <input id="k-clave" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+    <label class="opcion"><input id="k-ver-clave" type="checkbox">Mostrar la contraseña</label>
+    <label class="opcion"><input id="k-recordar" type="checkbox">Recordarla en este equipo</label>
+    <button class="lleno" type="submit">Entrar</button>
+  </form>
+  <p id="k-mal" role="alert"></p>
+</div>
+<div id="inicio" hidden>
+  <header class="cabeza"><span class="marca" data-futuros="FUTUROS HIMNOS DEL CORO">CORO</span><span class="bajada">Iglesia Cristiana Unida</span><nav class="apps" aria-label="Secciones"><a href="./">Carpeta</a><a href="./?futuros">Futuros himnos</a></nav></header>
   <section class="ultimo">
-    <button class="ejemplar" id="u-ejemplar" type="button" aria-label="Abrir la carpeta"><img src="paginas/p01.webp" alt="" width="1100" height="1424"></button>
+    <button class="ejemplar" id="u-ejemplar" type="button" aria-label="Abrir la carpeta"><img id="u-tapa" alt="" width="1100" height="1424"></button>
     <div class="dicho">
-      <h1>24 cantos en partitura y audio</h1>
+      <h1 id="u-cuantos">Partituras y audio</h1>
       <div class="botones">
-        <button class="lleno" id="u-leer" type="button">Abrir la carpeta</button>
+        <button class="lleno" id="u-leer" type="button" data-futuros="Abrir los himnos">Abrir la carpeta</button>
         <button class="linea" id="u-seguir" type="button" hidden></button>
       </div>
       <h2 id="t-voz">¿Qué voz quieres oír?</h2>
@@ -39,9 +51,9 @@
   </section>
   <main>
     <section class="pliego">
-      <h2>Cantos</h2>
+      <h2 data-futuros="Himnos">Cantos</h2>
       <ol class="contenido" id="u-contenido"><li>Cargando los cantos…</li></ol>
-      <p class="nota">Los audios son instrumentales y parten con un compás de conteo. Mientras suenan, la letra avanza en pantalla.</p>
+      <p class="nota" data-futuros="Estos himnos pasarán más adelante a la carpeta oficial del coro. Los audios son instrumentales y parten con un compás de conteo. Mientras suenan, la letra avanza en pantalla.">Los audios son instrumentales y parten con un compás de conteo. Mientras suenan, la letra avanza en pantalla.</p>
     </section>
   </main>
   <footer>
@@ -49,6 +61,7 @@
     <div>
       <p class="lema">“un Señor, una fe, un bautismo”</p>
       <p>Efesios 4:5</p>
+      <button id="salir" type="button">Salir</button>
     </div>
   </footer>
 </div>
@@ -92,19 +105,19 @@
     </div>
   </section>
   <nav class="abajo" aria-label="Controles de la carpeta">
-    <button id="b-indice" type="button" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 6h2M18 12h2M18 18h2"/></svg>Cantos</button>
+    <button id="b-indice" type="button" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h10M4 18h10M18 6h2M18 12h2M18 18h2"/></svg><span data-futuros="Himnos">Cantos</span></button>
     <button id="ant" type="button"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Anterior</button>
     <button id="b-audio" type="button" aria-expanded="false" aria-controls="audio"><svg viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg>Escuchar</button>
     <button id="sig" type="button"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>Siguiente</button>
     <button id="b-marca" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z"/></svg><span>Marcar</span></button>
-    <a href="https://gamalielplagges.github.io/tonos-himnario/futuros-himnos/" aria-label="Ir a Futuros himnos"><svg viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Futuros</a>
+    <a id="a-otra" href="./?futuros"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v13c3.5 0 6.500.5 8.500 2 2-1.500 5-2 8.500-2v-13C17 4.500 14 5 12 6.500zM12 6.500v13"/></svg><span>Futuros</span></a>
   </nav>
   <aside id="panel" hidden aria-label="Cantos de la carpeta">
     <div class="p-cab"><input type="search" id="buscar" placeholder="Número, título o letra" aria-label="Buscar por número, título o letra" autocomplete="off" enterkeyhint="search"><button id="p-cerrar" class="ico" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div id="p-cuerpo">
       <div id="p-marcas"></div>
       <ol class="contenido" id="p-contenido"></ol>
-      <p id="p-nada" role="status" hidden>No aparece en la carpeta. Prueba con otra palabra.</p>
+      <p id="p-nada" role="status" hidden>No aparece aquí. Prueba con otra palabra.</p>
       <div class="fila" role="group" aria-label="Color del papel"><span>Papel</span><button type="button" data-papel="blanco">Blanco</button><button type="button" data-papel="crema">Crema</button><button type="button" data-papel="noche">Noche</button></div>
       <h2 id="t-minis">Páginas</h2>
       <div id="p-minis"></div>
