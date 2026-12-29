@@ -86,8 +86,9 @@ main{display:grid;gap:64px;padding-bottom:32px}
 .contenido .ir:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .oir{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:16px}
 .nota{margin-top:24px;max-width:60ch;color:var(--suave)}
-footer{padding-block:32px 56px;display:flex;gap:40px;align-items:center;font-size:16px}
-footer img{width:200px;height:auto;flex:none}
+/* Pie igual en todas las apps de la ICU: logo oficial en blanco, centrado, sin borde y con sombra suave */
+footer{padding-block:48px 56px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;font-size:16px}
+footer img{width:168px;height:auto;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 footer p{max-width:62ch}
 footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
 
@@ -216,7 +217,6 @@ footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
  .dicho{margin:-40px 0 0;padding:24px 16px;text-align:center}.dicho .voces,.dicho .botones{justify-content:center}
  .dicho h1{margin-bottom:16px}.dicho h2{margin:24px 0 16px}
  main{gap:48px}#u-contenido{columns:1}.pliego{padding:24px 16px}
- footer{flex-direction:column;align-items:flex-start;gap:16px}
 }
 @media(max-width:420px){.abajo{padding-inline:4px}.abajo button,.abajo a{font-size:14px}#k-lineas{font-size:16px}#k-lineas p.va{font-size:19px}.grande #k-lineas{font-size:21px}.grande #k-lineas p.va{font-size:28px;line-height:32px}}
 @media(max-width:374px){.abajo button,.abajo a{font-size:13px;letter-spacing:-.02em}#audio .voces button{font-size:15px;padding:0 2px}}

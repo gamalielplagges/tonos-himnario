@@ -1,3 +1,9 @@
+@font-face{font-family:Alegreya;font-weight:400;font-style:italic;src:url(fuentes/alegreya-latin-400-italic.woff2);font-display:swap}
+@font-face{font-family:Alegreya;font-weight:800;src:url(fuentes/alegreya-latin-800-normal.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:400;src:url(fuentes/alegreya-sans-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(fuentes/alegreya-sans-latin-500-normal.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(fuentes/alegreya-sans-latin-700-normal.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:800;src:url(fuentes/alegreya-sans-latin-800-normal.woff2);font-display:swap}
 /* Mismo vidrio en capas y misma cuadrícula de 8 que la carpeta del coro; las variables son las de su app.css. */
 :root{color-scheme:light dark;--mesa:#17243f;--tinta:#fff;--suave:#c3ccdf;--raya:#ffffff24;--oro:#e2bd66;--sobre-oro:#17243f;--lleno:#fff;--sobre-lleno:#17243f;--marca:#ff8791;
 --v1:#ffffff14;--v2:#ffffff1a;--v2-toque:#ffffff30;--v3:#1b2a4ce0;--v4:#1b2a4ce0;--macizo:#22335a;--velo:#060c2099;
@@ -52,3 +58,18 @@ dialog{border:0;border-radius:24px;padding:24px;width:min(560px,calc(100vw - 32p
 #fin .msj{white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;background:var(--v2);border-radius:16px;padding:8px 16px;font-size:16px;max-height:30vh;overflow:auto}#dice button{min-height:40px;margin-top:4px;padding:0 16px;font-size:15px}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--v1:var(--macizo);--v3:var(--macizo);--v4:var(--macizo)}#panel{background:var(--macizo)}}
 @media(prefers-reduced-transparency:reduce){:root:root{--v1:var(--macizo);--v3:var(--macizo);--v4:var(--macizo)}#panel#panel{background:var(--macizo)}body::after{display:none}}
+
+/* Pie igual en todas las apps de la ICU: logo oficial en blanco, centrado, sin borde y con sombra suave */
+#lista footer{padding:48px 0 8px;text-align:center;font-size:16px;line-height:24px}
+#lista footer img{display:block;width:168px;height:auto;margin:0 auto 24px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+#lista footer p{margin:0}#lista footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
+/* Entrada con contraseña */
+#candado{min-height:100%;display:grid;place-items:center;padding:24px 16px}#candado[hidden]{display:none}
+.placa{width:100%;max-width:400px;padding:40px 24px 32px;text-align:center}
+.placa img{display:block;width:112px;height:112px;margin:0 auto 24px;border-radius:24px}
+.placa h1{font-size:32px;line-height:40px;margin:0 0 24px}
+.placa form{display:grid;gap:8px;margin:0}.placa label{font-weight:700}
+.placa input{font:400 18px/24px "Alegreya Sans",sans-serif;min-height:56px;padding:0 16px;border:0;border-radius:16px;color:var(--tinta);background:var(--v2);box-shadow:var(--filo2);text-align:center}
+.placa button{min-height:52px;margin-top:8px;background:var(--oro);color:var(--sobre-oro);font-size:17px}
+#k-mal{margin:16px 0 0;color:var(--marca)}#k-mal:empty{display:none}
+.apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.apps a{display:inline-flex;align-items:center;min-height:48px;padding:0 16px;border-radius:16px;background:var(--v2);box-shadow:var(--filo2);color:var(--tinta);font-weight:700;text-decoration:none}
