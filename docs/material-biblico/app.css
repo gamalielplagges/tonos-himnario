@@ -34,12 +34,10 @@ h1,h2,h3{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.1;colo
 .ultimo{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:64px;align-items:center;padding-top:32px;padding-bottom:64px}
 .dicho p{font-weight:700;font-size:20px}
 h1{font-size:clamp(42px,6.4vw,78px);line-height:1;margin:8px 0 24px}
-/* La tapa es un librito con volumen: --g es el grosor, con las hojas a la vista en el costado */
-.ejemplar{--g:44px;--giro:-25deg;display:block;width:100%;position:relative;border-radius:2px 4px 4px 2px;transform-style:preserve-3d;transform:perspective(1100px) rotateY(var(--giro));transition:transform .4s}
-.ejemplar::before{content:"";position:absolute;top:4px;bottom:4px;left:calc(100% - 3px);width:var(--g);transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(90deg,#0c163340,#0000 22% 80%,#0c163340),repeating-linear-gradient(90deg,var(--canto) 0 1.5px,var(--canto2) 1.5px 2.5px)}
-.ejemplar::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#2b3f6b;transform:translateZ(calc(var(--g)*-1));box-shadow:-4px 26px 34px 2px #060c20b0}
-.ejemplar .tapa::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0c163366 0,#0c163318 1.6%,#fff6 2.8%,#0c163326 4.6%,#0000 11%),linear-gradient(115deg,#fff3,#0000 40%)}
-@media(hover:hover){.ejemplar:hover{--giro:-12deg}}
+/* La tapa, igual que en la revista Unidos: de frente, con el doblez del lomo y el canto de las hojas */
+.ejemplar{display:block;width:100%;position:relative;border-radius:2px 5px 5px 2px;background:#fff;box-shadow:2px 1px 0 var(--canto),4px 3px 0 var(--canto2),6px 4px 0 var(--canto),8px 6px 0 var(--canto2),0 3px 4px #0005,10px 28px 40px #060c2088;transition:transform .35s}
+.ejemplar::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,#0c163355 0,#0c163318 1.5%,#fff5 2.6%,#0c163318 4.5%,#0000 10%),linear-gradient(115deg,#fff3,#0000 40%)}
+.ejemplar:hover{transform:rotate(-.6deg) translateY(-6px)}
 .ejemplar>img{display:block;width:100%;height:auto;border-radius:inherit;filter:brightness(var(--luz))}
 main{display:grid;gap:64px;padding-bottom:64px}
 .pliego{background:var(--grano),var(--papel);color:var(--tinta);border-radius:3px;padding:40px clamp(24px,5vw,56px) 48px;box-shadow:0 1px 2px #0004,0 12px 28px #060c2044}
@@ -58,7 +56,7 @@ h2{font-size:33px;margin-bottom:16px}
 .proximo .fecha{font-weight:700;font-size:20px;margin-top:4px}
 .estante{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:40px 32px}
 .estante>button{text-align:start;max-width:210px;line-height:1.3}
-.estante .ejemplar,.puerta .ejemplar,.contra .ejemplar{--g:20px}.estante .ejemplar{margin-bottom:18px}
+.estante .ejemplar,.puerta .ejemplar,.contra .ejemplar{box-shadow:1px 1px 0 var(--canto),3px 2px 0 var(--canto2),4px 3px 0 var(--canto),0 2px 3px #0005,5px 14px 20px #060c2077}.estante .ejemplar{margin-bottom:18px}
 .estante strong{display:block;font:800 21px/1.2 Alegreya,Georgia,serif}
 .estante span{font-size:16px;display:block}
 .nota{margin-top:26px;max-width:60ch}
@@ -103,8 +101,9 @@ footer p{max-width:62ch;margin:0 auto 8px;text-wrap:balance}
 
 #borde{position:absolute;top:0;height:100%;background:#060c20;opacity:.2}
 .sombra,.pliegue{position:absolute;left:0;top:0;width:100px;transform-origin:0 0;pointer-events:none;z-index:1}
-.sombra{background:linear-gradient(90deg,#060c2047,#060c2024 25%,#060c200d 58%,#0000)}
-.pliegue{background:linear-gradient(90deg,#060c202e,#060c200f 16%,#fff9 40%,#060c200d 72%,#0000)}
+.sombra{background:linear-gradient(90deg,#060c2080,#060c202e 35%,#0000)}
+.una #dorso .cara{opacity:.12}
+.pliegue{background:linear-gradient(90deg,#060c204d,#060c2014 14%,#fff9 38%,#060c2014 75%,#0000)}
 .canto{position:absolute;top:2px;bottom:-3px;background:repeating-linear-gradient(90deg,var(--canto) 0 1px,var(--canto2) 1px 2px);box-shadow:0 2px 3px #0005,0 14px 30px #060c2066}
 .cinta{position:absolute;top:-6px;width:20px;height:62px;background:linear-gradient(90deg,#8d1f2a,#b93543 45%,#8d1f2a);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
 #lectura{overflow-y:auto;background:var(--grano),var(--papel);color:var(--tinta);grid-area:1/1/4/2;width:min(760px,100% - 16px);margin-inline:auto;border-radius:0;padding:calc(104px + env(safe-area-inset-top,0px)) clamp(16px,6vw,64px) calc(112px + env(safe-area-inset-bottom,0px));font:500 var(--letra)/1.5 Alegreya,Georgia,serif;box-shadow:0 2px 3px #0005,0 14px 30px #060c2066;overflow-wrap:break-word}
@@ -306,8 +305,6 @@ canvas{display:block;width:100%;height:auto;border:2px solid #1c2742;border-radi
 .apps .apps-icu-btn{min-height:48px;padding:8px 16px;border-radius:5px;border-color:#ffffff80;font:700 17px/1 "Alegreya Sans",sans-serif}.apps .apps-icu-btn:hover{background:#ffffff1f}
 body .apps-icu{border-radius:6px;background:var(--papel);color:var(--tinta);font:18px/1.35 "Alegreya Sans",sans-serif}body .apps-icu::backdrop{background:#060c20b3}body .apps-icu h2{font-size:26px;margin:0;color:var(--azul)}
 body .apps-icu a{border-radius:4px;padding:8px 16px}body .apps-icu a:hover,body .apps-icu a[aria-current]{background:color-mix(in srgb,var(--azul) 10%,var(--papel))}body .apps-icu span{font-size:16px;opacity:1;color:var(--suave)}body .apps-icu .cerrar{min-height:48px;border-radius:5px;border-color:currentColor;font:700 17px "Alegreya Sans",sans-serif}
-#pista{position:absolute;left:0;right:0;margin:0;text-align:center;color:var(--mesa-tinta);font:500 18px/1.3 "Alegreya Sans",sans-serif;pointer-events:none}
-.lejos .cara{pointer-events:none} /* a la distancia un toque acerca la página; de cerca ya sirven sus botones */
 .m-texto{display:block;min-height:48px;margin-top:8px;padding:8px 4px;font-size:16px;color:var(--suave);text-decoration:underline;text-underline-offset:3px}
 
 /* ===== Vidrio en capas =====
@@ -315,7 +312,7 @@ body .apps-icu a{border-radius:4px;padding:8px 16px}body .apps-icu a:hover,body 
    Espacios y tamaños van en múltiplos de 8 (4 solo entre líneas de un mismo dato). Las páginas de los libritos no se tocan. */
 #fondo{position:fixed;inset:0;z-index:-1;background:linear-gradient(#17243f7a,#17243f99 60%,#17243fe6),var(--fondo) 50% 0/cover}
 [data-papel=noche] #fondo{filter:brightness(.6)}
-.pliego,.instala,.puerta,#sec-todos details,.cabeza,.barra,.abajo,#ajustes,#panel,#calendario,#aviso,#pista,.buscador,body .apps-icu{
+.pliego,.instala,.puerta,#sec-todos details,.cabeza,.barra,.abajo,#ajustes,#panel,#calendario,#aviso,.buscador,body .apps-icu{
   --tinta:#fff;--suave:#e1e6f0;--numero:#ffdf9c;--azul:#fff;--raya:var(--linea-v);color:#fff;border:1px solid var(--linea-v);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--luz1) 40%,#ffffff33),0 8px 32px #060c2040}
 .pliego,.instala,.puerta,#sec-todos details,.buscador{background:linear-gradient(#ffffff24,#ffffff0f),#17243f73}
 .pliego,.instala,.puerta,#sec-todos details{border-radius:24px;-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
@@ -344,8 +341,7 @@ body .apps-icu a{border-radius:4px;padding:8px 16px}body .apps-icu a:hover,body 
 #panel{inset:8px 8px 8px auto;width:min(440px,100% - 16px);border-radius:24px;overflow:hidden}
 .cal-dias button{border-radius:12px}.cal-dias .hay{background:#ffffff29}.cal-dias [aria-pressed=true]{background:#fff;color:#17243f}
 #calendario{width:min(432px,100% - 16px)}#calendario::backdrop,body .apps-icu::backdrop{background:#060c2080}
-#aviso,#pista{border-radius:16px}#aviso{padding:12px 24px}
-#pista{left:50%;right:auto;translate:-50% 0;width:max-content;max-width:calc(100% - 32px);padding:8px 24px;background:var(--vidrio)}
+#aviso{border-radius:16px}#aviso{padding:12px 24px}
 body .apps-icu h2{padding:24px 24px 8px}body .apps-icu ul{padding:0 8px}body .apps-icu a{padding:8px 16px;border-radius:16px}body .apps-icu a:hover,body .apps-icu a[aria-current],body .apps-icu a:focus-visible{background:#ffffff24}body .apps-icu .cerrar{min-height:48px;margin:8px 16px 16px auto;padding:8px 24px;border:1px solid var(--filo);border-radius:16px;background:var(--vidrio)}
 .reloj{border-radius:16px}.c-hoja{border-radius:8px}
 #clase,#lamina{background:linear-gradient(#17243f99,#17243fcc),var(--fondo) 50% 0/cover}
@@ -362,8 +358,6 @@ body .apps-icu h2{padding:24px 24px 8px}body .apps-icu ul{padding:0 8px}body .ap
 .ultimo>.ejemplar{z-index:1}.ultimo{position:relative}
 .ultimo::before{content:"";position:absolute;z-index:0;pointer-events:none;left:max(-24px,calc(50vw - 680px));top:-40px;width:560px;height:calc(100% + 40px);background:radial-gradient(46% 50% at 54% 48%,color-mix(in srgb,var(--luz1) 66%,#0000) 40%,#0000),radial-gradient(34% 34% at 66% 66%,color-mix(in srgb,var(--luz2) 60%,#0000) 30%,#0000);animation:respira 12s ease-in-out infinite alternate}
 .dicho{position:relative;z-index:1}
-.ultimo .ejemplar::after{box-shadow:none}
-.puerta .ejemplar::after{box-shadow:0 0 40px 8px color-mix(in srgb,var(--luz1) 45%,#0000)}
 [data-papel=noche] .ultimo::before{filter:brightness(.6)}
 @media(max-width:760px){.ultimo::before{left:0;right:0;width:auto;top:-32px;height:432px;background:radial-gradient(48% 50% at 50% 47%,color-mix(in srgb,var(--luz1) 66%,#0000) 30%,#0000),radial-gradient(36% 34% at 64% 64%,color-mix(in srgb,var(--luz2) 60%,#0000) 20%,#0000)}}
 @media(prefers-reduced-motion:reduce){#fondo::before,.ultimo::before{animation:none}}
@@ -377,10 +371,10 @@ body .apps-icu h2{padding:24px 24px 8px}body .apps-icu ul{padding:0 8px}body .ap
 .bajo{font-size:16px;color:#d9dfeb}
 .pliego{--numero:#d3daea}.contenido b{font-weight:500;font-size:20px;line-height:1.25}.contenido strong{font-size:20px}
 .pliego.menor{padding-block:24px 32px}.pliego.menor h2{font-size:24px;margin-bottom:8px}.menor .pdf-de{margin-top:0}
-.estante .sem b{display:block;font:700 16px/1.25 "Alegreya Sans",sans-serif;color:#ffe9b8}.estante .sem .ejemplar{--giro:-14deg}.estante .sem .ejemplar::after{box-shadow:0 0 32px 8px color-mix(in srgb,var(--luz1) 60%,#0000)}
+.estante .sem b{display:block;font:700 16px/1.25 "Alegreya Sans",sans-serif;color:#ffe9b8}.estante .sem .ejemplar{box-shadow:1px 1px 0 var(--canto),3px 2px 0 var(--canto2),4px 3px 0 var(--canto),0 0 32px 8px color-mix(in srgb,var(--luz1) 60%,#0000)}
 .estante>button>span:not(.ejemplar){color:#d9dfeb}
 .m-pdf .linea:first-of-type{background:#fff;border-color:#fff;color:#17243f}
 @media(max-width:760px){
  .bajo{font-size:15px;padding-top:8px}.bajo .idiomas{flex:none}.bajo .idiomas button{padding:0 8px;font-size:15px}
- .ultimo{gap:24px}.ultimo>.ejemplar{width:min(56vw,256px)}.dicho .botones{gap:8px 16px}.dicho .lleno{width:100%}
+ .ultimo{gap:24px}.ultimo>.ejemplar{width:clamp(200px,(100svh - 376px)/1.45,min(76vw,340px))}.dicho .botones{gap:8px 16px}.dicho .lleno{width:100%}
 }
