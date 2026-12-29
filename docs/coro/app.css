@@ -178,3 +178,7 @@ footer p{max-width:62ch;margin-bottom:8px}
 @media(min-width:1000px){#letra:not(.grande) #k-lineas{text-align:center}.grande #k-lineas{text-align:center;font-size:30px}.grande #k-lineas p.va{font-size:44px}#k-ver{order:2}}
 @media(max-height:480px){#letra:not(.grande){padding-block:0}#letra:not(.grande) #k-lineas{height:32px}#k-lineas p:last-child{margin-bottom:32px}#letra:not(.grande) #k-estrofa,#letra:not(.grande) .ico{height:32px;min-height:0;padding-block:0}#letra:not(.grande) #k-estrofa small{display:inline}}
 @media(max-height:480px) and (min-width:560px) and (max-width:999px){#audio{grid-template-columns:minmax(0,1fr) auto auto auto;padding-block:2px}#audio .voces{grid-column:2;order:0}#audio .voces button{padding:0 8px}#a-canto{order:-1}#k-ver{order:1}#a-cerrar{order:2}.pista{order:3}.abajo button{height:46px}}
+#futuros{display:flex;align-items:center;gap:16px;padding:18px clamp(20px,5vw,56px);border:1px solid #ffffff80;border-radius:5px;color:var(--mesa-tinta);text-decoration:none;line-height:1.3}
+#futuros svg{flex:none}#futuros span{flex:1}#futuros strong{display:block;font-size:21px}#futuros small{font-size:16px}
+@media(hover:hover){#futuros:hover{background:#ffffff1f}}
+@media(max-width:760px){#futuros{margin-inline:-8px}}
