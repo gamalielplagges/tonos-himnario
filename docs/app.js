@@ -769,6 +769,12 @@
     if (hymn) syncOneToSheet(hymn, false);
   });
 
+  // Lo que necesita diseno.js para dibujar el teclado y pasar de una canción a otra.
+  window.TonosApp = {
+    canciones: () => hymns.map(h => ({codigo: h.number, carpeta: h.folder, titulo: h.title, tono: correctionFor(h), armonia: harmonyFor(h)})),
+    nombres: toneNames, formato: formatNumericTone, normalizar: normalizeNumber, comparar: compareCodes
+  };
+
   currentView = viewSnapshot();
   updateBackButton();
 })();
