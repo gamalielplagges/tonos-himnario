@@ -30,7 +30,7 @@ for (const s of datos.semanas) {
   assert(s.desde <= s.hasta);
   for (const d of s.dias) {
     assert(d.fecha >= s.desde && d.fecha <= s.hasta, d.fecha);
-    for (const l of d.lugares) { assert(l.lugar); for (const x of l.actividades) assert(x.hora && x.texto); }
+    for (const l of d.lugares) { assert(l.lugar); for (const x of l.actividades) assert(x.texto && x.hora !== ''); }
   }
 }
 console.log('avisos: ok');

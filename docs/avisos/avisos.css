@@ -43,6 +43,7 @@ h1{margin:0;font-size:clamp(1.625rem,7.6vw,2rem);font-weight:700;line-height:40p
 .lugar a{text-underline-offset:4px}
 .tarjeta ul,.peticiones ul{margin:0;padding:0;list-style:none}
 .tarjeta li{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px;padding:4px 0}
+.tarjeta .sin-hora{display:block}
 .hora{font-weight:800;color:var(--hora);font-variant-numeric:tabular-nums}
 .peticiones ul{padding-left:1.1em;list-style:disc}
 .peticiones li{padding:4px 0}

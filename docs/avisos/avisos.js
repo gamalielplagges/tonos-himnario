@@ -103,7 +103,7 @@
           t.append(' ', a);
         } else if (l.direccion) t.append(' ', el('small', '', l.direccion));
         const ul = el('ul');
-        l.actividades.forEach(a => { const li = el('li'); li.append(el('span', 'hora', a.hora), el('span', '', a.texto)); ul.append(li); });
+        l.actividades.forEach(a => { const li = el('li', a.hora ? '' : 'sin-hora'); if (a.hora) li.append(el('span', 'hora', a.hora)); li.append(el('span', '', a.texto)); ul.append(li); });
         const tarjeta = el('div', 'tarjeta');
         tarjeta.append(t, ul);
         s.append(tarjeta);
