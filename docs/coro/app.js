@@ -29,6 +29,31 @@ const chicas = [];            // página -> URL local de la hoja normal, cuando 
 const chica = p => urlDe(`paginas/p${dos(p)}.webp`).then(u => chicas[p] = u);
 const grande = p => urlDe(`paginas/g${dos(p)}.webp`);
 
+/* ---------- Registro de ingresos ----------
+   Cada vez que alguien abre la app se anota su nombre y la hora en una planilla privada (apps-script/Registro.gs).
+   Si no hay internet, el ingreso espera en el teléfono y se envía la próxima vez. Nunca impide entrar. */
+const REGISTRO = '';
+const pendientes = () => { try { const p = JSON.parse(leer('ingresos')); return Array.isArray(p) ? p : []; } catch { return []; } };
+let enviando = false;
+const enviarIngresos = async () => {
+  if (enviando || !REGISTRO) return;
+  enviando = true;
+  try {
+    for (let p; (p = pendientes()[0]);) {
+      const d = await (await fetch(REGISTRO, {method: 'POST', body: JSON.stringify(p), keepalive: true})).json();   // sin cabeceras: así el navegador no pide permiso previo
+      if (!d.success) break;
+      guardar('ingresos', JSON.stringify(pendientes().filter(x => x.id !== p.id)));
+    }
+  } catch {} finally { enviando = false; }
+};
+const registrar = nombre => {
+  try { if (sessionStorage.getItem('coro-registrado') === nombre) return enviarIngresos(); sessionStorage.setItem('coro-registrado', nombre); } catch {}
+  const id = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join('');
+  guardar('ingresos', JSON.stringify([...pendientes(), {id, nombre, cuando: Date.now()}].slice(-50)));
+  enviarIngresos();
+};
+addEventListener('online', enviarIngresos);
+
 const desbloqueada = new Promise(lista => {
   const cajas = () => ['sessionStorage', 'localStorage'].flatMap(c => { try { return [window[c]]; } catch { return []; } });
   const probar = async bytes => {
@@ -37,12 +62,18 @@ const desbloqueada = new Promise(lista => {
     llave = k;
     return true;
   };
+  const limpio = t => t.replace(/\s+/g, ' ').trim();
+  $('k-nombre').value = leer('nombre') || '';
   const entrar = () => {
+    const nombre = limpio($('k-nombre').value);
+    guardar('nombre', nombre); registrar(nombre);
     $('candado').hidden = true; $('inicio').hidden = false; lista();
   };
   const boton = $('k-form').querySelector('button');
   $('k-form').onsubmit = async e => {
     e.preventDefault();
+    if (!/\p{L}.*\p{L}/u.test($('k-nombre').value)) { $('k-mal').textContent = 'Escribe tu nombre para entrar.'; $('k-nombre').focus(); return; }
+    if (llave) { entrar(); return; }              // ya tenía la contraseña recordada: solo faltaba el nombre
     boton.disabled = true; boton.textContent = 'Abriendo…'; $('k-mal').textContent = '';
     try {
       const l = JSON.parse(texto(await traer('c/llave.json')));
@@ -60,13 +91,17 @@ const desbloqueada = new Promise(lista => {
     boton.disabled = false; boton.textContent = 'Entrar'; $('k-clave').select();
   };
   $('salir').onclick = async () => {
-    cajas().forEach(c => c.removeItem('coro-llave'));
+    cajas().forEach(c => { c.removeItem('coro-llave'); c.removeItem('coro-nombre'); c.removeItem('coro-registrado'); });
     location.replace(location.pathname);
   };
   const guardada = cajas().map(c => c.getItem('coro-llave')).find(Boolean);
   if (guardada) {
     $('candado').classList.add('abriendo');      // sin mostrar el formulario un instante
-    (async () => probar(new Uint8Array(JSON.parse(guardada))))().then(si => { if (si) entrar(); else cajas().forEach(c => c.removeItem('coro-llave')); })
+    (async () => probar(new Uint8Array(JSON.parse(guardada))))().then(si => {
+      if (si && limpio($('k-nombre').value)) entrar();
+      else if (si) { $('k-clave').hidden = $('k-clave-t').hidden = true; $('k-clave').required = false; }
+      else cajas().forEach(c => c.removeItem('coro-llave'));
+    })
       .catch(() => { $('k-mal').textContent = 'No se pudo abrir. Revisa tu conexión y prueba otra vez.'; })
       .finally(() => $('candado').classList.remove('abriendo'));
   }
