@@ -14,7 +14,7 @@ const TOCAR = 'M8 5l11 7-11 7z', PAUSA = 'M7 5h3v14H7zM14 5h3v14h-3z';
 /* ---------- Contraseña ----------
    Todo el contenido está cifrado en c/ (AES-GCM). La llave sale de la contraseña con PBKDF2 y solo
    se recuerda mientras la app esté abierta. */
-const SAL = '640cad714a0a3d23778a51bd971d374d', VUELTAS = 1500000;
+const SAL = 'd61ab63b797c4adb44e4e138eebda309', VUELTAS = 1500000;
 let llave = null;
 const aBytes = h => Uint8Array.from(h.match(/../g), x => parseInt(x, 16));
 const nombreDe = f => f.replaceAll('/', '-');
