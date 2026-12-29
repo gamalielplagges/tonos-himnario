@@ -41,7 +41,7 @@
     <section class="pliego">
       <h2>Cantos</h2>
       <ol class="contenido" id="u-contenido"><li>Cargando los cantos…</li></ol>
-      <p class="nota">Los audios son instrumentales, sin letra, y parten con un compás de conteo.</p>
+      <p class="nota">Los audios son instrumentales y parten con un compás de conteo. Mientras suenan, la letra avanza en pantalla.</p>
     </section>
   </main>
   <footer>
@@ -71,9 +71,17 @@
       <i class="cinta" id="cinta" hidden></i>
     </div>
   </div>
+  <section id="letra" aria-label="Letra que se va cantando" hidden>
+    <div id="k-lineas"></div>
+    <div class="k-lado">
+      <button id="k-grande" class="ico" type="button" aria-pressed="false" aria-label="Ver la letra en grande"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button id="k-estrofa" type="button" title="Cambiar de estrofa"><small>Estrofa</small> <b></b></button>
+    </div>
+  </section>
   <section id="audio" aria-label="Audio del canto" hidden>
     <label class="oculto" for="a-canto">Canto que suena</label>
     <select id="a-canto"></select>
+    <button id="k-ver" type="button" aria-pressed="true" aria-controls="letra" hidden>Letra</button>
     <button id="a-cerrar" class="ico" type="button" aria-label="Cerrar el audio"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="voces" role="group" aria-label="Voz"></div>
     <div class="pista">

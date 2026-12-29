@@ -461,7 +461,7 @@ function audioSegunPagina() {
 
 function verAudio(ver) {
   $('audio').hidden = !ver; $('b-audio').setAttribute('aria-expanded', ver);
-  if (!ver) pausar();
+  if (ver) moverLinea(); else pausar();
 }
 $('b-audio').onclick = () => { panel(false); verAudio($('audio').hidden); };
 $('a-cerrar').onclick = () => { verAudio(false); $('b-audio').focus(); };
@@ -482,7 +482,7 @@ $('a-veloz').onclick = () => {
   $('a-veloz').setAttribute('aria-label', velocidad === 1 ? 'Velocidad normal' : `Velocidad ${Math.round(velocidad * 100)} %`);
 };
 son.addEventListener('timeupdate', () => { if (puesto) pintarAudio(); });
-son.addEventListener('ended', () => { if (!puesto) return; quiere = false; son.currentTime = 0; desde = 0; pintarAudio(); audioSegunPagina(); });
+son.addEventListener('ended', () => { if (!puesto) return; quiere = false; son.currentTime = 0; desde = 0; otraEstrofa(); pintarAudio(); audioSegunPagina(); });
 son.addEventListener('pause', () => { if (puesto && quiere && son.paused && !son.ended) { quiere = false; desde = son.currentTime; pintarAudio(); audioSegunPagina(); } });   // llamada, audífonos
 son.addEventListener('play', () => { if (puesto && !quiere && !son.paused) { quiere = true; pintarAudio(); } });
 document.querySelectorAll('.voces').forEach(d => d.append(...VOCES.map(v => {
@@ -541,8 +541,102 @@ function acompañar([, p, x, y0, y1]) {
   px += dx; py += dy; pintar();
 }
 let vuelta = 0;
-function reloj() { seguirLinea(); vuelta = quiere && abierto ? requestAnimationFrame(reloj) : 0; }
+function reloj() { seguirLinea(); seguirLetra(); vuelta = quiere && abierto ? requestAnimationFrame(reloj) : 0; }
 const moverLinea = () => { if (!vuelta) vuelta = requestAnimationFrame(reloj); };
+
+/* ---------- Letra que avanza ----------
+   letra.json: por canto, letras de sílabas [segundo, texto, une con la anterior, canta otra voz].
+   v[grupo de estrofas][voz] dice qué letra va. El audio trae una sola pasada: la estrofa se elige. */
+
+let letras = {}, conLetra = leer('letra') !== 'no', puestaLetra = '', renglones = [], renglon = -1;
+const estrofa = {};           // canto -> grupo de estrofas elegido
+
+function armarRenglones(l) {
+  const largo = r => r.reduce((s, e) => s + e[1].length + !e[2], 0), fin = r => r[r.length - 1], CABE = 31;
+  let fr = [];                // frases: se cortan en la puntuación y en los silencios
+  l.forEach(e => {
+    const r = fr[fr.length - 1], u = r && fin(r);
+    if (!r || !e[2] && (/[.!?;:,]\)?$/.test(u[1]) || e[0] - u[0] > 2.4 || e[3] !== u[3])) fr.push([e]); else r.push(e);
+  });
+  fr = fr.flatMap(function partir(r) {      // las largas, por la mitad y entre palabras
+    if (largo(r) <= CABE) return [r];
+    const total = largo(r); let k = 0, mejor = 1e9, van = 0;
+    r.forEach((e, i) => { if (i && !e[2] && Math.abs(van - total / 2) < mejor) { mejor = Math.abs(van - total / 2); k = i; } van += e[1].length + !e[2]; });
+    return k ? [...partir(r.slice(0, k)), ...partir(r.slice(k))] : [r];
+  });
+  return fr.reduce((s, r) => {               // las muy cortas se juntan
+    const a = s[s.length - 1];
+    if (a && largo(a) + largo(r) <= CABE && (largo(a) < 13 || largo(r) < 13) && !/[.;:!?]$/.test(fin(a)[1]) && r[0][0] - fin(a)[0] < 2.4 && r[0][3] === fin(a)[3]) a.push(...r); else s.push([...r]);
+    return s;
+  }, []);
+}
+function ponerLetra() {
+  const c = canto && letras[canto.n], ver = !!c && !$('audio').hidden;
+  $('k-ver').hidden = !ver; $('k-ver').setAttribute('aria-pressed', conLetra);
+  $('letra').hidden = !ver || !conLetra;
+  if ($('letra').hidden) { puestaLetra = ''; return false; }
+  const g = estrofa[canto.n] || 0, clave = `${canto.n}/${voz}/${g}`;
+  if (clave === puestaLetra) return true;
+  puestaLetra = clave; renglon = -1;
+  $('k-estrofa').hidden = c.v.length < 2;
+  const e = c.seguidas > 1 ? `${g * c.seguidas + 1} y ${(g + 1) * c.seguidas}` : `${g + 1}`;
+  $('k-estrofa').lastElementChild.textContent = `${e} de ${c.estrofas}`;
+  renglones = armarRenglones(c.letras[c.v[g][VOCES.indexOf(voz)]]).map(r => {
+    const p = el('p', '', r[0][3] ? 'otra' : '');
+    r.forEach((x, i) => { if (i && !x[2]) p.append(' '); p.append(el('span', x[1])); });
+    p.onclick = ev => { if (!$('letra').classList.contains('grande')) return; ev.stopPropagation(); irASegundo(r[0][0] - .4); };
+    return {p, r, silabas: [...p.children], van: -1};
+  });
+  $('k-lineas').replaceChildren(...renglones.map(x => x.p));
+  return true;
+}
+function irASegundo(t) {
+  desde = Math.max(0, t);
+  if (puesto && puesto === archivo()) son.currentTime = desde;
+  pintarAudio();
+}
+function seguirLetra() {
+  if (!ponerLetra() || !renglones.length) return;
+  const t = (puesto && puesto === archivo() ? son.currentTime : desde) + .06;
+  let k = 0;                  // el renglón siguiente entra un poco antes de cantarse
+  while (k + 1 < renglones.length) {
+    const a = renglones[k].r, b = renglones[k + 1].r[0][0];
+    if (t < Math.min(b - .1, Math.max(a[a.length - 1][0] + .7, b - 1.2))) break;
+    k++;
+  }
+  renglones.forEach((x, i) => {
+    const van = i < k ? x.r.length : i > k ? 0 : x.r.filter(e => e[0] <= t).length;
+    if (van !== x.van) { x.van = van; x.silabas.forEach((s, j) => s.classList.toggle('ya', j < van)); }
+  });
+  if (k !== renglon) {
+    const salto = renglon < 0 || Math.abs(k - renglon) > 1;
+    renglones[renglon]?.p.classList.remove('va'); renglones[k].p.classList.add('va'); renglon = k;
+    centrarLetra(salto);
+  }
+}
+function centrarLetra(salto) {
+  const c = $('k-lineas'), p = renglones[renglon]?.p;
+  if (!p) return;
+  const y = $('letra').classList.contains('grande') ? p.offsetTop - c.clientHeight * .38 + p.offsetHeight / 2 : p.offsetTop;
+  c.scrollTo({top: y, behavior: salto || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'instant' : 'smooth'});
+}
+function agrandarLetra(si) {
+  $('letra').classList.toggle('grande', si);
+  $('k-grande').setAttribute('aria-pressed', si);
+  $('k-grande').setAttribute('aria-label', si ? 'Volver a la partitura' : 'Ver la letra en grande');
+  $('k-grande').querySelector('path').setAttribute('d', si ? 'M10 4v6H4M14 4v6h6M10 20v-6H4M14 20v-6h6' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+  centrarLetra(true);
+}
+function otraEstrofa() {      // al terminar el audio queda lista la estrofa que sigue
+  const c = canto && letras[canto.n];
+  if (c && c.v.length > 1) estrofa[canto.n] = ((estrofa[canto.n] || 0) + 1) % c.v.length;
+}
+$('k-ver').onclick = () => { conLetra = !conLetra; guardar('letra', conLetra ? 'si' : 'no'); seguirLetra(); };
+$('k-estrofa').onclick = () => { otraEstrofa(); seguirLetra(); };
+$('k-grande').onclick = () => agrandarLetra(!$('letra').classList.contains('grande'));
+$('k-lineas').onclick = () => { if (!$('letra').classList.contains('grande')) agrandarLetra(true); };
+new ResizeObserver(() => centrarLetra(true)).observe($('k-lineas'));
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('letra').classList.contains('grande') && !$('letra').hidden && $('panel').hidden && !$('enviar').open) { e.stopPropagation(); agrandarLetra(false); } }, true);
 
 /* ---------- Marcas y papel ---------- */
 
@@ -679,6 +773,7 @@ Promise.all([json('cantos.json'), json('textos.json').catch(() => [])]).then(([l
   canto = cantos[0];
   listaCantos($('u-contenido'), cantos); buscar();
   pintarAudio(); segunDireccion();
+  json('letra.json').then(l => { letras = Object.fromEntries(l.map(c => [c.n, c])); moverLinea(); }).catch(() => {});
   json('sincronia.json').then(l => { puntos = Object.fromEntries(l.map(c => [c.n, c.puntos])); moverLinea(); }).catch(() => {});
 }).catch(() => { $('u-contenido').textContent = 'No se pudo cargar la lista de cantos. Revisa tu conexión y vuelve a abrir la carpeta.'; });
 }
