@@ -18,6 +18,7 @@ let instalador = null; // el aviso del navegador para instalar la app
 const instalarHtml = () => !APP || suelta || !(instalador || iPhone) ? '' : `<section class="instala"><div><h2>${t().instalarT}</h2><p>${instalador ? t().instalarA : t().instalarI}</p></div>${instalador ? `<button class="linea" data-a="instalar">${ico('bajar')}${t().instalarB}</button>` : ''}</section>`;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalador = e; if (listo && !rev && !busca) pintarInicio(); });
 function pintarInicio() {
+  fondo(vista);
   if (vista === 'm') pintarMujeres(); else if (vista) pintarParte(); else pintarMenu();
   if (window.AppsICU) Q('[data-apps-icu]:empty', inicio).forEach(e => e.append(AppsICU.boton())); // menú compartido por las apps de la iglesia; solo en la dirección pública
 }
@@ -32,8 +33,10 @@ function pintarMenu() { // primero se elige qué ver
     ${puerta('puerta', 'm', tapaM(), x.apps.m, x.cadaLunes, o.fecha === h ? x.hoy : `${x.lunesD} ${fechaL(o.fecha)}`, o.libre ? x.reunion : esc(o.t))}
   </div></main>${pieHtml()}`;
 }
-const cabeza = marca => `<header class="cabeza"><span class="marca">${marca}</span><span>${G.lang === 'pt' ? 'Igreja Cristã Unida' : 'Iglesia Cristiana Unida'} · 2027</span><span class="apps" data-apps-icu></span>${idiomasHtml()}</header>`;
-const cabezaParte = tit => APP ? cabeza(t().apps[APP]) : `<header class="cabeza parte"><button class="volver" data-a="ir" data-v=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t().inicioB}</button><span class="marca">${tit}</span>${idiomasHtml()}</header>`;
+const bajoHtml = () => `<div class="bajo"><span>${G.lang === 'pt' ? 'Igreja Cristã Unida' : 'Iglesia Cristiana Unida'} · 2027</span>${idiomasHtml()}</div>`;
+const cabeza = marca => `<header class="cabeza"><span class="marca">${marca}</span><span class="apps" data-apps-icu></span></header>${bajoHtml()}`;
+const cabezaParte = tit => APP ? cabeza(t().apps[APP]) : `<header class="cabeza parte"><span class="marca">${tit}</span><button class="volver" data-a="ir" data-v=""><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>${t().inicioB}</button></header>${bajoHtml()}`;
+const fondo = v => { document.documentElement.dataset.fondo = { k: 'k', m: 'm' }[v] || 'c'; }; // la portada desenfocada que va detrás del vidrio
 function pintarMujeres() {
   const x = t(), n = proxima(D[G.lang].m.l), o = M(n);
   inicio.innerHTML = `${cabezaParte(x.mujeres)}
@@ -92,7 +95,7 @@ function abrirEn(r, p) {
 }
 function abrir(r, p) {
   if (!rev) alturas[vista] = scrollY;
-  rev = r; inicio.hidden = true; $('lector').hidden = false; document.documentElement.style.overflow = 'hidden';
+  rev = r; fondo(r.tipo); inicio.hidden = true; $('lector').hidden = false; document.documentElement.style.overflow = 'hidden';
   $('l-titulo').textContent = r.titulo; $('buscar').value = ''; buscar(); lectura(null); terminar(); foco = 0; pag = pedida = p; medir(); asentar(); mesa.focus({ preventScroll: true });
 }
 function cerrar(v) {
@@ -140,7 +143,7 @@ function medir() {
   if (!rev) return;
   W = mesa.clientWidth; H = mesa.clientHeight; if (!W || !H) return;
   ancho = Math.min((W - (W > 760 ? 60 : 20)) / 2, (H - 20) / rev.proporcion); alto = ancho * rev.proporcion;
-  chico = ancho < 270; zCerca = Math.min(W - 28, Math.max(330, (H - 16) / rev.proporcion)) / ancho; if (!chico) foco = 0;
+  chico = ancho < 270; zCerca = Math.min(W - 28, Math.max(344, (H - 16) / rev.proporcion)) / ancho; if (!chico) foco = 0;
   cancelAnimationFrame(cuadro); giro = viaje = null; z = foco ? zCerca : 1; px = py = 0; pag = inicioDe(foco || pag); pintar();
 }
 // Cerrado, el librito cabe más grande que abierto.
