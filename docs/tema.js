@@ -1,5 +1,5 @@
-/* Apariencia de la app: blanco (la de siempre), crema u oscuro. Cada persona elige y queda guardado en su equipo.
-   Se carga en <head> para que la página no aparezca blanca un instante antes de oscurecerse. */
+/* Apariencia de la app: oscuro (el atril, por defecto), blanco o crema. Cada persona elige y queda guardado en su equipo.
+   Se carga en <head> para que la página no cambie de color al abrirse. */
 (() => {
   'use strict';
   const clave = 'tonos-himnario-apariencia';
@@ -11,7 +11,7 @@
 
   let tema = null;
   try { tema = localStorage.getItem(clave); } catch (_) {}
-  if (!Object.hasOwn(barra, tema || '')) tema = 'blanco';
+  if (!Object.hasOwn(barra, tema || '')) tema = 'oscuro';
   poner(tema);
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -14,159 +14,171 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="tema.css" />
+    <link rel="stylesheet" href="diseno.css" />
     <script src="tema.js"></script>
   </head>
-  <body>
-    <main class="app-shell">
-      <header class="brand">
-        <img class="brand-logo" src="logo-iglesia-cristiana-unida.png" alt="Logo oficial de la Iglesia Cristiana Unida" />
-        <div class="brand-copy">
-          <p class="eyebrow">HIMNARIO INSTITUCIONAL</p>
-          <h1>TONOS HIMNARIO</h1>
-          <p class="brand-subtitle">Iglesia Cristiana Unida</p>
-        </div>
-        <div class="brand-apps" data-apps-icu></div>
+  <body data-vista="inicio">
+    <div class="lienzo" aria-hidden="true"></div>
+
+    <!-- Inicio: el teclado y las otras dos búsquedas -->
+    <main id="inicio">
+      <div class="n-primera">
+      <header class="n-cab">
+        <h1>Tonos</h1>
+        <div data-apps-icu></div>
+        <button id="abrir-mas" class="n-red" type="button" aria-label="Más opciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
       </header>
 
-      <section class="search-panel" aria-labelledby="search-title">
-        <div class="section-heading">
-          <p class="step">BUSCADOR</p>
-          <h2 id="search-title">Encuentra una alabanza</h2>
+      <section class="n-visor" aria-live="polite">
+        <div id="visor-numero" class="n-numero"><span id="visor-carpeta">H</span></div>
+        <p id="visor-titulo"></p>
+        <p id="visor-tono"></p>
+      </section>
+
+      <section class="n-panel" aria-label="Buscar una canción">
+        <div class="n-modos" role="tablist" aria-label="Tipo de búsqueda">
+          <button id="number-tab" class="active" type="button" role="tab" aria-selected="true" aria-controls="search-form">Número</button>
+          <button id="tone-tab" type="button" role="tab" aria-selected="false" aria-controls="tone-search-form">Tono</button>
+          <button id="text-tab" type="button" role="tab" aria-selected="false" aria-controls="text-search-form">Texto</button>
         </div>
 
-        <div class="search-tabs" role="tablist" aria-label="Tipo de búsqueda">
-          <button id="number-tab" class="search-tab active" type="button" role="tab" aria-selected="true" aria-controls="number-search">POR NÚMERO</button>
-          <button id="tone-tab" class="search-tab" type="button" role="tab" aria-selected="false" aria-controls="tone-search">POR TONO</button>
-          <button id="text-tab" class="search-tab" type="button" role="tab" aria-selected="false" aria-controls="text-search">POR TEXTO</button>
-        </div>
+        <form id="search-form" novalidate>
+          <div class="n-carpetas" data-carpetas="folder-select" role="group" aria-label="Carpeta"></div>
+          <select id="folder-select" name="folder" hidden><option value="H">H</option></select>
+          <input id="hymn-number" name="hymn-number" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" placeholder="000" aria-label="Número de la canción" readonly />
+          <div class="n-teclas">
+            <button type="button" data-tecla="1">1</button>
+            <button type="button" data-tecla="2">2</button>
+            <button type="button" data-tecla="3">3</button>
+            <button type="button" data-tecla="4">4</button>
+            <button type="button" data-tecla="5">5</button>
+            <button type="button" data-tecla="6">6</button>
+            <button type="button" data-tecla="7">7</button>
+            <button type="button" data-tecla="8">8</button>
+            <button type="button" data-tecla="9">9</button>
+            <button type="button" data-tecla="," aria-label="Coma, para subnúmeros">,</button>
+            <button type="button" data-tecla="0">0</button>
+            <button type="button" data-tecla="borrar" aria-label="Borrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h12v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5"/></svg></button>
+          </div>
+          <div class="n-pie">
+            <button id="view-folder" type="button">Ver lista</button>
+            <button class="n-ir" type="submit">Abrir</button>
+          </div>
+        </form>
 
-        <form id="search-form" class="search-form" novalidate>
-          <div id="number-search" role="tabpanel" aria-labelledby="number-tab">
-          <label for="folder-select">Carpeta</label>
-          <select id="folder-select" class="folder-select" name="folder">
-            <option value="H">H — Himnario</option>
-            <option value="L">L — Letras Proyector</option>
+        <form id="tone-search-form" novalidate hidden>
+          <div class="n-carpetas" data-carpetas="tone-folder-select" role="group" aria-label="Carpeta"></div>
+          <select id="tone-folder-select" name="folder" hidden><option value="ALL">Todas las carpetas</option></select>
+          <select id="tone-select" name="tone" hidden>
+            <option value="-7">-7 — Fa</option>
+            <option value="-6">-6 — Sol♭ / Fa♯</option>
+            <option value="-5" selected>-5 — Sol</option>
+            <option value="-4">-4 — La♭ / Sol♯</option>
+            <option value="-3">-3 — La</option>
+            <option value="-2">-2 — Si♭ / La♯</option>
+            <option value="-1">-1 — Si</option>
+            <option value="0">0 — Do</option>
+            <option value="1">+1 — Re♭ / Do♯</option>
+            <option value="2">+2 — Re</option>
+            <option value="3">+3 — Mi♭ / Re♯</option>
+            <option value="4">+4 — Mi</option>
+            <option value="5">+5 — Fa</option>
+            <option value="6">+6 — Sol♭ / Fa♯</option>
+            <option value="7">+7 — Sol</option>
           </select>
-          <div class="folder-list-controls">
-            <div>
-              <label for="folder-sort">Orden del listado</label>
-              <select id="folder-sort" name="folder-sort">
-                <option value="code-asc">Número: menor a mayor</option>
-                <option value="code-desc">Número: mayor a menor</option>
-                <option value="tone-asc">Tono: -7 a +7</option>
-                <option value="title-asc">Título: A–Z</option>
-              </select>
-            </div>
-            <button id="view-folder" type="button">VER CARPETA</button>
-          </div>
-          <label for="hymn-number">Número de la canción</label>
-          <div class="input-row">
-            <input
-              id="hymn-number"
-              name="hymn-number"
-              type="text"
-              inputmode="decimal"
-              autocomplete="off"
-              placeholder="Ej.: 001 o 256,03"
-              aria-describedby="search-help"
-            />
-            <button type="submit">BUSCAR</button>
-          </div>
-          <p id="search-help" class="help">Escribe el código completo, como H001 o L083, o pulsa “Ver carpeta” para mostrar todas sus canciones en el orden seleccionado.</p>
+          <div class="n-tonos" role="group" aria-label="Tono">
+            <button type="button" data-tono="-7"><b>Fa</b><span>-7</span></button>
+            <button type="button" data-tono="-6"><b>Sol♭</b><span>-6</span></button>
+            <button type="button" data-tono="-5"><b>Sol</b><span>-5</span></button>
+            <button type="button" data-tono="-4"><b>La♭</b><span>-4</span></button>
+            <button type="button" data-tono="-3"><b>La</b><span>-3</span></button>
+            <button type="button" data-tono="-2"><b>Si♭</b><span>-2</span></button>
+            <button type="button" data-tono="-1"><b>Si</b><span>-1</span></button>
+            <button type="button" data-tono="0"><b>Do</b><span>0</span></button>
+            <button type="button" data-tono="1"><b>Re♭</b><span>+1</span></button>
+            <button type="button" data-tono="2"><b>Re</b><span>+2</span></button>
+            <button type="button" data-tono="3"><b>Mi♭</b><span>+3</span></button>
+            <button type="button" data-tono="4"><b>Mi</b><span>+4</span></button>
+            <button type="button" data-tono="5"><b>Fa</b><span>+5</span></button>
+            <button type="button" data-tono="6"><b>Sol♭</b><span>+6</span></button>
+            <button type="button" data-tono="7"><b>Sol</b><span>+7</span></button>
           </div>
         </form>
 
-        <form id="tone-search-form" class="search-form" novalidate hidden>
-          <div id="tone-search" role="tabpanel" aria-labelledby="tone-tab">
-            <label for="tone-folder-select">Carpeta</label>
-            <select id="tone-folder-select" class="folder-select" name="folder">
-              <option value="ALL">Todas las carpetas</option>
-              <option value="H">H — Himnario</option>
-              <option value="L">L — Letras Proyector</option>
-            </select>
-            <label for="tone-select">Tono numérico</label>
-            <div class="input-row">
-              <select id="tone-select" name="tone">
-                <option value="-7">-7 — Fa</option>
-                <option value="-6">-6 — Sol♭ / Fa♯</option>
-                <option value="-5" selected>-5 — Sol</option>
-                <option value="-4">-4 — La♭ / Sol♯</option>
-                <option value="-3">-3 — La</option>
-                <option value="-2">-2 — Si♭ / La♯</option>
-                <option value="-1">-1 — Si</option>
-                <option value="0">0 — Do</option>
-                <option value="1">+1 — Re♭ / Do♯</option>
-                <option value="2">+2 — Re</option>
-                <option value="3">+3 — Mi♭ / Re♯</option>
-                <option value="4">+4 — Mi</option>
-                <option value="5">+5 — Fa</option>
-                <option value="6">+6 — Sol♭ / Fa♯</option>
-                <option value="7">+7 — Sol</option>
-              </select>
-              <button type="submit">BUSCAR</button>
-            </div>
-            <p class="help">Verás los números y títulos de todas las alabanzas que tengan el tono seleccionado.</p>
-          </div>
+        <form id="text-search-form" hidden>
+          <div class="n-carpetas" data-carpetas="text-folder-select" role="group" aria-label="Carpeta"></div>
+          <select id="text-folder-select" name="folder" hidden><option value="ALL">Todas las carpetas</option></select>
+          <input id="song-text" name="query" type="search" autocomplete="off" placeholder="Palabra o frase" aria-label="Palabra o frase del título o de la letra" enterkeyhint="search" />
+          <button class="n-ir" type="submit">Buscar</button>
         </form>
+      </section>
+      <p id="aviso-red" hidden></p>
+      </div>
 
-        <form id="text-search-form" class="search-form" hidden>
-          <div id="text-search" role="tabpanel" aria-labelledby="text-tab">
-            <label for="text-folder-select">Carpeta</label>
-            <select id="text-folder-select" class="folder-select" name="folder">
-              <option value="ALL">Todas las carpetas</option>
-            </select>
-            <label for="song-text">Palabra o frase</label>
-            <div class="input-row">
-              <input id="song-text" name="query" type="search" autocomplete="off" placeholder="Ej.: amor de Dios" aria-describedby="text-search-help" />
-              <button type="submit">BUSCAR</button>
-            </div>
-            <p id="text-search-help" class="help">Busca en los títulos y las letras, con o sin tildes. Pulsa un resultado para abrir la canción completa.</p>
-          </div>
-        </form>
-
-        <div class="catalog-toolbar">
-          <button id="new-song" type="button">+ Nueva canción</button>
-          <button id="combine-song" type="button" class="edit-button">Unir letras</button>
-          <button id="merge-song" type="button" class="edit-button">Fusionar canciones</button>
-          <button id="duplicate-review" type="button" class="edit-button">Posibles repetidas</button>
-          <button id="catalog-connection" type="button" class="edit-button" hidden>Conexión</button>
-          <label class="theme-picker">Apariencia
-            <select id="theme-select">
-              <option value="blanco">Blanco</option>
-              <option value="crema">Crema</option>
-              <option value="oscuro">Oscuro</option>
+      <section id="recorrer" aria-labelledby="recorrer-titulo">
+        <div class="n-recorrer-cab">
+          <h2 id="recorrer-titulo">Himnario</h2>
+          <label class="n-orden"><span class="oculto">Orden</span>
+            <select id="folder-sort" name="folder-sort">
+              <option value="code-asc">Número: menor a mayor</option>
+              <option value="code-desc">Número: mayor a menor</option>
+              <option value="tone-asc">Tono: -7 a +7</option>
+              <option value="title-asc">Título: A–Z</option>
             </select>
           </label>
-          <button id="editor-login" type="button" class="editor-login">Modo edición</button>
         </div>
-        <p id="sync-status" class="sync-status" aria-live="polite" hidden></p>
+        <ol id="recorrer-lista"></ol>
       </section>
-
-      <nav id="view-navigation" class="view-navigation" aria-label="Navegación de resultados" hidden>
-        <button id="back-button" class="back-button" type="button" aria-label="Volver a la vista anterior">
-          <span aria-hidden="true">←</span>
-          VOLVER
-        </button>
-      </nav>
-
-      <section id="result" class="result-area" aria-live="polite" aria-atomic="false">
-        <div class="empty-state">
-          <span class="empty-number" aria-hidden="true">N.º</span>
-          <p>El nombre y el tono aparecerán aquí.</p>
-        </div>
-      </section>
-
-      <footer>
-        <span id="catalog-count"></span>
-        <span class="divider" aria-hidden="true"></span>
-          <span>IGLESIA CRISTIANA UNIDA</span>
-      </footer>
+      <button id="subir" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>Teclado</button>
     </main>
+
+    <!-- Lista de canciones y canción abierta -->
+    <main id="hoja">
+      <header class="n-barra">
+        <button id="volver" class="n-red" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      </header>
+      <nav id="view-navigation" hidden><button id="back-button" type="button">Volver</button></nav>
+      <section id="result" aria-live="polite" aria-atomic="false"></section>
+      <nav id="pasar" class="n-abajo" aria-label="Controles de la canción">
+        <button id="anterior" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span></span></button>
+        <button id="abrir-letra" type="button" aria-expanded="false"><b>Aa</b><span>Letra</span></button>
+        <button id="ir-inicio" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Buscar</span></button>
+        <button id="siguiente" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span></span></button>
+      </nav>
+      <div id="letra" hidden>
+        <div class="n-fila"><span>Tamaño</span><button type="button" data-letra="-1" aria-label="Achicar la letra">A−</button><button type="button" data-letra="1" aria-label="Agrandar la letra">A+</button></div>
+        <div class="n-fila" role="group" aria-label="Color de la hoja"><span>Hoja</span><button type="button" data-hoja="oscuro">Oscura</button><button type="button" data-hoja="blanco">Blanca</button><button type="button" data-hoja="crema">Crema</button></div>
+      </div>
+    </main>
+
+    <dialog id="mas" aria-labelledby="mas-titulo">
+      <h2 id="mas-titulo">Opciones</h2>
+      <p id="sync-status" aria-live="polite" hidden></p>
+      <p id="catalog-count"></p>
+      <label class="n-tema">Apariencia
+        <select id="theme-select">
+          <option value="oscuro">Oscuro</option>
+          <option value="blanco">Blanco</option>
+          <option value="crema">Crema</option>
+        </select>
+      </label>
+      <div class="catalog-toolbar">
+        <button id="new-song" type="button">Nueva canción</button>
+        <button id="combine-song" type="button">Unir letras</button>
+        <button id="merge-song" type="button">Fusionar canciones</button>
+        <button id="duplicate-review" type="button">Posibles repetidas</button>
+        <button id="catalog-connection" type="button" hidden>Conexión</button>
+        <button id="editor-login" type="button" class="editor-login">Modo edición</button>
+      </div>
+      <button id="cerrar-mas" type="button">Cerrar</button>
+      <p class="n-firma">Iglesia Cristiana Unida</p>
+    </dialog>
 
     <script src="sheet-sync-config.js"></script>
     <script src="catalog-manager.js"></script>
     <script src="app.js"></script>
     <script src="auth.js"></script>
+    <script src="diseno.js"></script>
     <script src="apps-icu.js" data-app="tonos"></script>
     <script>
       if ('serviceWorker' in navigator) {
