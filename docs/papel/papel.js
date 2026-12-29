@@ -492,10 +492,12 @@
 
   /* ---------- Abrir, controles y gestos ---------- */
   let subida = 0;                    // dónde estaba el inicio al abrir el libro
+  // Lo que se ve más allá de la página, al estirarla: arriba el color de arriba y al final el de abajo.
+  addEventListener('scroll', () => document.documentElement.classList.toggle('abajo-del-todo', !abierto && scrollY > innerHeight), {passive: true});
   function abrir(porEnlace) {
     if (!canciones.length) { cargar(); return; }
     if (abierto) { pintar(); return; }
-    abierto = true; subida = scrollY;
+    abierto = true; subida = scrollY; document.documentElement.classList.remove('abajo-del-todo');
     $('lector').hidden = false; $('inicio').hidden = true;
     // El botón «atrás» del teléfono vuelve a la portada.
     if (!porEnlace) try { history.pushState({libro: true}, ''); } catch (_) {}
@@ -577,7 +579,7 @@
   function ponerPapel(p) {
     papel = p; document.documentElement.dataset.papel = p; guardado.poner('hoja', p);
     document.querySelectorAll('[data-papel]:not(html)').forEach(b => b.setAttribute('aria-pressed', b.dataset.papel === p));
-    document.querySelector('[name=theme-color]').content = p === 'noche' ? '#382926' : getComputedStyle(document.documentElement).getPropertyValue('--a').trim() || '#17243f';
+    document.querySelector('[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--a').trim() || '#17243f';
   }
   $('ajustes').addEventListener('click', e => { const b = e.target.closest('[data-papel]'); if (b) ponerPapel(b.dataset.papel);
     const m = e.target.closest('[data-modo]'); if (m) { ponerModo(m.dataset.modo === 'corrido'); pos.p = 0; recomponer(); } });

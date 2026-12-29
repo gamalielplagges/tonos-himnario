@@ -1,9 +1,17 @@
 /* Aspecto de la app de la revista Unidos: el fondo toma la luz de la foto de la portada y los controles son translúcidos.
    Va aparte de papel.css porque ese archivo también lo usa la libreta de alabanzas. */
 :root{--a:#8d665f;--b:#5a6a5c;--c:#24413d;--tela:#fff;--foto:url(fotos/himnario.webp);--vidrio:#0a142838;--filo:#ffffff38}
-.luz{position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--a) 0,var(--b) 50%,var(--c) 100%)}
-:root[data-papel=noche] .luz::after{content:'';position:absolute;inset:0;background:#0009}
-#lector{background:none}
+/* En el iPhone la página se ve también detrás de la hora y de la barra de Safari, y ahí un fondo fijo no llega:
+   por eso en el inicio el fondo es parte de la página, y lo que queda fuera de ella toma --orilla (la cambia papel.js al bajar). */
+html{--orilla:var(--a);background:var(--orilla)}
+html.abajo-del-todo{--orilla:var(--c)}
+body{position:relative;min-height:100vh;min-height:100svh;background:none}
+.luz{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,var(--a) 0,var(--b) 50vh,var(--c) 100vh)}
+#lector{background:linear-gradient(180deg,var(--a) 0,var(--b) 50%,var(--c) 100%)}
+/* Safari pinta sus barras con el color de lo que esté fijo en cada orilla */
+#lector::before,#lector::after{content:'';position:fixed;inset:0 0 auto;height:6px;z-index:-1;background-color:var(--a)}
+#lector::after{inset:auto 0 0;background-color:var(--c)}
+:root[data-papel=noche]{--a:#382926;--b:#242a25;--c:#0e1a18}
 
 /* La portada: blanca, con el logo oficial para fondo claro y la foto enmarcada */
 .tapa-frente{display:block;padding:0;overflow:hidden;color:#1c2b4a;background:#fff}
@@ -41,10 +49,13 @@ h1{font-size:clamp(38px,5vw,64px);margin:6px 0 22px}
 #aviso{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 
 @media(min-width:761px){
+  .luz{position:fixed}#lector{background:none}#lector::before,#lector::after{content:none}
   .luz{background:linear-gradient(168deg in oklab,color-mix(in oklab,var(--a) 62%,var(--b)),var(--b) 78%,var(--c))}
   @supports(color:oklch(from red l c h)){.luz{--m:oklch(from var(--b) l calc(c + .022) h);background:
     radial-gradient(95% 120% at 0 0 in oklab,color-mix(in oklab,var(--a) 85%,#0000),color-mix(in oklab,var(--a) 48%,#0000) 35%,color-mix(in oklab,var(--a) 14%,#0000) 70%,#0000),
     linear-gradient(180deg in oklab,var(--m),oklch(from var(--m) calc(l - .1) c h))}}
+  :root[data-papel=noche] .luz{--a:#8d665f;--b:#5a6a5c;--c:#24413d}
+  :root[data-papel=noche] .luz::after{content:'';position:absolute;inset:0;background:#0009}
   .estante{grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
 }
 @media(max-width:760px){

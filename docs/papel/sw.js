@@ -1,5 +1,5 @@
 // Guarda la app para abrirla sin internet. Con conexión siempre se usa la versión nueva.
-const CAJA = 'himnario-papel-v7';
+const CAJA = 'himnario-papel-v8';
 const ARCHIVOS = ['./', 'papel.css', 'aspecto.css', 'logo-claro.svg', ...['himnario', 'letras', 'alabanzas', 'cuarteto', 'coro', 'otras'].map(f => `fotos/${f}.webp`), '../sheet-sync-config.js', '../apps-icu.js', 'letra.js', 'retrato.js', 'hojeo.js', 'papel.js', 'grano.png', 'logo-blanco.png', 'bandera-ar.svg', 'bandera-br.svg', 'bandera-cl.svg', 'icono-192.png', 'manifest.webmanifest',
   ...['alegreya-latin-400-normal', 'alegreya-latin-800-normal', 'alegreya-latin-400-italic', 'alegreya-sans-latin-400-normal', 'alegreya-sans-latin-500-normal', 'alegreya-sans-latin-700-normal', 'montserrat-latin-700-normal'].map(f => `fuentes/${f}.woff2`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
