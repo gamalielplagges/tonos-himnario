@@ -1,5 +1,5 @@
 // Guarda la app (cifrada) para abrirla sin internet. Los audios y PDF quedan guardados después de abrirlos una vez.
-const CAJA = 'futuros-himnos-69bef4d2';   // cambia en cada armado
+const CAJA = 'futuros-himnos-273ba83c';   // cambia en cada armado
 const TODO = ["./", "app.css", "app.js", "manifest.webmanifest", "icono-192.png", "fuentes/alegreya-latin-400-italic.woff2", "fuentes/alegreya-latin-800-normal.woff2", "fuentes/alegreya-sans-latin-400-normal.woff2", "fuentes/alegreya-sans-latin-500-normal.woff2", "fuentes/alegreya-sans-latin-700-normal.woff2", "fuentes/alegreya-sans-latin-800-normal.woff2", "img/grano.png", "img/logo.svg", "c/cantos.json.bin", "c/letra.json.bin", "c/paginas-g01.webp.bin", "c/paginas-g02.webp.bin", "c/paginas-g03.webp.bin", "c/paginas-g04.webp.bin", "c/paginas-g05.webp.bin", "c/paginas-g06.webp.bin", "c/paginas-minis.webp.bin", "c/paginas-p01.webp.bin", "c/paginas-p02.webp.bin", "c/paginas-p03.webp.bin", "c/paginas-p04.webp.bin", "c/paginas-p05.webp.bin", "c/paginas-p06.webp.bin", "c/sincronia.json.bin", "c/textos.json.bin"];
 const nuevo = f => new Request(f, {cache: 'no-cache'});
 self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(TODO.map(nuevo))).then(() => self.skipWaiting())));

@@ -3,7 +3,7 @@
   "short_name": "Futuros himnos",
   "lang": "es",
   "start_url": "./",
-  "scope": "./",
+  "scope": "/tonos-himnario/",
   "display": "standalone",
   "background_color": "#17243f",
   "theme_color": "#17243f",
