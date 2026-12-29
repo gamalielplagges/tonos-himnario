@@ -14,7 +14,7 @@ const TOCAR = 'M8 5l11 7-11 7z', PAUSA = 'M7 5h3v14H7zM14 5h3v14h-3z';
 /* ---------- Contraseña ----------
    Todo el contenido está cifrado en c/ (AES-GCM) con una llave al azar. Esa llave viene en c/llave.json,
    cerrada con la contraseña (PBKDF2). c/indice dice qué archivo es cada nombre. Se arma con herramientas/coro.mjs.
-   La llave se recuerda mientras la app esté abierta, o en el teléfono si la persona lo pide. */
+   La llave se recuerda mientras la app esté abierta. Quien pidió antes recordarla en su teléfono la conserva hasta que toque Salir. */
 let llave = null, indice = {};
 const texto = b => new TextDecoder().decode(b);
 const importar = b => crypto.subtle.importKey('raw', b, 'AES-GCM', false, ['decrypt']);
@@ -41,7 +41,6 @@ const desbloqueada = new Promise(lista => {
     $('candado').hidden = true; $('inicio').hidden = false; lista();
   };
   const boton = $('k-form').querySelector('button');
-  $('k-ver-clave').onchange = e => { $('k-clave').type = e.target.checked ? 'text' : 'password'; };
   $('k-form').onsubmit = async e => {
     e.preventDefault();
     boton.disabled = true; boton.textContent = 'Abriendo…'; $('k-mal').textContent = '';
@@ -53,7 +52,7 @@ const desbloqueada = new Promise(lista => {
       try { bytes = await descifrar(Uint8Array.from(atob(l.llave), x => x.charCodeAt(0)), 'llave', k); } catch {}
       if (bytes && await probar(bytes)) {
         const g = JSON.stringify([...new Uint8Array(bytes)]);
-        try { sessionStorage.setItem('coro-llave', g); if ($('k-recordar').checked) localStorage.setItem('coro-llave', g); } catch {}
+        try { sessionStorage.setItem('coro-llave', g); } catch {}
         entrar(); return;
       }
       $('k-mal').textContent = 'Esa contraseña no es. Prueba otra vez.';

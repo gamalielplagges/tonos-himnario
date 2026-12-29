@@ -229,7 +229,7 @@ footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
 
 #candado{min-height:100vh;min-height:100dvh;display:grid;place-content:center;padding:16px}
 .placa{display:grid;justify-items:center;width:min(400px,calc(100vw - 32px));padding:40px 24px 16px;text-align:center;border-radius:24px;background:var(--v1);box-shadow:var(--filo),var(--sombra);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
-.placa img{width:128px;height:128px;border-radius:50%;background:#fff}
+.placa img{width:168px;height:auto;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 .placa h1{font-size:40px;line-height:40px;margin:24px 0 0}
 .placa form{display:grid;gap:16px;width:100%;margin-top:24px}
 .placa label{font-weight:700;font-size:20px;margin-bottom:-8px}
@@ -243,8 +243,5 @@ footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
 #lector{position:relative;inset:auto;height:100vh;height:100dvh}
 @media screen{.leyendo,.leyendo body{overflow:hidden}}
 .contenido .ir{grid-template-columns:40px minmax(0,1fr)}
-.placa input#k-clave{letter-spacing:normal;font-size:22px;padding:0 16px}
-.placa .opcion{display:flex;align-items:center;gap:8px;min-height:32px;margin:0;font-weight:500;font-size:18px;text-align:start}
-.placa .opcion input{width:24px;height:24px;margin:0;flex:none;box-shadow:none;accent-color:var(--oro)}
 #candado.abriendo form{visibility:hidden}
 #salir{min-height:48px;text-decoration:underline;font-size:16px}
