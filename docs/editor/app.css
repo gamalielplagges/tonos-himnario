@@ -1,0 +1,46 @@
+@font-face{font-family:Alegreya;font-weight:800;src:url(fuentes/alegreya-latin-800-normal.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:400;src:url(fuentes/alegreya-sans-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(fuentes/alegreya-sans-latin-500-normal.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(fuentes/alegreya-sans-latin-700-normal.woff2);font-display:swap}
+@font-face{font-family:"Alegreya Sans";font-weight:800;src:url(fuentes/alegreya-sans-latin-800-normal.woff2);font-display:swap}
+:root{color-scheme:light;--mesa:#17243f;--papel:#fff;--tinta:#1c2742;--suave:#565d70;--raya:#d5d9e2;--azul:#1c2b4a;--nuevo:#b3202a;--sel:#d8b25a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:var(--mesa);color:var(--tinta);font:400 17px/1.45 "Alegreya Sans",Verdana,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
+button{font:700 16px/1 "Alegreya Sans",Verdana,sans-serif;color:var(--azul);background:#fff;border:1px solid var(--raya);border-radius:6px;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.35;cursor:default}:focus-visible{outline:3px solid var(--sel);outline-offset:1px}
+svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}button svg{width:22px;height:22px;display:block;margin:auto;pointer-events:none}
+.lleno,[aria-pressed=true]{background:var(--azul);color:#fff;border-color:var(--azul)}
+#lista{height:100%;overflow:auto;padding:max(28px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+#lista>*{max-width:980px;margin-inline:auto}#lista header{color:#fff;margin-bottom:26px}#lista header h1{font-size:clamp(34px,6vw,50px)}#lista header p{max-width:56ch;margin:10px 0 0;color:#cfd6e6}
+#lista section{background:#fff;border-radius:4px;padding:22px clamp(16px,4vw,36px) 14px;margin-bottom:20px}#lista h2{font-size:26px}
+ol,ul{list-style:none;margin:10px 0 0;padding:0}#lista ol{columns:2;column-gap:40px}#lista li{break-inside:avoid;border-bottom:1px solid var(--raya)}
+#lista li button{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:4px;width:100%;min-height:56px;padding:6px 0;border:0;border-radius:0;text-align:left;font-weight:500;font-size:18px;line-height:1.2}
+#lista li b{font:800 21px/1 Alegreya,Georgia,serif;color:#80590d}#lista small{display:block;font-size:14px;font-weight:400;color:var(--suave)}#lista em{font:700 14px/1.2 "Alegreya Sans",sans-serif;color:var(--nuevo);text-align:right}
+@media(max-width:640px){#lista ol{columns:1}}
+#editor{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow:hidden}
+nav{display:flex;align-items:center;gap:2px;color:#fff;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) 4px max(4px,env(safe-area-inset-left))}nav h1{flex:1;font-size:18px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+nav button{background:none;border:0;color:#fff;min-width:42px;padding:0}
+#mesa{outline:none!important;overflow:auto;overscroll-behavior:contain;background:#0f192f;outline-offset:-3px;touch-action:pan-x pan-y}
+#hojas{margin:0 auto}.hoja{position:relative;background:#fff;margin-bottom:10px;aspect-ratio:612/792}.hoja img,.hoja svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hoja svg{stroke:none;fill:#000;cursor:pointer;user-select:none;-webkit-user-select:none}.hoja .n,.hoja .n path{fill:var(--nuevo)}.hoja .n .r{fill:none;stroke:var(--nuevo);stroke-linecap:butt}
+.hoja .col{fill:#d8b25a55}.hoja .com{fill:#d8b25a1f}.hoja .aro{fill:none;stroke:#1c4fa8;stroke-width:1.1}.hoja .suena{fill:#1c4fa833}
+#panel{background:#fff;padding:8px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:grid;gap:7px;align-content:start;overflow:auto}
+.donde{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;text-align:center}.donde p{margin:0;font-size:17px;line-height:1.15}.donde button{border:0}
+.voces,.mover,.tocar{display:grid;gap:6px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.voces button{padding:5px 2px;line-height:1.1;min-height:52px;font-size:19px;font-weight:800}.voces small{display:block;font-size:13px;font-weight:500;margin-bottom:3px}.voces sub{font-size:12px;font-weight:500}.voces .cam:not([aria-pressed=true]){color:var(--nuevo)}.voces .cam{border-color:var(--nuevo)}
+.mover button{font-size:23px;padding:0}.mover .txt{font-size:13px;letter-spacing:-.02em}.chico button{font-size:15px;padding:0 4px}
+#pide{display:flex;gap:6px;margin:0}#pide input{flex:1;font:400 17px/1 "Alegreya Sans",sans-serif;min-height:46px;padding:0 12px;border:1px solid #8b93a5;border-radius:6px;color:var(--tinta);background:#fff}
+#dice{margin:0;font-size:16px;line-height:1.3;max-height:5.3em;overflow:auto}#dice.mal{color:var(--nuevo)}
+dialog{border:0;border-radius:8px;padding:22px;width:min(560px,94vw);max-height:86vh;color:var(--tinta)}dialog::backdrop{background:#0b1226bb}dialog h2{font-size:25px}
+#lc li{display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center;border-bottom:1px solid var(--raya);padding:8px 0;line-height:1.25}#lc strong{color:var(--nuevo)}#fin{margin:14px 0}#fin p{margin:0 0 10px}#fin button{margin:0 6px 6px 0}
+@media(min-width:900px){#editor{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 380px}nav{grid-column:1/3}#panel{padding:20px;gap:12px}}
+@media(max-height:520px) and (min-width:600px){#editor{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 320px}nav{grid-column:1/3}}
+#fin .msj{white-space:pre-line;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text;background:#f1f3f7;border-radius:6px;padding:10px 12px;font-size:16px;max-height:30vh;overflow:auto}#dice button{min-height:40px;margin-top:4px;font-size:15px}
+
+#candado{min-height:100dvh;display:grid;place-content:center;justify-items:center;gap:14px;padding:32px 20px;text-align:center;color:#fff}
+#candado img{width:132px;height:132px;border-radius:28px}#candado h1{font-size:clamp(34px,8vw,48px);margin:6px 0 0}
+#candado form{display:grid;gap:12px;width:min(300px,82vw);margin-top:14px}#candado label{font-weight:700;font-size:20px}
+#candado input{height:58px;border:0;border-radius:5px;background:#fff;color:#17243f;font-size:28px;text-align:center;letter-spacing:.2em}
+#candado button{background:var(--sel);border-color:var(--sel);color:#17243f;min-height:50px;font-size:18px}#candado button:disabled{opacity:.7}#k-mal{min-height:1.5em;margin:0}
+.apps{display:flex;gap:22px;margin-top:16px}.apps a{color:#fff;display:inline-flex;align-items:center;min-height:44px;font-weight:500}
