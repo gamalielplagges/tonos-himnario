@@ -21,11 +21,19 @@
   <div class="ancho">
     <img src="../material-biblico/img/logo.svg" alt="Iglesia Cristiana Unida" width="118" height="85">
     <div class="apps" data-apps-icu></div>
-    <h1>Avisos de la semana</h1>
-    <p id="periodo">Iglesia Cristiana Unida</p>
+    <h1>Avisos de la Iglesia Cristiana Unida</h1>
+    <p id="periodo"></p>
   </div>
 </header>
-<main class="ancho" id="contenido" aria-live="polite">
+<div class="barra" id="barra" hidden>
+  <div class="ancho">
+    <nav id="dias" aria-label="Días de la semana"></nav>
+    <label for="local">Local</label>
+    <select id="local"></select>
+    <button id="compartir" type="button">Compartir</button>
+  </div>
+</div>
+<main class="ancho" id="contenido">
   <p class="vacio">Cargando los avisos…</p>
 </main>
 <noscript><p class="ancho vacio">Para ver los avisos, activa JavaScript en tu navegador.</p></noscript>

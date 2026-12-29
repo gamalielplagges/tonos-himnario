@@ -16,6 +16,19 @@
   function elegirSemana(semanas, hoy) {
     return semanas.filter(s => s.hasta >= hoy).sort((a, b) => a.desde < b.desde ? -1 : 1)[0] || null;
   }
+  // Los lugares con «general» (los hogares, Google Meet) son para todos los locales.
+  function localesDe(semana) {
+    return [...new Set(semana.dias.flatMap(d => d.lugares.filter(l => !l.general).map(l => l.lugar)))].sort((a, b) => a.localeCompare(b, 'es'));
+  }
+  function filtrar(dias, local) {
+    if (!local) return dias;
+    return dias.map(d => ({ ...d, lugares: d.lugares.filter(l => l.general || l.lugar === local) })).filter(d => d.lugares.length);
+  }
+  function diasEntre(desde, hasta) {
+    const r = [];
+    for (let t = Date.parse(desde); t <= Date.parse(hasta); t += 864e5) r.push(new Date(t).toISOString().slice(0, 10));
+    return r;
+  }
   function nombreDia(f) { const p = partes(f); return DIAS[p.s] + ' ' + p.d + ' de ' + MESES[p.m - 1]; }
   function nombrePeriodo(desde, hasta) {
     const a = partes(desde), b = partes(hasta);
@@ -23,29 +36,56 @@
     return 'Semana del ' + inicio + ' al ' + b.d + ' de ' + MESES[b.m - 1] + ' de ' + b.a;
   }
 
-  if (typeof module !== 'undefined') { module.exports = { hoyEnChile, elegirSemana, nombreDia, nombrePeriodo }; return; }
+  if (typeof module !== 'undefined') { module.exports = { hoyEnChile, elegirSemana, localesDe, filtrar, diasEntre, nombreDia, nombrePeriodo }; return; }
 
   const caja = document.getElementById('contenido');
   const periodo = document.getElementById('periodo');
+  const barra = document.getElementById('barra');
+  const selector = document.getElementById('local');
+  const CLAVE = 'avisos-icu-local';
+  const leer = () => { try { return localStorage.getItem(CLAVE) || ''; } catch (_) { return ''; } };
   const el = (tipo, clase, texto) => { const n = document.createElement(tipo); if (clase) n.className = clase; if (texto) n.textContent = texto; return n; };
 
   function mensaje(titulo, detalle) {
     const p = el('p', 'vacio');
     p.append(el('strong', '', titulo), detalle);
-    periodo.textContent = 'Iglesia Cristiana Unida';
+    periodo.textContent = '';
+    barra.hidden = true;
     caja.replaceChildren(p);
   }
   function dibujar(semana, hoy) {
     periodo.textContent = nombrePeriodo(semana.desde, semana.hasta);
-    const nodos = semana.dias.map(dia => {
+    const locales = localesDe(semana), guardado = leer(), local = locales.includes(guardado) ? guardado : '';
+    selector.replaceChildren(new Option('Todos', ''), ...locales.map(l => new Option(l, l)));
+    selector.value = local;
+    selector.onchange = () => { try { localStorage.setItem(CLAVE, selector.value); } catch (_) {} mostrar(semana, hoy, selector.value); };
+    barra.hidden = false;
+    mostrar(semana, hoy, local);
+  }
+  function mostrar(semana, hoy, local) {
+    const dias = filtrar(semana.dias, local);
+    document.getElementById('dias').replaceChildren(...diasEntre(semana.desde, semana.hasta).map(f => {
+      const hay = dias.some(d => d.fecha === f), n = el(hay ? 'a' : 'span', f === hoy ? 'hoy' : '', DIAS[partes(f).s].slice(0, 3));
+      n.append(el('b', '', String(partes(f).d)));
+      if (hay) n.href = '#d' + f;
+      n.setAttribute('aria-label', nombreDia(f) + (hay ? '' : ', sin actividades'));
+      return n;
+    }));
+    const nodos = dias.map(dia => {
       const s = el('section', 'dia' + (dia.fecha === hoy ? ' hoy' : dia.fecha < hoy ? ' pasado' : ''));
+      s.id = 'd' + dia.fecha;
       const h = el('h2', '', nombreDia(dia.fecha));
       if (dia.fecha === hoy) h.append(' ', el('span', '', '(hoy)'));
       s.append(h);
       if (dia.nota) s.append(el('p', 'nota', dia.nota));
       dia.lugares.forEach(l => {
         const t = el('h3', 'lugar', l.lugar);
-        if (l.direccion) t.append(' ', el('small', '', l.direccion));
+        if (l.mapa) {
+          const a = el('a', '', l.direccion || 'Ver mapa');
+          a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(l.mapa);
+          a.target = '_blank'; a.rel = 'noopener';
+          t.append(' ', a);
+        } else if (l.direccion) t.append(' ', el('small', '', l.direccion));
         const ul = el('ul');
         l.actividades.forEach(a => { const li = el('li'); li.append(el('span', 'hora', a.hora), el('span', '', a.texto)); ul.append(li); });
         s.append(t, ul);
@@ -58,8 +98,15 @@
       s.append(el('h2', '', 'Peticiones de oración'), ul);
       nodos.push(s);
     }
+    if (semana.saludo) nodos.push(el('p', 'saludo', semana.saludo));
     caja.replaceChildren(...nodos);
   }
+
+  document.getElementById('compartir').addEventListener('click', () => {
+    const texto = 'Avisos de la Iglesia Cristiana Unida. ' + periodo.textContent, url = location.origin + location.pathname;
+    if (navigator.share) navigator.share({ title: 'Avisos ICU', text: texto, url }).catch(() => {});
+    else window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n' + url), '_blank', 'noopener');
+  });
 
   let ultimo = '';
   function cargar() {

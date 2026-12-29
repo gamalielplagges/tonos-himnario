@@ -1,5 +1,5 @@
 const assert = require('assert');
-const { hoyEnChile, elegirSemana, nombreDia, nombrePeriodo } = require('../docs/avisos/avisos.js');
+const { hoyEnChile, elegirSemana, localesDe, filtrar, diasEntre, nombreDia, nombrePeriodo } = require('../docs/avisos/avisos.js');
 const datos = require('../docs/avisos/avisos.json');
 
 const a = { desde: '2026-12-28', hasta: '2027-01-03' }, b = { desde: '2027-01-04', hasta: '2027-01-10' };
@@ -14,6 +14,11 @@ assert.strictEqual(hoyEnChile(new Date('2026-07-01T03:30:00Z')), '2026-06-30');
 assert.strictEqual(nombreDia('2026-12-13'), 'Domingo 13 de diciembre');
 assert.strictEqual(nombrePeriodo('2026-12-07', '2026-12-13'), 'Semana del 7 al 13 de diciembre de 2026');
 assert.strictEqual(nombrePeriodo('2026-12-28', '2027-01-03'), 'Semana del 28 de diciembre de 2026 al 3 de enero de 2027');
+const dias = [{ fecha: '2026-12-29', lugares: [{ lugar: 'Tomé' }, { lugar: 'Paine' }] }, { fecha: '2026-12-30', lugares: [{ lugar: 'Google Meet', general: true }] }, { fecha: '2026-12-31', lugares: [{ lugar: 'Paine' }] }];
+assert.deepStrictEqual(localesDe({ dias }), ['Paine', 'Tomé']);
+assert.deepStrictEqual(filtrar(dias, 'Tomé').map(d => d.fecha + d.lugares.length), ['2026-12-291', '2026-12-301'], 'lo general se ve siempre');
+assert.strictEqual(filtrar(dias, ''), dias);
+assert.deepStrictEqual(diasEntre('2026-12-30', '2027-01-02'), ['2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02']);
 // Lo escrito en avisos.json está completo y cada día cae dentro de su semana.
 for (const s of datos.semanas) {
   assert(s.desde <= s.hasta);

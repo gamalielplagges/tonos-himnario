@@ -7,10 +7,27 @@ body{margin:0;background:var(--fondo);color:var(--tinta);font:19px/1.45 "Alegrey
 .ancho{max-width:720px;margin:0 auto;padding-inline:max(20px,env(safe-area-inset-left)) max(20px,env(safe-area-inset-right))}
 header{background:#17243f;color:#fff;padding:max(18px,env(safe-area-inset-top)) 0 22px}
 header .ancho{display:grid;grid-template-columns:1fr auto;align-items:center}
-header img{display:block;height:auto}
+header img{display:block;width:148px;height:auto}
 h1{grid-column:1/-1;margin:20px 0 0;font-size:clamp(2rem,8.5vw,2.9rem);font-weight:800;line-height:1.05;text-wrap:balance}
 #periodo{grid-column:1/-1;margin:6px 0 0;font-size:1.1rem;color:#dbe3ee}
+.barra{position:sticky;top:0;z-index:1;background:var(--fondo);border-bottom:1px solid var(--linea);padding:10px 0}
+.barra .ancho{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.barra[hidden]{display:none}
+#dias{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#dias a,#dias span{display:grid;place-items:center;min-height:50px;border-radius:10px;color:var(--suave);text-decoration:none;font-size:1rem;line-height:1.1}
+#dias b{font-size:1.25rem;color:var(--tinta)}
+#dias a:hover{background:var(--linea)}
+#dias span{opacity:.45}
+#dias .hoy{background:#17243f;color:#dbe3ee}#dias .hoy b{color:#fff}
+#local,#compartir{min-height:44px;font:inherit;font-size:1.05rem;color:var(--tinta);background:var(--hoy);border:1px solid var(--suave);border-radius:10px;padding:4px 12px;width:100%}
+#compartir{font-weight:700;cursor:pointer}
+:is(a,button,select):focus-visible{outline:3px solid var(--oro);outline-offset:2px}
 main{padding-bottom:56px}
+.dia{scroll-margin-top:140px}
+.lugar a{font-weight:400;font-size:1rem;color:inherit;text-underline-offset:3px}
+.saludo{margin:28px 0 0;padding-top:24px;border-top:1px solid var(--linea)}
+@media(prefers-color-scheme:dark){#dias .hoy{background:#35506e}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 .dia{padding:26px 0;border-bottom:1px solid var(--linea)}
 .dia h2{margin:0 0 12px;font-size:1.5rem;font-weight:800;line-height:1.15}
 .dia.pasado h2,.dia.pasado .lugar{color:var(--suave)}
@@ -29,4 +46,4 @@ main{padding-bottom:56px}
 .vacio{padding:36px 0;font-size:1.2rem}
 .vacio strong{display:block;font-size:1.5rem;line-height:1.2;margin-bottom:8px}
 @media(max-width:430px){.dia li{grid-template-columns:1fr;gap:0;padding:4px 0}}
-@media print{header{background:none;color:#000}header img,.apps{display:none}#periodo{color:#000}.dia{break-inside:avoid;padding:12px 0}}
+@media print{header{background:none;color:#000}header img,.apps,.barra{display:none}#periodo{color:#000}.dia{break-inside:avoid;padding:12px 0}}
