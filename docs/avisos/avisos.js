@@ -104,7 +104,9 @@
         } else if (l.direccion) t.append(' ', el('small', '', l.direccion));
         const ul = el('ul');
         l.actividades.forEach(a => { const li = el('li'); li.append(el('span', 'hora', a.hora), el('span', '', a.texto)); ul.append(li); });
-        s.append(t, ul);
+        const tarjeta = el('div', 'tarjeta');
+        tarjeta.append(t, ul);
+        s.append(tarjeta);
       });
       return s;
     });
