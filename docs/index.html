@@ -22,6 +22,7 @@
 
     <!-- Inicio: el teclado y las otras dos búsquedas -->
     <main id="inicio">
+      <div class="n-primera">
       <header class="n-cab">
         <h1>Tonos</h1>
         <div data-apps-icu></div>
@@ -112,20 +113,29 @@
         </form>
       </section>
       <p id="aviso-red" hidden></p>
+      </div>
+
+      <section id="recorrer" aria-labelledby="recorrer-titulo">
+        <div class="n-recorrer-cab">
+          <h2 id="recorrer-titulo">Himnario</h2>
+          <label class="n-orden"><span class="oculto">Orden</span>
+            <select id="folder-sort" name="folder-sort">
+              <option value="code-asc">Número: menor a mayor</option>
+              <option value="code-desc">Número: mayor a menor</option>
+              <option value="tone-asc">Tono: -7 a +7</option>
+              <option value="title-asc">Título: A–Z</option>
+            </select>
+          </label>
+        </div>
+        <ol id="recorrer-lista"></ol>
+      </section>
+      <button id="subir" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg>Teclado</button>
     </main>
 
     <!-- Lista de canciones y canción abierta -->
     <main id="hoja">
       <header class="n-barra">
         <button id="volver" class="n-red" type="button" aria-label="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <label id="orden" class="n-orden">Orden
-          <select id="folder-sort" name="folder-sort">
-            <option value="code-asc">Número: menor a mayor</option>
-            <option value="code-desc">Número: mayor a menor</option>
-            <option value="tone-asc">Tono: -7 a +7</option>
-            <option value="title-asc">Título: A–Z</option>
-          </select>
-        </label>
       </header>
       <nav id="view-navigation" hidden><button id="back-button" type="button">Volver</button></nav>
       <section id="result" aria-live="polite" aria-atomic="false"></section>

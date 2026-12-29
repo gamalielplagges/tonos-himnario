@@ -7,6 +7,7 @@
   const numero = $('hymn-number'), carpeta = $('folder-select'), resultado = $('result');
   const nombres = {H: 'Himnario', L: 'Letras', C: 'Alabanzas', S: 'Por revisar', ALL: 'Todas'};
   let origen = null;      // códigos de la lista desde la que se abrió la canción, en su orden
+  let enInicio = false;   // esa lista es la del inicio, bajo el teclado
   let altura = 0;         // desplazamiento de esa lista, para volver al mismo lugar
 
   const hayCancion = () => Boolean(resultado.querySelector('.result-card'));
@@ -16,14 +17,15 @@
     document.body.dataset.vista = vista;
     $('letra').hidden = true;
     $('abrir-letra').setAttribute('aria-expanded', 'false');
-    if (vista === 'inicio') visor();
+    if (vista === 'inicio') { visor(); recorrer(); }
+    alDeslizar();
     if (vista === 'cancion') prepararCancion();
     if (vista === 'lista') prepararLista();
-    if (vista === 'lista') $('orden').hidden = !$('number-tab').classList.contains('active');
   }
   function mostrar() {
     if (hayCancion()) ver('cancion');
     else if (resultado.querySelector('.not-found') && $('number-tab').classList.contains('active')) { ver('inicio'); return; }
+    else if ($('number-tab').classList.contains('active')) { ver('inicio'); irALista(); return; }
     else { origen = null; ver('lista'); }
     window.scrollTo(0, 0);
   }
@@ -33,16 +35,17 @@
     if (e.target.classList.contains('tone-editor')) { ver('cancion'); return; }
     if (!['search-form', 'tone-search-form', 'text-search-form'].includes(e.target.id)) return;
     if (document.activeElement) document.activeElement.blur();
-    origen = null;
+    origen = null; enInicio = false;
     if (e.target.id === 'text-search-form' && !$('song-text').value.trim()) return;
     mostrar();
   });
-  $('view-folder').addEventListener('click', () => { origen = null; mostrar(); });
-  $('folder-sort').addEventListener('change', mostrar);
+  $('view-folder').addEventListener('click', () => { visor(); irALista(); });
+  $('folder-sort').addEventListener('change', () => { visor(); recorrer(); });
   // En captura: hay que leer la lista antes de que app.js la cambie por la canción.
   resultado.addEventListener('click', (e) => {
     if (!e.target.closest('[data-open]')) return;
     origen = [...resultado.querySelectorAll('[data-open]')].map((b) => b.dataset.open);
+    enInicio = false;
     altura = window.scrollY;
   }, true);
   resultado.addEventListener('click', (e) => { if (e.target.closest('[data-open]')) mostrar(); });
@@ -53,15 +56,26 @@
   }
   function volver() {
     const vista = hayCancion() ? resultado.querySelector('.number-kicker span').textContent : '';
+    if (origen && enInicio) {
+      origen = null;
+      numero.value = marcado;
+      ver('inicio');
+      window.scrollTo(0, altura);
+      mostrarFila($('recorrer-lista').querySelector(`[data-abrir="${CSS.escape(vista)}"]`));
+      return;
+    }
     if (document.body.dataset.vista === 'cancion' && origen && volverALista()) {
       ver('lista');
       window.scrollTo(0, altura);
       // Si se avanzó a otras canciones, la lista muestra la última que se vio.
-      const fila = resultado.querySelector(`[data-open="${CSS.escape(vista)}"]`), caja = fila && fila.getBoundingClientRect();
-      if (caja && (caja.top < 80 || caja.bottom > window.innerHeight)) fila.scrollIntoView({block: 'center'});
+      mostrarFila(resultado.querySelector(`[data-open="${CSS.escape(vista)}"]`));
       return;
     }
     inicio();
+  }
+  function mostrarFila(fila) {
+    const caja = fila && fila.getBoundingClientRect();
+    if (caja && (caja.top < 80 || caja.bottom > window.innerHeight)) fila.scrollIntoView({block: 'center'});
   }
   function inicio() {
     origen = null;
@@ -70,9 +84,46 @@
   }
   $('volver').addEventListener('click', volver);
   $('ir-inicio').addEventListener('click', () => {
-    if (origen) volverALista();
+    if (origen && !enInicio) volverALista();
     numero.value = '';
     inicio();
+  });
+
+  /* ---------- Lista bajo el teclado ---------- */
+  let marcado = '', dibujada = '';
+  const limpio = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  function ordenadas() {
+    const orden = $('folder-sort').value, porCodigo = (a, b) => app.comparar({number: a.codigo}, {number: b.codigo});
+    const sin = (c) => c.tono === null || c.tono === '' || c.tono === undefined;
+    const reglas = {
+      'code-desc': (a, b) => porCodigo(b, a),
+      'tone-asc': (a, b) => sin(a) - sin(b) || (sin(a) ? 0 : a.tono - b.tono) || porCodigo(a, b),
+      'title-asc': (a, b) => a.titulo.localeCompare(b.titulo, 'es', {numeric: true, sensitivity: 'base'}) || porCodigo(a, b)
+    };
+    return app.canciones().filter((c) => c.carpeta === carpeta.value).sort(reglas[orden] || porCodigo);
+  }
+  function recorrer() {
+    $('recorrer-titulo').textContent = nombreLargo(carpeta.value);
+    const html = ordenadas().map((c) => `<li class="tone-result-item"><button class="tone-result-code" type="button" data-abrir="${limpio(c.codigo)}">${limpio(c.codigo)}</button>` +
+      `<span class="tone-result-title">${limpio(c.titulo)}</span><span class="tone-result-harmony">${limpio(tonoDe(c))}</span></li>`).join('');
+    if (html !== dibujada) { $('recorrer-lista').innerHTML = html; dibujada = html; }
+  }
+  const suave = () => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  function irALista() { $('recorrer').scrollIntoView({behavior: suave(), block: 'start'}); }
+  function alDeslizar() {
+    $('subir').hidden = document.body.dataset.vista !== 'inicio' || $('recorrer').getBoundingClientRect().top > window.innerHeight * .4;
+  }
+  window.addEventListener('scroll', alDeslizar, {passive: true});
+  $('subir').addEventListener('click', () => window.scrollTo({top: 0, behavior: suave()}));
+  $('recorrer-lista').addEventListener('click', (e) => {
+    const boton = e.target.closest('[data-abrir]');
+    if (!boton) return;
+    const codigos = [...$('recorrer-lista').querySelectorAll('[data-abrir]')].map((b) => b.dataset.abrir), donde = window.scrollY;
+    marcado = numero.value;
+    numero.value = boton.dataset.abrir;
+    $('search-form').requestSubmit();
+    origen = codigos; enInicio = true; altura = donde;
+    if (hayCancion()) prepararCancion();
   });
 
   /* ---------- Teclado ---------- */
@@ -146,6 +197,7 @@
         $('song-text').value = texto;
         marcarCarpetas();
         visor();
+        recorrer();
       });
       return b;
     }));
@@ -203,10 +255,10 @@
     });
   }
   function pasar(e) {
-    const codigo = e.currentTarget.dataset.codigo, lista = origen, donde = altura;
+    const codigo = e.currentTarget.dataset.codigo, lista = origen, donde = altura, deInicio = enInicio;
     const cancion = app.canciones().find((c) => c.codigo === codigo);
     if (!cancion) return;
-    if (lista) volverALista();      // así «Volver» regresa siempre a la lista, sin recorrer cada canción
+    if (lista && !deInicio) volverALista();      // así «Volver» regresa siempre a la lista, sin recorrer cada canción
     if (!$('number-tab').classList.contains('active')) {
       const abrir = resultado.querySelector(`[data-open="${CSS.escape(codigo)}"]`);
       if (abrir) { abrir.click(); origen = lista; altura = donde; ver('cancion'); return; }
@@ -215,7 +267,7 @@
     marcarCarpetas();
     numero.value = codigo;
     $('search-form').requestSubmit();
-    origen = lista; altura = donde;
+    origen = lista; altura = donde; enInicio = deInicio;
     if (hayCancion()) ver('cancion');
   }
   $('anterior').addEventListener('click', pasar);
@@ -224,7 +276,7 @@
   // La planilla puede llegar con la canción abierta: app.js la vuelve a dibujar.
   new MutationObserver(() => {
     marcarCarpetas();
-    if (document.body.dataset.vista === 'inicio') visor();
+    if (document.body.dataset.vista === 'inicio') { visor(); recorrer(); }
     else if (hayCancion()) prepararCancion();
     else prepararLista();
   }).observe(resultado, {childList: true});
