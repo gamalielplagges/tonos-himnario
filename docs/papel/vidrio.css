@@ -1,0 +1,95 @@
+/* Aspecto del himnario: el mismo vidrio en capas, luz y pentagrama de la carpeta del coro (../coro/app.css).
+   Se carga después de papel.css. La libreta de Mendoza usa solo papel.css, así que no cambia.
+   Medidas en múltiplos de 8. Las hojas del libro no se tocan: siguen con las variables de papel.css. */
+:root{--v1:#ffffff14;--v2:#ffffff1a;--v2-toque:#ffffff30;--v3:#1b2a4cb8;--v4:#1b2a4cf0;--macizo:#22335a;
+--filo:inset 0 1px 0 #ffffff52,inset 0 0 0 1px #ffffff1f;--filo2:inset 0 1px 0 #ffffff2e,inset 0 0 0 1px #ffffff1a;--sombra:0 8px 32px #060c2066;
+--luz1:#4a78d466;--luz2:#d8b25a40;--luz3:#2f8fb040;--pauta:#e2bd66;--pauta-luz:.5;
+--ambiente:radial-gradient(80vmax 64vmax at 0 0,var(--luz1),#0000 72%),radial-gradient(64vmax 56vmax at 104% 32%,var(--luz2),#0000 72%),radial-gradient(72vmax 56vmax at 24% 108%,var(--luz3),#0000 72%),var(--mesa)}
+:root[data-papel=noche]{--v1:#ffffff0d;--v2:#ffffff14;--v2-toque:#ffffff26;--v3:#101a33c7;--v4:#101a33f2;--macizo:#17233f;--filo:inset 0 1px 0 #ffffff33,inset 0 0 0 1px #ffffff17;--luz1:#3558a03d;--luz2:#d8b25a1f;--luz3:#2f8fb01f;--pauta-luz:.28}
+html{background:var(--mesa)}
+body{background:none;font-size:18px;line-height:24px}
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none}
+body::before{inset:-10vh 0;background:var(--ambiente)}
+body::after{left:0;right:0;top:32vh;height:320px;background:var(--pauta);opacity:var(--pauta-luz);--p:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 320' preserveAspectRatio='none' fill='none' stroke='%23000' stroke-width='2'%3E%3Cg id='a'%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 200C300 40 560 40 780 128S1090 200 1200 96'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 216C300 60 560 64 780 148S1090 216 1200 120'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 232C300 80 560 88 780 168S1090 232 1200 144'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 248C300 100 560 112 780 188S1090 248 1200 168'/%3E%3Cpath vector-effect='non-scaling-stroke' d='M0 264C300 120 560 136 780 208S1090 264 1200 192'/%3E%3C/g%3E%3C/svg%3E") 0 0/100% 100% no-repeat;-webkit-mask:var(--p);mask:var(--p)}
+
+/* Todo lo que va sobre vidrio usa tinta clara; dentro del libro mandan los colores del papel */
+.cabeza,.dicho,main,footer:not(.pie),.barra,.abajo,#ajustes,#panel,#aviso,body .apps-icu{--tinta:#fff;--tenue:#c3ccdf;--linea:#ffffff24;--azul:#fff;--oro-hondo:#e2bd66;--oro:#e2bd66;color:#fff}
+.dicho,.pliego{background:var(--v1);box-shadow:var(--filo),var(--sombra);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-radius:24px}
+.dicho,.barra,.abajo{background:var(--v3)}
+.barra,.abajo{box-shadow:var(--filo),var(--sombra);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-radius:24px}
+#ajustes,#panel,#aviso{background:var(--v4);border:0;box-shadow:var(--filo),var(--sombra);-webkit-backdrop-filter:blur(32px) saturate(1.6);backdrop-filter:blur(32px) saturate(1.6);border-radius:24px}
+
+.lleno,.linea{min-height:48px;padding:12px 24px;border-radius:16px;font-size:18px}
+.lleno{box-shadow:0 8px 16px #060c2033}
+.linea,.pliego .linea{border:0;background:var(--v2);box-shadow:var(--filo2)}
+.botones{gap:8px}
+.ico{width:48px;height:48px;border-radius:16px}
+.fila button,#carpetas button,.filtros select,main input[type=search],.p-cab input[type=search]{border:0;border-radius:16px;background:var(--v2);box-shadow:var(--filo2);min-height:48px;height:48px;color:#fff}
+.fila [aria-pressed=true]{background:#fff;color:#17243f;font-weight:700}
+#carpetas [aria-pressed=true]{background:#e2bd66;color:#17243f;font-weight:700;box-shadow:inset 0 1px 0 #ffffff80}
+.linea:active,.ico:active,.abajo button:active,.contenido button:active,.fila button:not([aria-pressed=true]):active{background:var(--v2-toque)}
+@media(hover:hover){.linea:hover,.ico:hover,.barra .ico:hover,.abajo button:hover:enabled{background:var(--v2-toque)}.contenido button:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}}
+
+/* ---------- Inicio ---------- */
+#inicio>*{padding-inline:max(16px,calc(50vw - 560px))}
+.cabeza{align-items:center;gap:0 16px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+.marca{font-size:32px;line-height:40px}
+.ultimo{grid-template-columns:392px minmax(0,1fr);gap:48px;padding-block:48px 64px}
+.dicho{padding:40px}
+.dicho p{font-size:18px;color:var(--tenue)}
+h1{font-size:56px;line-height:56px;margin:8px 0 24px}
+main{gap:64px;padding-bottom:32px}
+main h2{font-size:32px;line-height:40px;margin-bottom:16px}
+.pliego{padding:40px}
+main input[type=search],.p-cab input[type=search]{padding:0 16px;font-size:18px}
+main input::placeholder,.p-cab input::placeholder{color:var(--tenue)}
+.contenido button{padding:12px 0;border-radius:0}
+.contenido b{font-size:20px;line-height:24px}
+.contenido strong{font-size:19px;line-height:24px}
+.estante{gap:40px 32px}
+.estante strong{font-size:20px;line-height:24px}
+.estante>button>span:last-child{color:var(--tenue)}
+footer:not(.pie){padding-block:32px 56px;gap:40px}
+
+/* ---------- Lector: las barras son placas que flotan sobre la mesa ---------- */
+#lector{background:var(--ambiente);justify-items:center;grid-template-columns:minmax(0,1fr)}
+#mesa{width:100%}
+.barra,.abajo{position:relative;width:calc(100% - 16px)}
+.barra{max-width:960px;gap:0;margin:calc(8px + env(safe-area-inset-top,0px)) 0 8px;padding:4px 8px}
+.barra strong{line-height:24px}.barra span{line-height:16px;color:var(--tenue)}
+.abajo{max-width:640px;padding:4px 8px;margin-block:8px max(8px,calc(env(safe-area-inset-bottom,0px) - 8px))}
+.abajo button{flex:1 1 0;height:48px;gap:0;border-radius:16px;line-height:16px}
+.abajo b{line-height:24px}
+.abajo [aria-expanded=true]{background:var(--v2-toque);box-shadow:var(--filo2)}
+#b-marca[aria-pressed=true] svg{fill:#ff8791;stroke:#ff8791}
+#ajustes{bottom:calc(80px + env(safe-area-inset-bottom,0px));width:min(400px,100% - 16px);padding:8px 16px 16px}
+.fila{gap:8px}
+#panel{inset:8px 8px 8px auto;margin-top:env(safe-area-inset-top,0px);width:min(440px,calc(100% - 16px));overflow:hidden;padding-top:0}
+.p-cab{padding:16px}
+#carpetas{gap:8px;padding:0 16px 8px}
+.filtros{padding:8px 16px 16px}
+.filtros select{padding:0 8px}
+.filtros option{color:#17243f;background:#fff}
+#lista{padding-inline:16px}
+#aviso{bottom:calc(88px + env(safe-area-inset-bottom,0px));padding:12px 24px}
+
+/* Menú «Apps ICU» */
+body .apps-icu-btn{min-height:48px;border:0;border-radius:16px;background:var(--v2);box-shadow:var(--filo2);font-size:16px}
+body .apps-icu-btn:hover{background:var(--v2-toque)}
+body .apps-icu{background:var(--macizo);border-radius:24px;box-shadow:var(--filo),var(--sombra)}
+body .apps-icu h2{font-size:24px;line-height:32px}
+body .apps-icu a{border-radius:16px}
+body .apps-icu a:hover,body .apps-icu a[aria-current]{background:var(--v2)}
+body .apps-icu .cerrar{min-height:48px;border:0;border-radius:16px;background:#fff;color:#17243f}
+
+@media(max-width:760px){
+  .ultimo{grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24px 48px}
+  #portada{width:min(68vw,288px)}
+  .dicho{padding:24px 16px}h1{font-size:40px;line-height:40px;margin:4px 0 16px}
+  main{gap:48px}.pliego{margin-inline:0;padding:24px 16px}
+  .estante{gap:32px 24px}
+}
+@media(max-width:374px){.abajo button{font-size:13px}}
+@media(max-height:480px){.barra{padding-block:0;margin-block:4px}.abajo{padding-block:0;margin-block:4px}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--v1:var(--macizo);--v3:var(--macizo);--v4:var(--macizo)}}
+@media(prefers-reduced-transparency:reduce){:root:root{--v1:var(--macizo);--v3:var(--macizo);--v4:var(--macizo)}body::after{display:none}}

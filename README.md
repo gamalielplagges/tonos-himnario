@@ -4,7 +4,7 @@ Buscador de cantos por número, tono y texto, con letra, tono numérico, nota y 
 
 - `docs/`: la app (sitio estático publicado con GitHub Pages).
 - `docs/diseno.css` y `docs/diseno.js`: las pantallas de la app de tonos (inicio con teclado, lista y canción en el atril). La búsqueda, los datos y la edición siguen en `app.js`, `catalog-manager.js` y `auth.js`.
-- `docs/papel/`: el himnario como libro de papel, una app aparte que solo lee la planilla (se publica en `/papel/`).
+- `docs/papel/`: el himnario como libro de papel, una app aparte que solo lee la planilla (se publica en `/papel/`). `papel.css` es el libro, que comparte con `docs/alabanzas/`; `vidrio.css` es el aspecto de vidrio y pentagrama, igual al de la carpeta del coro, y solo lo usa el himnario.
 - `docs/alabanzas/`: la libreta de alabanzas de la ICU Mendoza como libro de papel (se publica en `/alabanzas/`). Usa el libro de `docs/papel/` y su letra está en `alabanzas.json`.
 - `docs/coro/`: la carpeta del coro, 24 partituras que se hojean, con audio por voz, línea que sigue la música y PDF de cada canto (se publica en `/coro/`). No usa la planilla. Al cambiar una hoja, un audio o un PDF hay que cambiar también el nombre de `CAJA` en `sw.js`.
 - `docs/futuros-himnos/`: himnos que más adelante pasarán a la carpeta del coro (se publica en `/futuros-himnos/`). Se abre con contraseña y todo el contenido va cifrado en `c/`. No subir aquí partituras, audios ni la contraseña sin cifrar: este repositorio es público. Se arma con un script fuera del repositorio; no editar a mano.

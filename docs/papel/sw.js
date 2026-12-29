@@ -1,6 +1,6 @@
 // Guarda la app para abrirla sin internet. Con conexión siempre se usa la versión nueva.
-const CAJA = 'himnario-papel-v5';
-const ARCHIVOS = ['./', 'papel.css', '../sheet-sync-config.js', '../apps-icu.js', 'letra.js', 'retrato.js', 'hojeo.js', 'papel.js', 'grano.png', 'paloma.svg', 'logo-blanco.png', 'bandera-ar.svg', 'bandera-br.svg', 'bandera-cl.svg', 'icono-192.png', 'manifest.webmanifest',
+const CAJA = 'himnario-papel-v6';
+const ARCHIVOS = ['./', 'papel.css', 'vidrio.css', '../sheet-sync-config.js', '../apps-icu.js', 'letra.js', 'retrato.js', 'hojeo.js', 'papel.js', 'grano.png', 'paloma.svg', 'logo-blanco.png', 'bandera-ar.svg', 'bandera-br.svg', 'bandera-cl.svg', 'icono-192.png', 'manifest.webmanifest',
   ...['alegreya-latin-400-normal', 'alegreya-latin-800-normal', 'alegreya-latin-400-italic', 'alegreya-sans-latin-400-normal', 'alegreya-sans-latin-500-normal', 'alegreya-sans-latin-700-normal', 'montserrat-latin-700-normal'].map(f => `fuentes/${f}.woff2`)];
 self.addEventListener('install', e => e.waitUntil(caches.open(CAJA).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('himnario-papel-') && k !== CAJA).map(k => caches.delete(k)))).then(() => self.clients.claim())));
