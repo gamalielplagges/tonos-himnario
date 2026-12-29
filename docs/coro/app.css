@@ -79,15 +79,16 @@ main{display:grid;gap:64px;padding-bottom:32px}
 .contenido{list-style:none}
 #u-contenido{columns:2;column-gap:48px}
 .contenido li{display:flex;align-items:center;break-inside:avoid;border-bottom:1px solid var(--raya)}
-.contenido .ir{display:grid;grid-template-columns:40px minmax(0,1fr);flex:1;align-items:start;text-align:start;padding:12px 0;border-radius:8px}
+.contenido .ir{display:grid;grid-template-columns:minmax(0,1fr);flex:1;align-items:start;text-align:start;padding:12px 0;border-radius:8px}
 .contenido b{font:800 24px/24px Alegreya,Georgia,serif;color:var(--oro);font-variant-numeric:lining-nums}
 .contenido strong{display:block;font:700 19px/24px "Alegreya Sans",sans-serif}
 .contenido small{display:block;font-size:16px;color:var(--suave)}
 .contenido .ir:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
 .oir{flex:none;width:48px;height:48px;display:grid;place-items:center;border-radius:16px}
 .nota{margin-top:24px;max-width:60ch;color:var(--suave)}
-footer{padding-block:32px 56px;display:flex;gap:40px;align-items:center;font-size:16px}
-footer img{width:200px;height:auto;flex:none}
+/* Pie igual en todas las apps de la ICU: logo oficial en blanco, centrado, sin borde y con sombra suave */
+footer{padding-block:48px 56px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;font-size:16px}
+footer img{width:168px;height:auto;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
 footer p{max-width:62ch}
 footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
 
@@ -143,7 +144,7 @@ footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
 .fila button{padding:0 16px}
 #p-minis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
 #p-minis button{font-size:16px;color:var(--suave)}
-#p-minis i{aspect-ratio:160/207;background:url(paginas/minis.webp) 0 0/1000% 500%;display:block;border-radius:4px;margin-bottom:4px;filter:brightness(var(--luz))}
+#p-minis i{aspect-ratio:160/207;background:0 0/1000% 100%;display:block;border-radius:4px;margin-bottom:4px;filter:brightness(var(--luz))}
 #p-minis [aria-current]{color:var(--tinta);font-weight:700}#p-minis [aria-current] i{outline:3px solid var(--oro);outline-offset:2px}
 #aviso{position:absolute;width:max-content;z-index:7;left:50%;bottom:calc(80px + env(safe-area-inset-bottom,0px));translate:-50% 0;padding:12px 24px;border-radius:24px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
 #aviso.ver{opacity:1}
@@ -208,6 +209,7 @@ footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
  #letra:not(.grande) #k-lineas,.grande #k-lineas{text-align:center}.grande #k-lineas{font-size:30px;line-height:40px}.grande #k-lineas p.va{font-size:44px;line-height:56px}
 }
 @media(max-width:760px){
+ .marca{font-size:24px;line-height:32px}
  .bajada{flex-basis:100%}
  .cabeza .cambio{flex:1 0 100%;margin:16px 0 0}
  .ultimo{grid-template-columns:minmax(0,1fr);padding-block:24px 32px}
@@ -215,7 +217,6 @@ footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
  .dicho{margin:-40px 0 0;padding:24px 16px;text-align:center}.dicho .voces,.dicho .botones{justify-content:center}
  .dicho h1{margin-bottom:16px}.dicho h2{margin:24px 0 16px}
  main{gap:48px}#u-contenido{columns:1}.pliego{padding:24px 16px}
- footer{flex-direction:column;align-items:flex-start;gap:16px}
 }
 @media(max-width:420px){.abajo{padding-inline:4px}.abajo button,.abajo a{font-size:14px}#k-lineas{font-size:16px}#k-lineas p.va{font-size:19px}.grande #k-lineas{font-size:21px}.grande #k-lineas p.va{font-size:28px;line-height:32px}}
 @media(max-width:374px){.abajo button,.abajo a{font-size:13px;letter-spacing:-.02em}#audio .voces button{font-size:15px;padding:0 2px}}
@@ -225,3 +226,25 @@ footer .lema{font:italic 400 24px/32px Alegreya,Georgia,serif}
 /* sin desenfoque o con "Reducir transparencia" en el teléfono: placas macizas, misma forma */
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root{--v1:var(--macizo);--v3:var(--macizo);--v4:var(--macizo)}}
 @media(prefers-reduced-transparency:reduce){:root:root{--v1:var(--macizo);--v3:var(--macizo);--v4:var(--macizo)}body::after{display:none}}
+
+#candado{min-height:100vh;min-height:100dvh;display:grid;place-content:center;padding:16px}
+.placa{display:grid;justify-items:center;width:min(400px,calc(100vw - 32px));padding:40px 24px 16px;text-align:center;border-radius:24px;background:var(--v1);box-shadow:var(--filo),var(--sombra);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6)}
+.placa img{width:128px;height:128px;border-radius:50%;background:#fff}
+.placa h1{font-size:40px;line-height:40px;margin:24px 0 0}
+.placa form{display:grid;gap:16px;width:100%;margin-top:24px}
+.placa label{font-weight:700;font-size:20px;margin-bottom:-8px}
+.placa input{height:56px;border:0;border-radius:16px;background:var(--v2);box-shadow:var(--filo2);color:var(--tinta);font-size:28px;text-align:center;letter-spacing:.2em}
+.placa button{background:var(--oro);color:var(--sobre-oro)}
+.placa button:disabled{opacity:.7}
+#k-mal{min-height:24px;margin-top:8px}
+.a-carpeta{display:inline-block;padding:12px 0}
+/* iPhone: el lector iba en una capa fija sobre una página sin altura y Safari a veces no la dibujaba (pantalla vacía).
+   Ahora es el contenido normal de la página y ocupa su alto. */
+#lector{position:relative;inset:auto;height:100vh;height:100dvh}
+@media screen{.leyendo,.leyendo body{overflow:hidden}}
+.contenido .ir{grid-template-columns:40px minmax(0,1fr)}
+.placa input#k-clave{letter-spacing:normal;font-size:22px;padding:0 16px}
+.placa .opcion{display:flex;align-items:center;gap:8px;min-height:32px;margin:0;font-weight:500;font-size:18px;text-align:start}
+.placa .opcion input{width:24px;height:24px;margin:0;flex:none;box-shadow:none;accent-color:var(--oro)}
+#candado.abriendo form{visibility:hidden}
+#salir{min-height:48px;text-decoration:underline;font-size:16px}

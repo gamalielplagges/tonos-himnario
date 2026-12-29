@@ -55,7 +55,7 @@
   const el = (tipo, clase, texto) => { const n = document.createElement(tipo); if (clase) n.className = clase; if (texto) n.textContent = texto; return n; };
 
   function mensaje(titulo, detalle) {
-    const p = el('p', 'vacio');
+    const p = el('p', 'vidrio vacio');
     p.append(el('strong', '', titulo), detalle);
     periodo.textContent = '';
     barra.hidden = filtro.hidden = true;
@@ -87,7 +87,7 @@
       return n;
     }));
     const nodos = dias.map(dia => {
-      const s = el('section', 'dia' + (dia.fecha === hoy ? ' hoy' : dia.fecha < hoy ? ' pasado' : ''));
+      const s = el('section', 'vidrio dia' + (dia.fecha === hoy ? ' hoy' : dia.fecha < hoy ? ' pasado' : ''));
       s.id = 'd' + dia.fecha;
       const h = el('h2', '', nombreDia(dia.fecha));
       if (dia.fecha === hoy) h.append(' ', el('span', '', '(hoy)'));
@@ -103,7 +103,7 @@
           t.append(' ', a);
         } else if (l.direccion) t.append(' ', el('small', '', l.direccion));
         const ul = el('ul');
-        l.actividades.forEach(a => { const li = el('li'); li.append(el('span', 'hora', a.hora), el('span', '', a.texto)); ul.append(li); });
+        l.actividades.forEach(a => { const li = el('li', a.hora ? '' : 'sin-hora'); if (a.hora) li.append(el('span', 'hora', a.hora)); li.append(el('span', '', a.texto)); ul.append(li); });
         const tarjeta = el('div', 'tarjeta');
         tarjeta.append(t, ul);
         s.append(tarjeta);
@@ -111,12 +111,12 @@
       return s;
     });
     if (semana.peticiones && semana.peticiones.length) {
-      const s = el('section', 'peticiones'), ul = el('ul');
+      const s = el('section', 'vidrio peticiones'), ul = el('ul');
       semana.peticiones.forEach(p => ul.append(el('li', '', p)));
       s.append(el('h2', '', 'Peticiones de oración'), ul);
       nodos.push(s);
     }
-    if (semana.saludo) nodos.push(el('p', 'saludo', semana.saludo));
+    if (semana.saludo) nodos.push(el('p', 'vidrio saludo', semana.saludo));
     caja.replaceChildren(...nodos);
   }
 

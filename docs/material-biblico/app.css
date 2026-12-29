@@ -63,9 +63,10 @@ h2{font-size:33px;margin-bottom:16px}
 .estante span{font-size:16px;display:block}
 .nota{margin-top:26px;max-width:60ch}
 #instalar-texto{max-width:60ch}#instalar{margin-top:16px}
-footer{padding-block:40px 56px;display:flex;gap:40px;align-items:center;font-size:16px}
-footer img{width:200px;height:auto;flex:none}
-footer p{max-width:62ch;margin-bottom:8px}
+/* Pie igual en todas las apps de la ICU: logo oficial en blanco, centrado, sin borde y con sombra suave */
+footer{padding-block:48px 56px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;font-size:16px}
+footer img{width:168px;height:auto;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+footer p{max-width:62ch;margin:0 auto 8px;text-wrap:balance}
 .lema{font:italic 400 24px/1.2 Alegreya,Georgia,serif;margin:0!important}
 
 #editor{min-height:100vh;padding:24px 16px}
@@ -151,7 +152,6 @@ footer p{max-width:62ch;margin-bottom:8px}
  main{gap:56px}#u-contenido{columns:1}.pliego{margin-inline:-8px}
  .proximo{grid-template-columns:minmax(0,40vw) minmax(0,1fr);gap:24px}.proximo .ejemplar{width:100%}
  .estante{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 24px}
- footer{flex-direction:column;align-items:flex-start;gap:16px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 

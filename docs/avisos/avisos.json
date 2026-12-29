@@ -1,3 +1,134 @@
 {
-  "semanas": []
+  "semanas": [
+    {
+      "desde": "2026-12-28",
+      "hasta": "2027-01-03",
+      "dias": [
+        {
+          "fecha": "2026-12-28",
+          "lugares": [
+            {
+              "lugar": "Templo Central",
+              "actividades": [
+                {
+                  "hora": "19:00 hrs.",
+                  "texto": "Mujeres de Fe, para todas, desde Michaihue."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "fecha": "2026-12-29",
+          "lugares": [
+            {
+              "lugar": "Templo Central",
+              "actividades": [
+                {
+                  "hora": "20:00 hrs.",
+                  "texto": "Reunión General. Preside nuestro amado Pr. Josué Zambrano Meza."
+                }
+              ]
+            },
+            {
+              "lugar": "Cipolletti",
+              "actividades": [
+                {
+                  "texto": "No habrá reunión. Habrá oración en los hogares."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "fecha": "2026-12-30",
+          "lugares": [
+            {
+              "lugar": "Michaihue",
+              "actividades": [
+                {
+                  "hora": "Desde las 19:00 hrs.",
+                  "texto": "Visita a los ancianos y enfermos de la Iglesia."
+                }
+              ]
+            },
+            {
+              "lugar": "Vía Google Meet",
+              "general": true,
+              "actividades": [
+                {
+                  "hora": "20:00 hrs.",
+                  "texto": "Estudio Bíblico."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "fecha": "2026-12-31",
+          "lugares": [
+            {
+              "lugar": "En los hogares",
+              "general": true,
+              "actividades": [
+                {
+                  "hora": "23:30 a 23:55 hrs.",
+                  "texto": "Oración para toda la Iglesia Cristiana Unida, donde se encuentren."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "fecha": "2027-01-02",
+          "lugares": [
+            {
+              "lugar": "San Carlos",
+              "actividades": [
+                {
+                  "texto": "Este sábado no habrá servicio."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "fecha": "2027-01-03",
+          "lugares": [
+            {
+              "lugar": "Templo Central",
+              "actividades": [
+                {
+                  "hora": "10:00 hrs.",
+                  "texto": "Escuela Dominical en línea. Preside el Pr. Andrés Plagges."
+                },
+                {
+                  "hora": "16:00 hrs.",
+                  "texto": "Ensayo de coro."
+                },
+                {
+                  "hora": "17:30 hrs.",
+                  "texto": "Predicación a la calle en Rukapehuen."
+                },
+                {
+                  "hora": "18:00 hrs.",
+                  "texto": "Reunión General."
+                }
+              ]
+            },
+            {
+              "lugar": "Cipolletti",
+              "direccion": "Calle Rimmele 1100",
+              "actividades": [
+                {
+                  "hora": "19:00 hrs.",
+                  "texto": "Reunión General. Preside la Hna. María Ester Fasano."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

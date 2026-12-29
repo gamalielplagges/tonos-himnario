@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Avisos ICU</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0d3a63">
+<meta name="theme-color" content="#d2a02a">
 <meta name="description" content="Los avisos de la semana de la Iglesia Cristiana Unida.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gamalielplagges.github.io/tonos-himnario/avisos/">
@@ -17,28 +17,33 @@
 <link rel="stylesheet" href="avisos.css">
 </head>
 <body>
-<div id="fondo" aria-hidden="true"></div>
-<header>
-  <div class="ancho">
-    <img src="../material-biblico/img/logo.svg" alt="Iglesia Cristiana Unida" width="118" height="85">
-    <div class="apps" data-apps-icu></div>
-    <h1>Avisos de la Iglesia Cristiana Unida</h1>
-    <p id="periodo"></p>
-  </div>
+<header class="ancho">
+  <div class="apps" data-apps-icu></div>
+  <img class="paloma" src="paloma.svg" alt="" width="113" height="120">
+  <p class="iglesia">Iglesia Cristiana Unida</p>
+  <div class="banderas"><img src="../material-biblico/img/bandera-ar.svg" alt="Argentina"><img src="../material-biblico/img/bandera-br.svg" alt="Brasil"><img src="../material-biblico/img/bandera-cl.svg" alt="Chile"></div>
+  <h1>Avisos de la semana</h1>
+  <p id="periodo"></p>
 </header>
-<div class="hoja">
-<section class="ancho" id="filtro" hidden>
-  <h2 id="elige">Elige tu localidad</h2>
-  <button id="compartir" type="button">Compartir</button>
-  <div id="localidades" role="group" aria-labelledby="elige"></div>
-</section>
-<div class="barra" id="barra" hidden>
-  <nav class="ancho" id="dias" aria-label="Días de la semana"></nav>
+<div class="ancho avisos">
+  <img class="marca" src="marca.svg" alt="" width="400" height="427">
+  <section class="vidrio" id="filtro" hidden>
+    <h2 id="elige">Elige tu localidad</h2>
+    <button id="compartir" type="button">Compartir</button>
+    <div id="localidades" role="group" aria-labelledby="elige"></div>
+  </section>
+  <div class="vidrio" id="barra" hidden>
+    <nav id="dias" aria-label="Días de la semana"></nav>
+  </div>
+  <main id="contenido">
+    <p class="vidrio vacio">Cargando los avisos…</p>
+  </main>
 </div>
-<main class="ancho" id="contenido">
-  <p class="vacio">Cargando los avisos…</p>
-</main>
-</div>
+<footer>
+  <img class="paloma" src="paloma.svg" alt="" width="90" height="96">
+  <p class="iglesia">Iglesia Cristiana Unida</p>
+  <p>«Un Señor, una fe, un bautismo»<br>Efesios 4:5</p>
+</footer>
 <noscript><p class="ancho vacio">Para ver los avisos, activa JavaScript en tu navegador.</p></noscript>
 <script src="../apps-icu.js" data-app="avisos"></script>
 <script src="avisos.js"></script>

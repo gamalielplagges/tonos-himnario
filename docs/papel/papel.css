@@ -56,9 +56,10 @@ main h2{font-size:33px;margin-bottom:16px}
 .estante strong{display:block;font:800 21px/1.2 var(--serif)}
 .estante>button>span:last-child{font-size:16px}
 #instalar-texto{max-width:60ch}#instalar{margin-top:16px}
-footer:not(.pie){padding-block:36px 56px;display:flex;gap:36px;align-items:center;font-size:16px}
-footer img{width:200px;height:auto;flex:none}
-footer p{max-width:62ch;margin-bottom:8px}
+/* Pie igual en todas las apps de la ICU: logo oficial en blanco, centrado, sin borde y con sombra suave */
+footer:not(.pie){padding-block:48px 56px;display:flex;flex-direction:column;align-items:center;gap:24px;text-align:center;font-size:16px}
+footer img{width:168px;height:auto;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}
+footer p{max-width:62ch;margin:0 auto 8px;text-wrap:balance}
 .lema{font:italic 400 24px/1.2 var(--serif)}
 
 /* Listas de canciones: en el inicio y en el índice */
@@ -199,7 +200,6 @@ body .apps-icu .cerrar{min-height:44px;border-radius:5px;border-color:currentCol
   .dicho{text-align:center}.dicho .botones{justify-content:center}h1{margin:6px 0 20px}
   main{gap:52px}.pliego{margin-inline:-8px}
   .estante{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
-  footer:not(.pie){flex-direction:column;align-items:flex-start;gap:18px}
 }
 @media(max-width:360px){.abajo{gap:0}.abajo button{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
