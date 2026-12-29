@@ -2,16 +2,16 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Himnario de papel</title>
+<title>Himnario Digital ICU</title>
 <meta name="claude:search" content="Himnario cristiano en español que se lee como un libro de papel: portada de tela azul, índice impreso y páginas que se dan vuelta con el dedo. Se busca una canción por número, título, letra o tono y se marca con una cinta. También: cancionero, libro de himnos, letras con tono.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#17243f">
-<meta name="description" content="El himnario de la Iglesia Cristiana Unida como un libro de papel: letra, tono e índice.">
+<meta name="description" content="Himnario Digital ICU: el himnario de la Iglesia Cristiana Unida como un libro de papel: letra, tono e índice.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gamalielplagges.github.io/tonos-himnario/papel/">
-<meta property="og:title" content="Himnario · Iglesia Cristiana Unida">
+<meta property="og:title" content="Himnario Digital ICU">
 <meta property="og:description" content="Letra y tono de las canciones, en un libro de papel para leer en el teléfono.">
-<meta property="og:image" content="https://gamalielplagges.github.io/tonos-himnario/papel/compartir.jpg">
+<meta property="og:image" content="https://gamalielplagges.github.io/tonos-himnario/papel/compartir.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Portada del himnario de la Iglesia Cristiana Unida">
@@ -20,16 +20,17 @@
 <link rel="icon" href="icono-192.png?v=2">
 <link rel="apple-touch-icon" href="icono-192.png?v=2">
 <link rel="stylesheet" href="papel.css">
-<link rel="stylesheet" href="portada.css">
+<link rel="stylesheet" href="aspecto.css">
 </head>
 <body>
+<div class="luz"></div>
 <div id="inicio">
-  <header class="cabeza"><span class="marca">HIMNARIO</span><span class="bajada">Iglesia Cristiana Unida</span><span class="apps" data-apps-icu></span></header>
+  <header class="cabeza"><span class="marca">HIMNARIO</span><span class="bajada">Digital ICU</span><span class="apps" data-apps-icu></span></header>
   <section class="ultimo">
-    <button class="ejemplar" id="portada" type="button" aria-label="Abrir el himnario"><span class="tapa-frente"><span class="marco"></span><span class="logo"><img class="paloma" src="paloma.svg" alt="" width="1535" height="1650"><span class="nombre">IGLESIA CRISTIANA UNIDA</span><span class="banderas"><img src="bandera-ar.svg" alt="Argentina" width="40" height="30"><img src="bandera-br.svg" alt="Brasil" width="40" height="30"><img src="bandera-cl.svg" alt="Chile" width="40" height="30"></span></span><span class="titulo">Himnario</span></span></button>
+    <button class="ejemplar" id="portada" type="button" aria-label="Abrir el himnario"><span class="tapa-frente"><span class="cab"><span class="logo"><img src="logo-claro.svg" alt="Iglesia Cristiana Unida" width="2907" height="2094"><span class="banderas"><img src="bandera-ar.svg" alt="Argentina" width="40" height="30"><img src="bandera-br.svg" alt="Brasil" width="40" height="30"><img src="bandera-cl.svg" alt="Chile" width="40" height="30"></span></span><span class="titulo">Himnario<i>Digital ICU</i></span></span><span class="marco"></span><span class="pie-tapa">Iglesia Cristiana Unida</span></span></button>
     <div class="dicho">
       <p id="cuantas" role="status">Cargando las canciones…</p>
-      <h1>Himnario</h1>
+      <h1>Himnario Digital ICU</h1>
       <div class="botones">
         <button class="lleno" id="leer" type="button" hidden>Abrir el himnario</button>
         <button class="linea" id="seguir" type="button" hidden></button>
@@ -81,7 +82,7 @@
       <div class="canto" id="canto-i"></div><div class="canto" id="canto-d"></div>
       <div id="hojas"></div>
       <div id="vuelo" aria-hidden="true" inert></div>
-      <div id="tapa" aria-hidden="true"><span class="tapa-frente"><span class="marco"></span><span class="logo"><img class="paloma" src="paloma.svg" alt="" width="1535" height="1650"><span class="nombre">IGLESIA CRISTIANA UNIDA</span><span class="banderas"><img src="bandera-ar.svg" alt="Argentina" width="40" height="30"><img src="bandera-br.svg" alt="Brasil" width="40" height="30"><img src="bandera-cl.svg" alt="Chile" width="40" height="30"></span></span><span class="titulo">Himnario</span></span><span class="tapa-dorso"></span></div>
+      <div id="tapa" aria-hidden="true"><span class="tapa-frente"><span class="cab"><span class="logo"><img src="logo-claro.svg" alt="Iglesia Cristiana Unida" width="2907" height="2094"><span class="banderas"><img src="bandera-ar.svg" alt="Argentina" width="40" height="30"><img src="bandera-br.svg" alt="Brasil" width="40" height="30"><img src="bandera-cl.svg" alt="Chile" width="40" height="30"></span></span><span class="titulo">Himnario<i>Digital ICU</i></span></span><span class="marco"></span><span class="pie-tapa">Iglesia Cristiana Unida</span></span><span class="tapa-dorso"></span></div>
     </div>
   </div>
   <nav id="barra" class="abajo" aria-label="Controles del himnario">

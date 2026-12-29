@@ -464,7 +464,7 @@
     const c = canciones[pos.c]; $('seguir').hidden = !c || !pos.c;
     if (c) $('seguir').textContent = 'Seguir en ' + c.codigo;
     const hay = [...new Set(canciones.map(x => x.carpeta))], frente = $('portada').innerHTML;
-    $('estante').innerHTML = hay.map(f => `<button type="button" data-f="${esc(f)}"><span class="ejemplar">${frente.replace('>Himnario<', `>${esc(CARPETAS[f] || f)}<`)}</span><strong>${esc(CARPETAS[f] || f)}</strong><span>${cuantas(canciones.filter(x => x.carpeta === f).length)}</span></button>`).join('');
+    $('estante').innerHTML = hay.map(f => `<button type="button" data-f="${esc(f)}"><span class="ejemplar" data-f="${esc(f)}">${frente.replace('>Himnario<', `>${esc(CARPETAS[f] || f)}<`)}</span><strong>${esc(CARPETAS[f] || f)}</strong><span>${cuantas(canciones.filter(x => x.carpeta === f).length)}</span></button>`).join('');
     const m = canciones.map((x, i) => ({c: x, i, p: 5})).filter(x => marcas.has(x.c.id));
     $('sec-marcadas').hidden = !m.length; $('i-marcadas').innerHTML = filas(m, '');
     buscarEnInicio();
@@ -577,7 +577,7 @@
   function ponerPapel(p) {
     papel = p; document.documentElement.dataset.papel = p; guardado.poner('hoja', p);
     document.querySelectorAll('[data-papel]:not(html)').forEach(b => b.setAttribute('aria-pressed', b.dataset.papel === p));
-    document.querySelector('[name=theme-color]').content = getComputedStyle(document.documentElement).getPropertyValue('--mesa').trim();
+    document.querySelector('[name=theme-color]').content = p === 'noche' ? '#382926' : getComputedStyle(document.documentElement).getPropertyValue('--a').trim() || '#17243f';
   }
   $('ajustes').addEventListener('click', e => { const b = e.target.closest('[data-papel]'); if (b) ponerPapel(b.dataset.papel);
     const m = e.target.closest('[data-modo]'); if (m) { ponerModo(m.dataset.modo === 'corrido'); pos.p = 0; recomponer(); } });

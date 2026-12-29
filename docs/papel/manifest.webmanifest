@@ -1,6 +1,6 @@
 {
-  "name": "Himnario de papel",
-  "short_name": "Himnario",
+  "name": "Himnario Digital ICU",
+  "short_name": "Himnario ICU",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
