@@ -42,7 +42,7 @@ function pintarMujeres() {
   inicio.innerHTML = `${cabezaParte(x.mujeres)}
   <section class="ultimo"><button class="ejemplar" data-a="ir" data-v="mujeres-p1" aria-label="${x.abrirExp}">${tapaM()}</button>
     <div class="dicho"><p>${o.fecha === hoyISO() ? x.hoy : `${x.lunesD} ${fechaL(o.fecha)}`}</p><h1>${o.libre ? x.libre : esc(o.t)}</h1><p>${o.libre ? x.reunion : esc(o.lec)}</p>
-    <div class="botones"><button class="lleno" data-a="ir" data-v="mujeres-p1">${x.abrirExp}</button><button class="linea" data-a="ir" data-v="mujeres-p${paginaLunes(n) + 2}">${x.esteLunes}</button><button class="linea" data-a="fecha">${ico('fecha')}${x.porFecha}</button></div></div></section>
+    <div class="botones"><button class="lleno" data-a="ir" data-v="mujeres-p1">${x.abrirExp}</button><button class="linea" data-a="ir" data-v="mujeres-p${paginaLunes(n) + 2}">${x.esteLunes}</button><button class="texto" data-a="fecha">${ico('fecha')}${x.porFecha}</button></div></div></section>
   <main>${seccionPdf('m', n)}<section class="pliego"><h2>${x.enLibro}</h2><ol class="contenido dos">${itemsHtml(numero('m', 0), 'pag-n')}</ol></section>${instalarHtml()}</main>${pieHtml()}`;
 }
 function pintarParte() { // la próxima clase y los 52 domingos de la parte elegida
@@ -50,7 +50,7 @@ function pintarParte() { // la próxima clase y los 52 domingos de la parte eleg
   inicio.innerHTML = `${cabezaParte(parteDe(vista))}
   <section class="ultimo">${vista === 'c' ? `<button class="ejemplar" data-a="ir" data-v="expositor-p1" aria-label="${x.abrirExp}">${tapaE()}</button>` : `<button class="ejemplar" data-a="clase-n" data-v="${n}" aria-label="${x.leerC}: ${esc(l.tema)}">${tapa(n, 'k')}</button>`}
     <div class="dicho"><p>${l.fecha === h ? x.hoy : x.proxima} · ${x.domingo} ${fechaL(l.fecha)}</p><h1>${esc(l.tema)}</h1><p>${esc(l.per)} · ${esc(l.lec)}</p>
-    <div class="botones">${vista === 'c' ? `<button class="lleno" data-a="ir" data-v="expositor-p1">${x.abrirExp}</button><button class="linea" data-a="clase-n" data-v="${n}">${x.guiaDom}</button>` : `<button class="lleno" data-a="clase-n" data-v="${n}">${x.leerC}</button>`}${u && u[1] > 1 ? `<button class="linea" data-a="ir" data-v="${LIBRO[vista]}-${u[0]}-p${u[1]}">${x.seguirEn(u[0], u[1])}</button>` : ''}<button class="linea" data-a="fecha">${ico('fecha')}${x.porFecha}</button></div></div></section>
+    <div class="botones">${vista === 'c' ? `<button class="lleno" data-a="ir" data-v="expositor-p1">${x.abrirExp}</button><button class="linea" data-a="clase-n" data-v="${n}">${x.guiaDom}</button>` : `<button class="lleno" data-a="clase-n" data-v="${n}">${x.leerC}</button>`}${u && u[1] > 1 ? `<button class="linea" data-a="ir" data-v="${LIBRO[vista]}-${u[0]}-p${u[1]}">${x.seguirEn(u[0], u[1])}</button>` : ''}<button class="texto" data-a="fecha">${ico('fecha')}${x.porFecha}</button></div></div></section>
   <main><section class="pliego"><h2>${x.enClase}</h2><ol class="contenido dos">${itemsHtml(numero(vista, n), 'pag-n')}</ol></section>
     ${seccionPdf(vista, n)}
     <section id="sec-todos"><h2>${x.todos}</h2><label class="buscador">${ico('lupa')}<input type="search" id="busca-todo" value="${esc(busca)}" placeholder="${x.buscarTodo}" aria-label="${x.buscarTodo}" autocomplete="off" enterkeyhint="search"></label><div id="estante"></div></section>${instalarHtml()}</main>${pieHtml()}`;
@@ -62,7 +62,7 @@ const agujaDe = q => new RegExp('(^|[^a-z0-9ñ])' + q.replace(/[.*+?^${}()|[\]\\
 const trozo = (s, k, n) => { const d = Math.max(0, k - 50); return (d ? '…' : '') + esc(s.slice(d, k)) + '<mark>' + esc(s.slice(k, k + n)) + '</mark>' + esc(s.slice(k + n, k + n + 80)) + (s.length > k + n + 80 ? '…' : ''); };
 function pintarEstante() {
   const x = t(), q = llano(conFecha(busca)), todas = D[G.lang].l;
-  const libro = (l, extra = '') => `<button data-a="clase-n" data-v="${l.n}" aria-label="${esc(l.tema)}, ${fechaL(l.fecha)}"><span class="ejemplar">${tapa(l.n, vista)}${G.estud[claveEstud(vista, l.n)] ? `<i class="visto">${ico('check')}</i>` : ''}</span><strong>${fechaL(l.fecha)}</strong><span>${esc(l.per)}</span>${extra}</button>`;
+  const sem = proxima(todas), libro = (l, extra = '') => `<button ${l.n === sem ? 'class="sem"' : ''} data-a="clase-n" data-v="${l.n}" aria-label="${esc(l.tema)}, ${fechaL(l.fecha)}"><span class="ejemplar">${tapa(l.n, vista)}${G.estud[claveEstud(vista, l.n)] ? `<i class="visto">${ico('check')}</i>` : ''}</span>${l.n === sem ? `<b>${l.fecha === hoyISO() ? x.hoy : x.proxima}</b>` : ''}<strong>${fechaL(l.fecha)}</strong><span>${esc(l.per)}</span>${extra}</button>`;
   if (q.length > 1 || /^\d+$/.test(q)) {
     const re = agujaDe(q), r = todas.map(l => {
       if (String(l.n) === q) return [0, l]; if (re.test(llano(l.tema + ' ' + l.per + ' ' + l.lec + ' ' + fechaL(l.fecha)))) return [1, l];
@@ -70,7 +70,7 @@ function pintarEstante() {
     }).filter(Boolean).sort((a, b) => a[0] - b[0] || a[1].n - b[1].n);
     $('estante').innerHTML = `<p role="status" class="cuenta">${r.length ? x.resultados(r.length) : x.nadaTodo}</p><div class="estante">${r.map(e => libro(e[1], e[2])).join('')}</div>`; return;
   }
-  const aqui = trimDe(proxima(todas));
+  const aqui = trimDe(sem);
   $('estante').innerHTML = x.trimestres.map((s, i) => `<details ${i === aqui ? 'open' : ''}><summary><h3>${s}</h3><small>${fechaL(todas[i * 13].fecha)} – ${fechaL(todas[i * 13 + 12].fecha)}</small></summary><div class="estante">${todas.slice(i * 13, i * 13 + 13).map(l => libro(l)).join('')}</div></details>`).join('');
 }
 
@@ -436,7 +436,7 @@ async function pdfDe(tipo, n) {
 }
 const semanaDe = (tipo, n) => tipo === 'm' ? `${t().lunesD} ${fechaL(M(n).fecha)}` : `${t().leccion} ${n} · ${fechaL(L(n).fecha)}`;
 const botonesPdf = (tipo, n) => PDFS[tipo].map(k => `<button class="linea" data-a="pdf" data-v="${k}-${n}">${ico('imprimir')}${t().pdfs[k]}</button>`).join('');
-const seccionPdf = (tipo, n) => `<section class="pliego" data-descarga ${bajar ? '' : 'hidden'}><h2>${t().pdfT}</h2><p class="pdf-de">${semanaDe(tipo, n)}</p><div class="botones">${botonesPdf(tipo, n)}</div></section>`;
+const seccionPdf = (tipo, n) => `<section class="pliego menor" data-descarga ${bajar ? '' : 'hidden'}><h2>${t().pdfT}</h2><p class="pdf-de">${semanaDe(tipo, n)}</p><div class="botones">${botonesPdf(tipo, n)}</div></section>`;
 function menuPdf() {
   const n = rev.n || (enTexto || seccionAqui()).n || proxima(rev.tipo === 'm' ? D[G.lang].m.l : D[G.lang].l);
   ajustes(true); $('b-letra').setAttribute('aria-expanded', false); $('b-pdf').setAttribute('aria-expanded', true);

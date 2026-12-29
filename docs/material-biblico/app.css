@@ -5,8 +5,8 @@
 @font-face{font-family:"Alegreya Sans";font-weight:500;src:url(fuentes/alegreya-sans-latin-500-normal.woff2);font-display:swap}
 @font-face{font-family:"Alegreya Sans";font-weight:700;src:url(fuentes/alegreya-sans-latin-700-normal.woff2);font-display:swap}
 @font-face{font-family:"Alegreya Sans";font-weight:800;src:url(fuentes/alegreya-sans-latin-800-normal.woff2);font-display:swap}
-:root{color-scheme:light;--mesa:#17243f;--mesa-tinta:#fff;--papel:#fff;--hoja:#fff;--tinta:#1c2742;--suave:#565d70;--raya:#d5d9e2;--azul:#1c2b4a;--lleno:#1c2b4a;--oro:#d8b25a;--numero:#565d70;--canto:#fff;--canto2:#aeb6c8;--grano:none;--letra:21px;--luz:1;--vidrio:#ffffff1f;--filo:#ffffff52;--linea-v:#ffffff33;--denso:#17243fc7;--fondo:url(img/fondo-c.jpg)}
-:root[data-fondo=k]{--fondo:url(img/fondo-k.jpg)}:root[data-fondo=m]{--fondo:url(img/fondo-m.jpg)}
+:root{color-scheme:light;--mesa:#17243f;--mesa-tinta:#fff;--papel:#fff;--hoja:#fff;--tinta:#1c2742;--suave:#565d70;--raya:#d5d9e2;--azul:#1c2b4a;--lleno:#1c2b4a;--oro:#d8b25a;--numero:#565d70;--canto:#fff;--canto2:#aeb6c8;--grano:none;--letra:21px;--luz:1;--vidrio:#ffffff1f;--filo:#ffffff52;--linea-v:#ffffff33;--denso:#17243fc7;--fondo:url(img/fondo-c.jpg);--luz1:#6f9bf0;--luz2:#e39a56}
+:root[data-fondo=k],.puerta:nth-child(2){--fondo:url(img/fondo-k.jpg);--luz1:#ffcf70;--luz2:#6fc3dc}:root[data-fondo=m],.puerta:nth-child(3){--fondo:url(img/fondo-m.jpg);--luz1:#ffb99a;--luz2:#b79ee6}
 :root[data-papel=crema]{--papel:#f7efdd;--hoja:#fbf4e4;--suave:#6a5b45;--raya:#cdbd9c;--canto:#f5ecd8;--canto2:#bfae8d;--grano:url(img/grano.png)}
 :root[data-papel=noche]{color-scheme:dark;--mesa:#0b1226;--mesa-tinta:#d5dae6;--papel:#29241c;--hoja:#d9cdb4;--tinta:#ece2cd;--suave:#b5a78e;--raya:#4b4232;--azul:#a9c4ec;--lleno:#2b558f;--numero:#b5a78e;--canto:#d9cdb4;--canto2:#8d8066;--grano:url(img/grano.png);--luz:.8}
 *{box-sizing:border-box;min-width:0}
@@ -316,11 +316,11 @@ body .apps-icu a{border-radius:4px;padding:8px 16px}body .apps-icu a:hover,body 
 #fondo{position:fixed;inset:0;z-index:-1;background:linear-gradient(#17243f7a,#17243f99 60%,#17243fe6),var(--fondo) 50% 0/cover}
 [data-papel=noche] #fondo{filter:brightness(.6)}
 .pliego,.instala,.puerta,#sec-todos details,.cabeza,.barra,.abajo,#ajustes,#panel,#calendario,#aviso,#pista,.buscador,body .apps-icu{
-  --tinta:#fff;--suave:#d9dfeb;--numero:#ffdf9c;--azul:#fff;--raya:var(--linea-v);color:#fff;border:1px solid var(--linea-v);box-shadow:inset 0 1px 0 #ffffff33,0 8px 32px #060c2040}
-.pliego,.instala,.puerta,#sec-todos details,.buscador{background:var(--vidrio)}
+  --tinta:#fff;--suave:#e1e6f0;--numero:#ffdf9c;--azul:#fff;--raya:var(--linea-v);color:#fff;border:1px solid var(--linea-v);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--luz1) 40%,#ffffff33),0 8px 32px #060c2040}
+.pliego,.instala,.puerta,#sec-todos details,.buscador{background:linear-gradient(#ffffff24,#ffffff0f),#17243f73}
 .pliego,.instala,.puerta,#sec-todos details{border-radius:24px;-webkit-backdrop-filter:blur(24px) saturate(1.4);backdrop-filter:blur(24px) saturate(1.4)}
 .cabeza,.barra,.abajo{background:var(--denso);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
-#ajustes,#panel,#calendario,#aviso,body .apps-icu{background:#1d2c4ce0;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
+#ajustes,#panel,#calendario,#aviso,body .apps-icu{background:radial-gradient(120% 240px at 20% 0,color-mix(in srgb,var(--luz1) 22%,#0000),#0000),#1d2c4ce0;-webkit-backdrop-filter:blur(24px) saturate(1.5);backdrop-filter:blur(24px) saturate(1.5)}
 .barra,.abajo,#ajustes,#calendario,body .apps-icu{border-radius:24px}
 .barra,.abajo{z-index:2}
 /* Inicio */
@@ -353,3 +353,34 @@ body .apps-icu h2{padding:24px 24px 8px}body .apps-icu ul{padding:0 8px}body .ap
 .pag .lleno,.pag .linea,#lectura .lleno,#lectura .linea,.c-hoja .linea{border-radius:5px}.pag .linea,#lectura .linea,.c-hoja .linea{border:1.5px solid currentColor;background:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.cabeza,.barra,.abajo,#ajustes,#panel,#calendario,#aviso,body .apps-icu{background:#1d2c4c}}
 @media(prefers-reduced-transparency:reduce){.cabeza,.barra,.abajo,#ajustes,#panel,#calendario,#aviso,body .apps-icu,.pliego,.instala,.puerta,#sec-todos details{background:#25365a;-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* ===== Luz ambiental =====
+   Dos luces con los colores de cada portada (--luz1, --luz2): una detrás de la tapa y otra en el fondo, que también queda detrás del librito abierto.
+   Nunca van sobre las hojas ni sobre los textos. Respiran muy lento, y quedan quietas para quien pide menos movimiento. */
+@keyframes respira{from{opacity:.7;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+#fondo::before{content:"";position:absolute;inset:-10%;background:radial-gradient(60% 40% at 12% 30%,color-mix(in srgb,var(--luz1) 22%,#0000),#0000),radial-gradient(60% 40% at 92% 66%,color-mix(in srgb,var(--luz2) 20%,#0000),#0000);animation:respira 20s ease-in-out infinite alternate}
+.ultimo>.ejemplar{z-index:1}.ultimo{position:relative}
+.ultimo::before{content:"";position:absolute;z-index:0;pointer-events:none;left:max(-24px,calc(50vw - 680px));top:-40px;width:560px;height:calc(100% + 40px);background:radial-gradient(46% 50% at 54% 48%,color-mix(in srgb,var(--luz1) 66%,#0000) 40%,#0000),radial-gradient(34% 34% at 66% 66%,color-mix(in srgb,var(--luz2) 60%,#0000) 30%,#0000);animation:respira 12s ease-in-out infinite alternate}
+.dicho{position:relative;z-index:1}
+.ultimo .ejemplar::after{box-shadow:none}
+.puerta .ejemplar::after{box-shadow:0 0 40px 8px color-mix(in srgb,var(--luz1) 45%,#0000)}
+[data-papel=noche] .ultimo::before{filter:brightness(.6)}
+@media(max-width:760px){.ultimo::before{left:0;right:0;width:auto;top:-32px;height:432px;background:radial-gradient(48% 50% at 50% 47%,color-mix(in srgb,var(--luz1) 66%,#0000) 30%,#0000),radial-gradient(36% 34% at 64% 64%,color-mix(in srgb,var(--luz2) 60%,#0000) 20%,#0000)}}
+@media(prefers-reduced-motion:reduce){#fondo::before,.ultimo::before{animation:none}}
+
+/* ===== Jerarquía visual =====
+   1º la clase de la semana y su botón blanco; 2º las otras formas de abrirla; 3º lo que se usa de vez en cuando, sin caja.
+   El dorado queda solo para decir «esta semana». */
+.dicho p:first-child{color:#ffdf9c}.dicho h1{font-size:clamp(32px,4.8vw,64px)}.dicho h1+p{font-weight:500;color:#e4e9f3}
+.dicho .lleno{box-shadow:0 8px 32px color-mix(in srgb,var(--luz1) 40%,#0000)}
+.texto{display:inline-flex;align-items:center;gap:8px;min-height:56px;padding:8px;font-size:17px;text-decoration:underline;text-decoration-color:#ffffff80;text-underline-offset:4px}
+.bajo{font-size:16px;color:#d9dfeb}
+.pliego{--numero:#d3daea}.contenido b{font-weight:500;font-size:20px;line-height:1.25}.contenido strong{font-size:20px}
+.pliego.menor{padding-block:24px 32px}.pliego.menor h2{font-size:24px;margin-bottom:8px}.menor .pdf-de{margin-top:0}
+.estante .sem b{display:block;font:700 16px/1.25 "Alegreya Sans",sans-serif;color:#ffe9b8}.estante .sem .ejemplar{--giro:-14deg}.estante .sem .ejemplar::after{box-shadow:0 0 32px 8px color-mix(in srgb,var(--luz1) 60%,#0000)}
+.estante>button>span:not(.ejemplar){color:#d9dfeb}
+.m-pdf .linea:first-of-type{background:#fff;border-color:#fff;color:#17243f}
+@media(max-width:760px){
+ .bajo{font-size:15px;padding-top:8px}.bajo .idiomas{flex:none}.bajo .idiomas button{padding:0 8px;font-size:15px}
+ .ultimo{gap:24px}.ultimo>.ejemplar{width:min(56vw,256px)}.dicho .botones{gap:8px 16px}.dicho .lleno{width:100%}
+}
