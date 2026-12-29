@@ -79,10 +79,10 @@ footer p{max-width:62ch;margin-bottom:8px}
 .canto{position:absolute;top:2px;bottom:-3px;background:repeating-linear-gradient(90deg,var(--canto) 0 1px,var(--canto2) 1px 2px);box-shadow:0 2px 3px #0005,0 14px 30px #060c2066}
 .cinta{position:absolute;top:-6px;width:20px;height:62px;background:linear-gradient(90deg,#8d1f2a,#b93543 45%,#8d1f2a);clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - 9px),0 100%)}
 .abajo{display:flex;justify-content:center;gap:2px;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}
-.abajo button{flex:0 1 96px;height:54px;display:grid;justify-items:center;align-content:center;gap:1px;border-radius:6px;font-size:15px;line-height:1.15}
+.abajo button,.abajo a{flex:0 1 96px;color:inherit;text-decoration:none;height:54px;display:grid;justify-items:center;align-content:center;gap:1px;border-radius:6px;font-size:15px;line-height:1.15}
 .abajo button:disabled{opacity:.4}
 #b-marca[aria-pressed=true] svg{fill:#ff7a85;stroke:#ff7a85}
-@media(hover:hover){.abajo button:hover:enabled,.ico:hover{background:#ffffff1f}}
+@media(hover:hover){.abajo a:hover,.abajo button:hover:enabled,.ico:hover{background:#ffffff1f}}
 .fila{display:flex;align-items:center;gap:6px;margin-top:8px}
 .fila span{flex:1}
 .fila button{min-width:50px;height:46px;padding:0 10px;border:1px solid var(--raya);border-radius:4px}
@@ -177,8 +177,11 @@ footer p{max-width:62ch;margin-bottom:8px}
 @media(max-width:420px){#k-lineas{font-size:16px}#k-lineas p.va{font-size:19px}#letra{padding-left:14px}.grande #k-lineas{font-size:21px}.grande #k-lineas p.va{font-size:28px}}
 @media(min-width:1000px){#letra:not(.grande) #k-lineas{text-align:center}.grande #k-lineas{text-align:center;font-size:30px}.grande #k-lineas p.va{font-size:44px}#k-ver{order:2}}
 @media(max-height:480px){#letra:not(.grande){padding-block:0}#letra:not(.grande) #k-lineas{height:32px}#k-lineas p:last-child{margin-bottom:32px}#letra:not(.grande) #k-estrofa,#letra:not(.grande) .ico{height:32px;min-height:0;padding-block:0}#letra:not(.grande) #k-estrofa small{display:inline}}
-@media(max-height:480px) and (min-width:560px) and (max-width:999px){#audio{grid-template-columns:minmax(0,1fr) auto auto auto;padding-block:2px}#audio .voces{grid-column:2;order:0}#audio .voces button{padding:0 8px}#a-canto{order:-1}#k-ver{order:1}#a-cerrar{order:2}.pista{order:3}.abajo button{height:46px}}
-#futuros{display:flex;align-items:center;gap:16px;padding:18px clamp(20px,5vw,56px);border:1px solid #ffffff80;border-radius:5px;color:var(--mesa-tinta);text-decoration:none;line-height:1.3}
-#futuros svg{flex:none}#futuros span{flex:1}#futuros strong{display:block;font-size:21px}#futuros small{font-size:16px}
-@media(hover:hover){#futuros:hover{background:#ffffff1f}}
-@media(max-width:760px){#futuros{margin-inline:-8px}}
+@media(max-height:480px) and (min-width:560px) and (max-width:999px){#audio{grid-template-columns:minmax(0,1fr) auto auto auto;padding-block:2px}#audio .voces{grid-column:2;order:0}#audio .voces button{padding:0 8px}#a-canto{order:-1}#k-ver{order:1}#a-cerrar{order:2}.pista{order:3}.abajo button,.abajo a{height:46px}}
+.cambio{display:flex;border:1px solid;border-radius:6px;overflow:hidden}
+.cambio a{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:0 14px;color:inherit;text-decoration:none;font-weight:500;font-size:17px;white-space:nowrap}
+.cambio svg{width:19px;height:19px;flex:none}
+.cambio [aria-current]{font-weight:700}
+.cabeza .cambio{margin-left:auto;align-self:center;border-color:#ffffff80}.cabeza [aria-current]{background:#fff;color:#17243f}
+@media(max-width:760px){.cabeza .cambio{order:2;flex:1 0 100%;margin:12px 0 0}}
+@media(max-width:400px){.abajo{gap:0;padding-inline:2px}.abajo button,.abajo a{font-size:14px}}
