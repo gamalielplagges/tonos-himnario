@@ -32,7 +32,7 @@ const grande = p => urlDe(`paginas/g${dos(p)}.webp`);
 /* ---------- Registro de ingresos ----------
    Cada vez que alguien abre la app se anota su nombre y la hora en una planilla privada (apps-script/Registro.gs).
    Si no hay internet, el ingreso espera en el teléfono y se envía la próxima vez. Nunca impide entrar. */
-const REGISTRO = '';
+const REGISTRO = 'https://script.google.com/macros/s/AKfycbyLKVa773B9pq0j-EKCuyx6pp9gIOLxvjGifBtVh6O3vZz_QAynFCCK-gQAxyITg0V4/exec';
 const pendientes = () => { try { const p = JSON.parse(leer('ingresos')); return Array.isArray(p) ? p : []; } catch { return []; } };
 let enviando = false;
 const enviarIngresos = async () => {

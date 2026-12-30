@@ -11,7 +11,8 @@ function doPost(e) {
 }
 function doGet() { return ContentService.createTextOutput('{"success":true}').setMimeType(ContentService.MimeType.JSON); }
 function anotar_(p) {
-  const nombre = String(p.nombre || '').replace(/[\u0000-\u001f\s]+/g, ' ').trim().slice(0, 60), id = String(p.id || '');
+  // parte siempre con letra: algo como "=IMPORTDATA(…)" sería una fórmula para la planilla
+  const nombre = String(p.nombre || '').replace(/[\u0000-\u001f\s]+/g, ' ').replace(/^[^\p{L}]+/u, '').trim().slice(0, 60), id = String(p.id || '');
   if (nombre.length < 2 || !/^[0-9a-f]{24}$/.test(id)) throw Error('Ingreso inválido');
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
   try {
@@ -22,7 +23,7 @@ function anotar_(p) {
     const hoja = hoja_(), ahora = Date.now(), c = Number(p.cuando);
     const cuando = new Date(c > ahora - 90 * 864e5 && c < ahora ? c : ahora);   // pudo entrar sin internet y enviarse después
     const fila = hoja.getLastRow() + 1;
-    hoja.getRange(fila, 1, 1, 3).setNumberFormat('@')                   // texto: un nombre que parta con "=" no se ejecuta
+    hoja.getRange(fila, 1, 1, 3).setNumberFormat('@')
       .setValues([[Utilities.formatDate(cuando, ZONA, 'yyyy-MM-dd'), Utilities.formatDate(cuando, ZONA, 'HH:mm'), nombre]]);
     cache.put('i' + id, '1', 21600); cache.put('van', String(van + 1), 3600);
     return {success: true};
