@@ -84,7 +84,7 @@
       revision = r.revision || revision || 'sin-revision';
       const texto = JSON.stringify(filas);
       if (texto !== textoActual) {
-        while ((vuelos.length && !asomo) || dedo) await new Promise(r => setTimeout(r, 200));     // no cambiar la hoja mientras se da vuelta
+        while (giro || dedo) await new Promise(r => setTimeout(r, 200));     // no cambiar la hoja mientras se da vuelta
         textoActual = texto; guardado.poner('canciones', filas);
         const lugar = lista.scrollTop; usar(filas); lista.scrollTop = lugar;
       }
@@ -236,170 +236,86 @@
   }
 
   /* ---------- Dar vuelta la hoja ----------
-     hojeo.js curva el papel; aquí se decide qué hojas vuelan. Puede haber varias en el aire a la vez, siempre
-     hacia el mismo lado: debajo quedan quietas la página izquierda de la más atrasada y la derecha de la más nueva. */
-  const vuelo = $('vuelo'), vuelos = [];
-  let turno = 0, cuadro = 0, asomo = null;
-  const quieta = lado => hojas.querySelector(lado === 'izq' ? '.hoja.izquierda' : '.hoja:not(.izquierda)');
+     Igual que en la revista Unidos: la esquina tomada va a (x, y) y el doblez es la mediatriz entre la esquina y ese punto.
+     Lo que queda más allá del doblez se refleja y muestra el dorso. x va de 1 (sin girar) a -1 (ya dada vuelta).
+     giro: a y b son las posiciones de antes y de después de la hoja; base, la esquina (0 arriba, 1 abajo). */
+  const vuelo = $('vuelo');
+  let giro = null, cuadro = 0;
 
-  // Cada lado de la hoja que vuela es un retrato de la página: de la que se ve, o de una que se arma solo para eso.
-  function retrato(nodo) {
-    const suelta = !nodo.isConnected; if (suelta) vuelo.append(nodo);
-    const l = Retrato.pagina(nodo, {w: W, h: H, k: nitidez(), izquierda: nodo.classList.contains('izquierda'), doble});
-    if (suelta) nodo.remove();
-    return l;
-  }
-  const nitidez = () => Math.min(3, Math.max(1.5, devicePixelRatio || 1), 2048 / Math.max(W, H));
-  const mirada = () => [doble ? 0 : W / 2, H * .45, Math.max(1500, W * 3.2)];
-
-  let escena = null, lugar = null;
-  // Sin giro si la persona pidió menos movimiento o si el equipo no puede dibujarlo: la hoja cambia de una vez.
-  function sinGiro() {
-    if (quieto.matches) return true;
-    if (!escena || escena.perdida()) { const l = document.createElement('canvas'); escena = Hojeo.escena(l); if (escena) escena.lienzo = l; }
-    return !escena;
-  }
-  function montar() {
-    const l = escena.lienzo, r = libro.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1);
-    lugar = [r.left + (doble ? W : 0), r.top, innerWidth, innerHeight];
-    if (l.width !== Math.round(innerWidth * k) || l.height !== Math.round(innerHeight * k)) { l.width = Math.round(innerWidth * k); l.height = Math.round(innerHeight * k); }
-    l.style.cssText = `left:${-r.left}px;top:${-r.top}px;width:${innerWidth}px;height:${innerHeight}px`;
-    const velos = (doble ? ['izq', 'der'] : ['der']).map(c => { const d = document.createElement('div'); d.className = 'velo ' + c; d.append(document.createElement('i')); return d; });
-    vuelo.replaceChildren(...velos, l);
+  function levantarHoja(sentido, meta, base) {
+    pintar();                                                    // termina de inmediato un giro pendiente
+    const [a, b] = sentido > 0 ? [pos, meta] : [meta, pos], va = vista(a), vb = vista(b);
+    const frente = hoja(va.der), borde = document.createElement('div'), sombra = document.createElement('i'), pliegue = document.createElement('i');
+    let dorso;
+    if (doble) dorso = hoja(vb.izq, 'izquierda');
+    else { dorso = hoja(null, 'reves'); const t = hoja(va.der, 'trasluz'); dorso.append(t); }      // en el celular se ve el revés, con la letra al trasluz
+    dorso.classList.add('dorso'); borde.className = 'borde'; sombra.className = 'sombra'; pliegue.className = 'pliegue';
+    dorso.append(pliegue);
+    const der = hoja(vb.der); der.append(sombra);
+    hojas.replaceChildren(...(doble ? [hoja(va.izq, 'izquierda')] : []), der);
+    vuelo.replaceChildren(frente, borde, dorso);
+    giro = {a, b, x: sentido, y: 0, base, vuelo: 0, sentido, meta, frente, borde, dorso, sombra, pliegue};
+    doblar();
+    return giro;
   }
 
-  function lanzar(sentido, desde, hasta, agarre = .6) {
-    const a = vista(sentido > 0 ? desde : hasta), b = vista(sentido > 0 ? hasta : desde), der = quieta('der'), izq = quieta('izq');
-    if (!vuelos.length) montar();
-    const frente = retrato(sentido > 0 ? der : hoja(a.der));
-    const dorso = !doble ? Retrato.reves(frente, {w: W, h: H, k: 1, color: getComputedStyle(document.documentElement).getPropertyValue('--papel-dorso')}) : retrato(sentido > 0 ? hoja(b.izq, 'izquierda') : izq);
-    const v = {g: Hojeo.geometria(W, H, agarre, 48), frente, dorso, sentido, desde, hasta, vuelta: sentido > 0 ? 0 : Math.PI, curva: (doble ? 1.25 : 1.5) * sentido, bajo: {izq: b.izq, der: a.der}};
-    if (sentido > 0) der.replaceWith(hoja(b.der)); else if (doble) izq.replaceWith(hoja(a.izq, 'izquierda'));
-    escena.preparar(v); vuelos.push(v); vuelos.forEach(colocar); dibujar();
-    if (!cuadro) cuadro = requestAnimationFrame(animar);
-    return v;
+  const poligono = ps => ps.length ? `polygon(${ps.map(p => `${p[0].toFixed(1)}px ${p[1].toFixed(1)}px`).join(',')})` : 'inset(100%)';
+  function doblar() {
+    const g = giro, w = W, h = H, d = Doblez.doblez(w, h, g.x, g.y, g.base), {nx, ny, l} = d, lomo = doble ? w : 0;
+    g.frente.style.clipPath = poligono(d.queda);
+    g.dorso.style.clipPath = g.borde.style.clipPath = poligono(d.dobla.map(p => [w - p[0], p[1]]));
+    const m = d.reflejo, matriz = corrido => `matrix(${m[0]},${m[1]},${m[2]},${m[3]},${lomo + m[4] - corrido},${m[5] + corrido * .6})`;
+    g.dorso.style.transform = matriz(0); g.borde.style.transform = matriz(5);
+    const t = Math.max(0, Math.min(1, (1 - g.x) / 2)), curva = Math.sin(Math.PI * t), largo = 3 * h;
+    const franja = (e, x0, y0, ang, tam) => { e.style.height = largo + 'px'; e.style.transform = `translate(${x0}px,${y0}px) rotate(${ang}rad) translateY(${-largo / 2}px) scaleX(${Math.max(1, tam) / 100})`; };
+    franja(g.sombra, d.mx, d.my, Math.atan2(ny, nx), Math.min(l * .6, w * .4)); g.sombra.style.opacity = curva;
+    franja(g.pliegue, w - d.mx, d.my, Math.atan2(ny, -nx), Math.min(l * .5, w * .45)); g.pliegue.style.opacity = .25 + .75 * curva;
+    canto((g.a.c + (g.b.c - g.a.c) * t) / canciones.length);
   }
 
-  // Del lado de donde salen, la hoja más avanzada (la primera de la lista) va encima; del lado al que llegan, debajo.
-  function dibujar() {
-    const llego = v => (v.vuelta > Math.PI / 2) === (v.sentido > 0);
-    escena.dibujar([...vuelos.filter(v => !llego(v)).reverse(), ...vuelos.filter(llego)], lugar, mirada());
+  // Lleva la hoja hasta el final, o la devuelve si no se alcanzó a pasar.
+  function soltar(completa) {
+    const g = giro, fin = completa ? -g.sentido : g.sentido, x0 = g.x, y0 = g.y, dura = 200 + 300 * Math.abs(fin - x0); let t0 = 0;
+    if (completa) { pos = g.meta; controles(); }
+    const paso = ahora => {
+      t0 ||= ahora;
+      const u = Math.min(1, (ahora - t0) / dura), s = u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2;
+      if (u >= 1) { pintar(); return; }
+      g.x = x0 + (fin - x0) * s;
+      g.y = y0 * (1 - s) - g.vuelo * Math.sin(Math.PI * s) * (g.base ? 1 : -1);
+      doblar(); cuadro = requestAnimationFrame(paso);
+    };
+    cancelAnimationFrame(cuadro); cuadro = requestAnimationFrame(paso);
   }
 
-  function colocar(v) {
-    const Rs = Hojeo.posturas(v.g, v.vuelta, v.curva), k = vuelos.indexOf(v), final = Rs[Rs.length - 1], t = Hojeo.punto(v.g, final, W, 0), b = Hojeo.punto(v.g, final, W, H);
-    v.malla = Hojeo.malla(v.g, Rs);
-    if (k) return;
-    // La sombra sigue al borde libre y se abre mientras más alto va.
-    vuelo.querySelectorAll('.velo').forEach(velo => {
-      const s = velo.classList.contains('izq') ? -1 : 1, alto = Math.max(t[2], b[2]) / W;
-      const xt = s * t[0] + W * (.03 + .16 * alto), xb = s * b[0] + W * (.03 + .16 * alto), sale = Math.max(0, Math.min(1, Math.max(xt, xb) / W * 2.2));
-      const i = velo.firstChild, corte = (xb - xt) / H * s;
-      i.style.transform = `matrix(${s * (1 + .8 * alto)},0,${corte},1,${s < 0 ? W - xt : xt},0)`;
-      i.style.opacity = sale * Math.min(1, alto * 3) * (.62 - .3 * alto);
-    });
-    const u = v.vuelta / Math.PI, [i, f] = v.sentido > 0 ? [v.desde, v.hasta] : [v.hasta, v.desde];
-    canto((i.c + (f.c - i.c) * u) / canciones.length);
-  }
+  function limpiar() { cancelAnimationFrame(cuadro); cuadro = 0; giro = null; vuelo.replaceChildren(); }
 
-  function animar(ahora) {
-    cuadro = 0;
-    for (const v of [...vuelos]) {
-      if (!vuelos.includes(v)) continue;
-      if (v.plan) {
-        const p = v.plan; p.t0 ??= ahora;
-        const u = Math.min(1, Math.max(0, (ahora - p.t0) / p.dura)), s = p.suelta ? 1 - (1 - u) ** 2.4 : .5 - .5 * Math.cos(Math.PI * u ** .92);
-        v.vuelta = p.de + (p.a - p.de) * s;
-        // La mano levanta el borde primero; al caer, el aire lo frena y es lo último en llegar.
-        v.curva = p.curva + (p.cae - p.curva) * Math.min(1, u * 1.15) ** 1.6;
-        if (u >= 1) { aterrizar(v); continue; }
-      } else {
-        const antes = v.vuelta;
-        v.vuelta += (v.meta - v.vuelta) * .34;                    // el papel tiene peso: alcanza al dedo, no salta
-        if (Math.abs(v.vuelta - antes) < .0004) { v.vuelta = v.meta; continue; }
-      }
-      colocar(v);
-    }
-    if (vuelos.length) { dibujar(); cuadro = requestAnimationFrame(animar); }
+  function pasarA(sentido, meta) {
+    if (quieto.matches) { pos = meta; pintar(); return; }          // la persona pidió menos movimiento
+    levantarHoja(sentido, meta, 1).vuelo = .14; soltar(true);
   }
-
-  function aterrizar(v) {
-    if (v.anulada) { pintar(); return; }
-    const k = vuelos.indexOf(v);
-    vuelos.splice(0, k + 1);
-    if (!vuelos.length) { pintar(); return; }
-    if (v.sentido < 0) quieta('der').replaceWith(hoja(v.bajo.der));
-    else if (doble) quieta('izq').replaceWith(hoja(v.bajo.izq, 'izquierda'));
-  }
-
-  function soltar(v, completa, dura) {
-    const a = (v.sentido > 0) === completa ? Math.PI : 0;
-    v.anulada = !completa;
-    v.plan = {de: v.vuelta, a, curva: v.curva, cae: completa ? -.4 * v.sentido : .3 * v.sentido, suelta: !dura, dura: dura || 220 + 170 * Math.abs(a - v.vuelta)};
-    if (completa) { pos = v.hasta; controles(); }
-    if (!cuadro) cuadro = requestAnimationFrame(animar);
-  }
-
-  function limpiar() {
-    turno++; asomo = null; cancelAnimationFrame(cuadro); cuadro = 0; vuelos.length = 0;
-    if (vuelo.firstChild) { vuelo.replaceChildren(); escena?.vaciar(); }
-  }
-  // Para lanzar otra hoja, las que están en el aire deben ir hacia el mismo lado.
-  function despejar(sentido) { if (vuelos.length > 5 || vuelos.some(v => v.sentido !== sentido || !v.plan || v.anulada)) pintar(); }
-
   function girar(sentido) {
     if (!abierto) return;
     const meta = destino(sentido);
     if (!meta) { if (sentido < 0) cerrar(); return; }             // antes de la primera hoja está la portada
-    if (sinGiro()) { pos = meta; pintar(); return; }
-    despejar(sentido);
-    soltar(lanzar(sentido, pos, meta), true, doble ? 950 : 800);
+    pasarA(sentido, meta);
   }
-
-  // Ir lejos es pasar varias hojas seguidas, como cuando se busca un número en el libro.
-  function hojear(sentido, metas) {
-    let desde = pos;
-    pos = metas[metas.length - 1]; controles();
-    const id = turno;
-    metas.forEach((q, k) => {
-      const ir = () => {
-        if (turno !== id) return;
-        const v = lanzar(sentido, desde, q, .6 - .25 * (k % 2));
-        desde = q; soltar(v, true, (doble ? 950 : 800) - 60 * (metas.length - 1));
-      };
-      k ? setTimeout(ir, 120 * k) : ir();
-    });
-  }
-
   function irA(i) {
-    if (vuelos.length) pintar();
-    const meta = {c: i, p: 0}, lejos = Math.abs(i - pos.c), sentido = i < pos.c || (!lejos && pos.p) ? -1 : 1;
-    if (sinGiro() || (!lejos && !pos.p)) { pos = meta; pintar(); return; }
-    const n = lejos < 6 ? 1 : lejos < 60 ? 2 : doble ? 4 : 3;
-    hojear(sentido, Array.from({length: n}, (_, k) => k === n - 1 ? meta : {c: Math.round(pos.c + (i - pos.c) * (k + 1) / n), p: 0}));
+    const meta = {c: i, p: 0};
+    if (i === pos.c && !pos.p) { pintar(); return; }
+    pasarA(i < pos.c || (i === pos.c && pos.p) ? -1 : 1, meta);
   }
 
-  /* Con mouse, la hoja se toma del borde: al acercarse se levanta un poco, y se arrastra o se hace clic. */
+  // Con mouse, la hoja se toma del borde; en el resto de la página se puede seleccionar la letra.
   function orilla(e) {
     const r = hojas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
     if (e.clientY < r.top || e.clientY > r.bottom || x < 0 || x > 1) return 0;
     return x > (doble ? .91 : .86) ? 1 : x < (doble ? .09 : .1) ? -1 : 0;
   }
-  const altura = e => { const r = hojas.getBoundingClientRect(); return Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - .5) * 2.2)); };
-  function tomar(s, agarre) {
-    const meta = destino(s); if (!meta) return null;
-    despejar(s);
-    const v = lanzar(s, pos, meta, agarre); v.meta = v.vuelta;
-    return v;
-  }
   hojas.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse' || e.buttons || dedo || !abierto || sinGiro()) return;
-    const s = orilla(e);
-    hojas.style.cursor = s && destino(s) ? 'grab' : '';
-    if (asomo && asomo.sentido !== s) { soltar(asomo, false); asomo = null; }
-    else if (s && !asomo && !vuelos.length) { asomo = tomar(s, altura(e)); if (asomo) asomo.meta = s > 0 ? .22 : Math.PI - .22; }
+    if (e.pointerType !== 'mouse' || e.buttons || dedo || !abierto) return;
+    const s = orilla(e); hojas.style.cursor = s && destino(s) ? 'grab' : '';
   });
-  hojas.addEventListener('pointerleave', () => { if (asomo && !dedo) { soltar(asomo, false); asomo = null; } });
   hojas.addEventListener('mousedown', e => { if (orilla(e)) e.preventDefault(); });      // arrastrar el borde no selecciona texto
 
 
@@ -533,7 +449,7 @@
   $('b-antes').addEventListener('click', () => girar(-1));
   $('b-despues').addEventListener('click', () => girar(1));
   $('b-marca').addEventListener('click', () => {
-    if (vuelos.length) pintar();
+    if (giro) pintar();
     const id = canciones[pos.c].id; marcas.has(id) ? marcas.delete(id) : marcas.add(id);
     guardado.poner('marcas', [...marcas]); if (filtro === 'marcadas') pintarLista(); pintar();
     avisar(marcas.has(id) ? 'Canción marcada. La encuentras en Índice, en «Marcadas».' : 'Marca quitada.');
@@ -589,40 +505,33 @@
   let dedo = null;
   hojas.addEventListener('pointerdown', e => {
     if (!abierto || e.button) return;
-    dedo = {id: e.pointerId, x: e.clientX, y: e.clientY, cuando: e.timeStamp, tipo: e.pointerType, orilla: orilla(e), agarre: altura(e), rastro: []};
+    const r = hojas.getBoundingClientRect();
+    dedo = {id: e.pointerId, x: e.clientX, y: e.clientY, hora: e.timeStamp, tipo: e.pointerType, orilla: orilla(e), base: e.clientY > r.top + r.height / 2 ? 1 : 0, f: 0};
   });
   window.addEventListener('pointermove', e => {
     if (!dedo || e.pointerId !== dedo.id) return;
     const dx = e.clientX - dedo.x, dy = e.clientY - dedo.y;
     if (!dedo.gira) {
       if (dedo.tipo === 'mouse' ? !dedo.orilla || Math.abs(dx) < 4 : Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
-      const s = dx < 0 ? 1 : -1;
-      if (!destino(s) || sinGiro()) { girar(s); dedo = null; return; }
-      if (asomo && asomo.sentido === s && vuelos.includes(asomo)) { dedo.gira = asomo; asomo = null; } else dedo.gira = tomar(s, dedo.agarre);
-      const r = hojas.getBoundingClientRect(), lomo = r.right - W;
-      dedo.x0 = dedo.x - lomo; dedo.lomo = lomo; document.documentElement.style.cursor = hojas.style.cursor = 'grabbing';
+      const s = dx < 0 ? 1 : -1, meta = destino(s);
+      if (!meta || quieto.matches) { girar(s); dedo = null; return; }
+      dedo.gira = levantarHoja(s, meta, dedo.base);
+      document.documentElement.style.cursor = hojas.style.cursor = 'grabbing';
     }
-    const v = dedo.gira;
-    if (!vuelos.includes(v) || v.plan) return;
-    // El borde va donde va el dedo; si se tomó más adentro, lo alcanza en el camino.
-    const x = e.clientX - dedo.lomo, lejos = doble ? -W : -W * .3;
-    const u = v.sentido > 0 ? (dedo.x0 - x) / Math.max(60, dedo.x0 - (doble ? -W : 0)) : (x - dedo.x0) / Math.max(60, W - dedo.x0);
-    const borde = v.sentido > 0 ? W + (lejos - W) * u : lejos + (W - lejos) * u;
-    v.meta = Math.max(.02, Math.min(Math.PI - .02, Hojeo.vueltaPara(v.g, borde, v.curva)));
-    dedo.rastro.push([e.timeStamp, e.clientX]); if (dedo.rastro.length > 6) dedo.rastro.shift();
+    const g = dedo.gira; if (g !== giro) return;
+    dedo.f = Math.max(0, Math.min(1, -dx * g.sentido / (W * (doble ? 1.7 : 1))));
+    g.x = g.sentido * (1 - 2 * dedo.f);
+    g.y = Math.max(-.45, Math.min(.45, dy / H)) - .05 * Math.sin(Math.PI * dedo.f) * (g.base ? 1 : -1);
+    doblar();
   });
   const levantar = e => {
     const d = dedo; if (!d || e.pointerId !== d.id) return;
     dedo = null; document.documentElement.style.cursor = hojas.style.cursor = '';
-    const dx = e.clientX - d.x;
     if (d.gira) {
-      if (!vuelos.includes(d.gira) || d.gira.plan) return;
-      const s = d.gira.sentido, [t0, x0] = d.rastro[0] || [d.cuando, d.x], ritmo = -(e.clientX - x0) * s / Math.max(16, e.timeStamp - t0);
-      soltar(d.gira, e.type === 'pointerup' && (ritmo > .3 || (ritmo > -.3 && -dx * s > W * .3)));   // cuenta hacia dónde iba al soltarla
+      if (d.gira === giro) soltar(e.type === 'pointerup' && (d.f > .3 || (e.timeStamp - d.hora < 300 && d.f > .06)));
       return;
     }
-    if (e.type !== 'pointerup' || Math.abs(dx) > 8 || Math.abs(e.clientY - d.y) > 8 || String(getSelection())) return;
-    if (asomo && vuelos.includes(asomo)) { const v = asomo; asomo = null; soltar(v, true, doble ? 900 : 760); return; }
+    if (e.type !== 'pointerup' || Math.abs(e.clientX - d.x) > 8 || Math.abs(e.clientY - d.y) > 8 || String(getSelection())) return;
     const caja = hojas.getBoundingClientRect(), x = (e.clientX - caja.left) / caja.width;    // tocar el borde también da vuelta la hoja
     if (x > .8) girar(1); else if (x < .2) girar(-1);
   };

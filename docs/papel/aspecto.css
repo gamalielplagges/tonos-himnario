@@ -48,6 +48,18 @@ h1{font-size:clamp(38px,5vw,64px);margin:6px 0 22px}
 #ajustes{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 #aviso{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
 
+/* La hoja que se da vuelta, como en la revista: doblez.js calcula el doblez y papel.js la mueve */
+#vuelo .hoja{will-change:clip-path,transform}
+#vuelo .dorso,#vuelo .borde{left:0;transform-origin:0 0}
+.borde{position:absolute;top:0;width:var(--w);height:var(--h);background:#060c20;opacity:.2}
+.reves::after{content:none}
+.trasluz{left:0!important;background:none;transform:scaleX(-1);opacity:.13}
+.trasluz::after{content:none}
+.sombra,.pliegue{position:absolute;left:0;top:0;width:100px;transform-origin:0 0;pointer-events:none;z-index:3}
+.sombra{background:linear-gradient(90deg,#060c2080,#060c202e 35%,#0000)}
+.pliegue{background:linear-gradient(90deg,#060c204d,#060c2014 14%,#fff9 38%,#060c2014 75%,#0000)}
+:root[data-papel=noche] .pliegue{background:linear-gradient(90deg,#0006,#0002 14%,#ffffff1f 38%,#0002 75%,#0000)}
+
 @media(min-width:761px){
   .luz{position:fixed}#lector{background:none}#lector::before,#lector::after{content:none}
   .luz{background:linear-gradient(168deg in oklab,color-mix(in oklab,var(--a) 62%,var(--b)),var(--b) 78%,var(--c))}
