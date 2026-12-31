@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
 <link rel="stylesheet" href="app.css"></head><body>
 <div id="candado"><div class="placa"><img src="logo.svg" alt="Iglesia Cristiana Unida" width="2907" height="2094"><h1>Editor de partituras</h1><form id="k-form"><label for="k-clave">Contraseña</label><input id="k-clave" type="password" inputmode="numeric" autocomplete="current-password" required><button type="submit">Entrar</button></form><p id="k-mal" role="alert"></p><a class="a-carpeta" href="https://gamalielplagges.github.io/coro-icu/coro/">Ir a la carpeta del coro</a></div></div>
-<main id="lista" hidden><header><h1>Editor de partituras</h1><p>Toca un himno, toca una nota y cámbiala. La carpeta del coro y Futuros himnos siguen igual hasta que tú pidas actualizarlas.</p><p id="aviso" role="status"></p><div class="apps"><a href="https://gamalielplagges.github.io/coro-icu/coro/">Carpeta del coro</a><a href="https://gamalielplagges.github.io/coro-icu/futuros-himnos/">Futuros himnos</a></div></header>
+<main id="lista" hidden><header><h1>Editor de partituras</h1><p>Toca un himno, toca una nota y cámbiala. La carpeta del coro y Futuros himnos siguen igual hasta que tú pidas actualizarlas.</p><p id="aviso" role="status"></p><div class="apps"><a href="https://gamalielplagges.github.io/coro-icu/coro/">Carpeta del coro</a><a href="https://gamalielplagges.github.io/coro-icu/futuros-himnos/">Futuros himnos</a></div><button id="ap-todo" class="oro" hidden></button></header>
 <section><h2>Carpeta del coro</h2><ol id="l-coro"></ol></section><section><h2>Futuros himnos</h2><ol id="l-futuros"></ol></section><footer><img src="logo.svg" alt="Iglesia Cristiana Unida" width="2907" height="2094"><p class="lema">“un Señor, una fe, un bautismo”</p><p>Efesios 4:5</p></footer></main>
 <div id="editor" hidden>
  <nav><button id="volver" aria-label="Volver a la lista"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="titulo"></h1>
@@ -24,5 +24,6 @@
   <form id="pide"><input id="orden" autocomplete="off" enterkeyhint="send" placeholder="Pídeselo a Claude: el bajo a Do" aria-label="Instrucción para Claude"><button id="mic" type="button" aria-label="Dictar" hidden><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4"/></svg></button><button class="lleno" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
  </aside>
 </div>
+<dialog id="aplicar"><h2>Aplicar cambios</h2><p id="ap-t" role="status"></p><div id="ap-b"></div><button id="ap-x">Cerrar</button></dialog>
 <dialog id="cambios"><h2>Cambios en este himno</h2><ul id="lc"></ul><div id="fin"></div><button id="cerrar">Cerrar</button></dialog>
 <script src="candado.js"></script><script src="app.js"></script><script>navigator.serviceWorker?.register("sw.js").catch(()=>{})</script></body></html>
