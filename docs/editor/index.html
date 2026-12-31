@@ -1,30 +1,8 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8">
-<title>Editor de partituras del coro</title>
-<meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17243f"><meta property="og:type" content="website"><meta property="og:url" content="https://gamalielplagges.github.io/tonos-himnario/editor/"><meta property="og:title" content="Editor de partituras del coro"><meta property="og:description" content="Se abre con contraseña."><meta property="og:image" content="https://gamalielplagges.github.io/tonos-himnario/editor/icono-512.png">
+<html lang="es"><head><meta charset="utf-8"><title>Editor de partituras del coro</title>
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono-192.png"><link rel="apple-touch-icon" href="icono-192.png">
-<link rel="stylesheet" href="app.css"></head><body>
-<div id="candado"><div class="placa"><img src="logo.svg" alt="Iglesia Cristiana Unida" width="2907" height="2094"><h1>Editor de partituras</h1><form id="k-form"><label for="k-clave">Contraseña</label><input id="k-clave" type="password" inputmode="numeric" autocomplete="current-password" required><button type="submit">Entrar</button></form><p id="k-mal" role="alert"></p><a class="a-carpeta" href="https://gamalielplagges.github.io/coro-icu/coro/">Ir a la carpeta del coro</a></div></div>
-<main id="lista" hidden><header><h1>Editor de partituras</h1><p>Toca un himno, toca una nota y cámbiala. La carpeta del coro y Futuros himnos siguen igual hasta que tú pidas actualizarlas.</p><p id="aviso" role="status"></p><div class="apps"><a href="https://gamalielplagges.github.io/coro-icu/coro/">Carpeta del coro</a><a href="https://gamalielplagges.github.io/coro-icu/futuros-himnos/">Futuros himnos</a></div><button id="ap-todo" class="oro" hidden></button><input id="busca" type="search" autocomplete="off" placeholder="Buscar un himno" aria-label="Buscar un himno"></header><p id="nada" hidden>Ningún himno tiene ese nombre.</p>
-<section><h2>Carpeta del coro</h2><ol id="l-coro"></ol></section><section><h2>Futuros himnos</h2><ol id="l-futuros"></ol></section><footer><img src="logo.svg" alt="Iglesia Cristiana Unida" width="2907" height="2094"><p class="lema">“un Señor, una fe, un bautismo”</p><p>Efesios 4:5</p></footer></main>
-<div id="editor" hidden>
- <nav><button id="volver" aria-label="Volver a la lista"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="titulo"></h1>
- <button id="menos" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="mas" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
- <button id="deshacer" aria-label="Deshacer"><svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-3"/></svg></button><button id="rehacer" aria-label="Rehacer"><svg viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11H10a5 5 0 000 10h3"/></svg></button></nav>
- <div id="mesa" tabindex="0" aria-label="Partitura"><div id="hojas"></div></div>
- <aside id="panel">
-  <div class="donde"><button id="ant" aria-label="Nota anterior"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><p id="donde" aria-live="polite"></p><button id="sig" aria-label="Nota siguiente"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
-  <div class="voces" id="voces"></div>
-  <div class="mover" id="mover"><button data-m="-1" aria-label="Bajar una nota"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button data-m="1" aria-label="Subir una nota"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button data-a="-1" aria-label="Bemol">♭</button><button data-a="0" aria-label="Natural">♮</button><button data-a="1" aria-label="Sostenido">♯</button><button id="como" class="txt" aria-label="Volver a la nota original">Original</button></div>
-  <div class="tocar"><button id="p-acorde" class="lleno">▶&#xFE0E; Acorde</button><button id="p-compas">Compás</button><button id="p-seguir">Desde aquí</button></div>
-  <div class="tocar chico"><button id="solo" aria-pressed="false">Solo esta voz</button><button id="antes" aria-pressed="false">Oír la original</button><button id="vel" aria-expanded="false" aria-controls="v-caja">Velocidad</button><button id="ver">Cambios</button></div>
-  <div id="v-caja" hidden><p><span id="v-dice" role="status"></span><button id="v-normal">Normal</button><button id="v-app">Usar en la app</button></p><button id="v-menos" aria-label="Más lento">−</button><input id="v-rango" type="range" min="50" max="160" step="1" value="100" aria-label="Velocidad"><button id="v-mas" aria-label="Más rápido">+</button></div>
-  <p id="dice" role="status" hidden></p>
-  <form id="pide"><input id="orden" autocomplete="off" enterkeyhint="send" placeholder="Pídeselo a Claude: el bajo a Do" aria-label="Instrucción para Claude"><button id="mic" type="button" aria-label="Dictar" hidden><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM6 11a6 6 0 0012 0M12 17v4"/></svg></button><button class="lleno" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
- </aside>
-</div>
-<dialog id="aplicar"><h2>Aplicar cambios</h2><p id="ap-t" role="status"></p><div id="ap-b"></div><button id="ap-x">Cerrar</button></dialog>
-<dialog id="cambios"><h2>Cambios en este himno</h2><ul id="lc"></ul><div id="fin"></div><button id="cerrar">Cerrar</button></dialog>
-<script src="candado.js"></script><script src="app.js"></script><script>navigator.serviceWorker?.register("sw.js").catch(()=>{})</script></body></html>
+<meta http-equiv="refresh" content="3;url=https://gamalielplagges.github.io/editor-partituras/">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#17243f;color:#fff;font:18px/28px Verdana,sans-serif}a{color:#e2bd66}</style></head>
+<body><p>El editor de partituras cambió de dirección.<br><a href="https://gamalielplagges.github.io/editor-partituras/">Abrir el editor</a></p>
+<script>(async()=>{try{await Promise.race([navigator.serviceWorker?.getRegistration().then(r=>r?.unregister()),new Promise(s=>setTimeout(s,1000))])}catch{}location.replace('https://gamalielplagges.github.io/editor-partituras/')})()</script></body></html>
