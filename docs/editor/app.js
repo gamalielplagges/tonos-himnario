@@ -143,7 +143,8 @@ function verCambios(){const g=grupos(),li=g.map(k=>{const [i,v,q]=k.split('_').m
  $('fin').onclick=async e=>{if(e.target.id==='aprueba'){estado='aprobado';guarda();verCambios()}if(e.target.id==='abre'){estado='borrador';guarda();verCambios()}if(e.target.id==='copia'){try{await navigator.clipboard.writeText(msj);e.target.textContent='Copiado'}catch{e.target.textContent='Cópialo a mano, arriba'}}};
  if(!$('cambios').open)$('cambios').showModal()}
 async function abre(id){try{S=await json(`datos/${id}.json`)}catch{$('aviso').textContent='No pude abrir el himno. Revisa la conexión y vuelve a tocarlo.';return}
- const d=docs[id];cam={};pend=[];estado='borrador';if(d&&d.rev===S.rev){cam=clon(d.cambios||{});pend=clon(d.pendientes||[]);estado=d.estado||'borrador'}
+ const d=docs[id],mv=d&&S.antes?.[d.rev];if(mv){d.cambios=Object.fromEntries(Object.entries(d.cambios||{}).map(([k,n])=>{const p=k.split('_'),y=p.slice(0,3).join('_');return[mv[y]?mv[y]+'_'+p[3]:k,n]}));d.rev=S.rev}   // hoja corregida sin mover las demás notas: se conservan los cambios
+ cam={};pend=[];estado='borrador';if(d&&d.rev===S.rev){cam=clon(d.cambios||{});pend=clon(d.pendientes||[]);estado=d.estado||'borrador'}
  atras=[];adelante=[];charla=[];sel=null;original=false;$('antes').setAttribute('aria-pressed',false);$('titulo').textContent=(S.lib==='coro'?S.n+'. ':'')+S.titulo;$('lista').hidden=true;$('editor').hidden=false;margenes();zoom=1;ancho();hojas();todo();$('mesa').scrollTo(0,0);dice(d&&d.rev!==S.rev&&contar(d)?'La partitura se actualizó desde tus últimos cambios, así que empiezas de la versión nueva.':'')}
 
 // ---------- órdenes escritas sin Claude ----------
