@@ -21,7 +21,7 @@ function cadena(i,v,q){const r=[[i,v,q]];let a=i,b=q;
 // ---------- dibujo ----------
 const R=x=>Math.round(x*100)/100;
 function pieza(id,dx=0,dy=0,cl=''){const [,f,x,y]=S.piezas[id],[d,st]=S.formas[f].split('|');return `<path data-p="${id}" class="${cl}${st?' r':''}" transform="translate(${R(x+dx)} ${R(y+dy)})" d="${d}"${st?` ${cl?'':'fill="none" stroke="#000" '}stroke-width="${st}"`:''}/>`}
-function hojas(){$('hojas').innerHTML=S.paginas.map((p,i)=>`<div class="hoja"><img ${WEB?"":`src="paginas/${S.id}-${i+1}.webp" `}alt="Página ${i+1}" ${i&&!WEB?'loading="lazy"':''}><svg viewBox="0 0 612 792" data-pg="${i}"><g class="marca"></g><g class="fijas">${S.piezas.map((z,k)=>z[0]===i?pieza(k):'').join('')}</g><g class="n"></g></svg></div>`).join('');
+function hojas(){$('hojas').innerHTML=S.paginas.map((p,i)=>`<div class="hoja"><img ${WEB?"":`src="${S.hojas?S.hojas[i]:`paginas/${S.id}-${i+1}.webp`}" `}alt="Página ${i+1}" ${i&&!WEB?'loading="lazy"':''}><svg viewBox="0 0 612 792" data-pg="${i}"><g class="marca"></g><g class="fijas">${S.piezas.map((z,k)=>z[0]===i?pieza(k):'').join('')}</g><g class="n"></g></svg></div>`).join('');
  if(WEB)document.querySelectorAll('.hoja img').forEach(async(e,i)=>{try{e.src=await WEB.url(`paginas/${S.id}-${i+1}.webp`)}catch{dice('No pude cargar una página. Revisa la conexión y vuelve a abrir el himno.',1)}});
  S.nodo=[];document.querySelectorAll('.fijas path').forEach(e=>S.nodo[e.dataset.p]=e);
  S.uso={};S.plica={};S.compases.forEach((b,i)=>b.V.forEach((V,v)=>V.forEach((q,j)=>q[2].forEach((h,k)=>{const y=llave(i,v,j,k);if(h.h>=0)(S.uso[h.h]??=[]).push(y);for(const l of h.l||[])(S.uso[l]??=[]).push(y);for(const s of h.s||[])(S.plica[s]??=[]).push(y)}))))}
