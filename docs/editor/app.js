@@ -4,7 +4,7 @@ const $=i=>document.getElementById(i),NAT=[0,2,4,5,7,9,11],NOM=['Do','Re','Mi','
 const WEB=window.WEB||null;   // versión web con contraseña (candado.js): los archivos se descifran al leerlos
 const leer=async f=>{if(WEB)return WEB.leer(f);const r=await fetch(f);if(!r.ok)throw Error(f);return r.arrayBuffer()},json=async f=>JSON.parse(new TextDecoder().decode(await leer(f)));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clon=o=>JSON.parse(JSON.stringify(o));
-let IDX=[],ALT={},S=null,sel=null,cam={},pend=[],estado='borrador',atras=[],adelante=[],zoom=1,original=false,solo=false,db=null,dbErr=false,sample=null,com=null,AJ={},docs={},charla=[],toca=null;
+let IDX=[],ALT={},S=null,sel=null,cam={},pend=[],estado='borrador',atras=[],adelante=[],zoom=1,original=false,solo=false,db=null,dbErr=false,sample=null,com=null,AJ={},docs={},charla=[],toca=null,vel=1;
 
 // ---------- notas ----------
 const midi=(p,a)=>12*(Math.floor(p/7)+1)+NAT[p%7]+a, armd=k=>{const r=[0,0,0,0,0,0,0];for(let i=0;i<Math.abs(k);i++)r[k>0?[3,0,4,1,5,2,6][i]:[6,2,5,1,4,0,3][i]]=k>0?1:-1;return r};
@@ -70,17 +70,29 @@ function audio(){if(!ctx){try{if(navigator.audioSession)navigator.audioSession.t
 let vivas=[],reloj=0,turno=0;
 function para(){turno++;cancelAnimationFrame(reloj);for(const s of vivas)try{s.g.gain.cancelScheduledValues(ctx.currentTime);s.g.gain.setTargetAtTime(0,ctx.currentTime,.03);s.s.stop(ctx.currentTime+.2)}catch{}vivas=[];if(toca){toca=null;marca()}botones()}
 function nota(m,t,d,v){const b=Math.max(36,Math.min(84,36+3*Math.round((m-36)/3)));if(!buf[b])return;const s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf[b];s.playbackRate.value=2**((m-b)/12);g.gain.setValueAtTime(1,t);g.gain.setValueAtTime(1,t+Math.max(.05,d-.06));g.gain.setTargetAtTime(0,t+Math.max(.05,d-.06),.05);s.connect(g).connect(G[v]);s.start(t);s.stop(t+d+.4);vivas.push({s,g})}
-async function tocar(modo){const mio=(para(),turno);try{await audio()}catch{carga=null;ctx=null;return dice('No pude cargar el sonido. Revisa la conexión y vuelve a intentar.',1)}
+async function tocar(modo,de){const mio=(para(),turno);try{await audio()}catch{carga=null;ctx=null;return dice('No pude cargar el sonido. Revisa la conexión y vuelve a intentar.',1)}
  if(mio!==turno||!sel)return;const quien=v=>!solo||v===sel.v,t0=ctx.currentTime+.06;
  if(modo==='acorde'){for(let v=0;v<4;v++){if(!quien(v))continue;const q=suena(sel.i,sel.t,v);if(q>=0)S.compases[sel.i].V[v][q][2].forEach((h,k)=>{const n=act(sel.i,v,q,k);nota(midi(n.p,n.a),t0,2.2,v)})}toca={modo,i:null};botones();setTimeout(()=>{if(mio===turno){toca=null;botones()}},2300);return}
- const L=[];let t=t0;const fin=modo==='compas'?sel.i+1:S.compases.length,ev=[],ini=modo==='compas'?0:sel.t;
- for(let i=sel.i;i<fin;i++){const b=S.compases[i],s=60/b.bpm,des=i===sel.i?ini:0;for(const c of cols(i))if(c>=des-.01)L.push({i,t:c,a:t+(c-des)*s});
+ const L=[];let t=t0;de??=sel;const fin=modo==='compas'?de.i+1:S.compases.length,ev=[],ini=modo==='compas'?0:de.t;
+ for(let i=de.i;i<fin;i++){const b=S.compases[i],s=60/b.bpm/vel,des=i===de.i?ini:0;for(const c of cols(i))if(c>=des-.01)L.push({i,t:c,a:t+(c-des)*s});
   for(let v=0;v<4;v++)if(quien(v))b.V[v].forEach((q,j)=>{if(q[0]<des-.01)return;q[2].forEach((h,k)=>{const n=act(i,v,j,k),m=midi(n.p,n.a),a=t+(q[0]-des)*s,d=q[1]*s,pr=ev.findLast?.(e=>e.v===v&&e.m===m&&e.lig&&Math.abs(e.a+e.d-a)<.01);if(pr){pr.d+=d;pr.lig=q[3]}else ev.push({v,m,a,d,lig:q[3]})})});t+=(b.l-des)*s}
  ev.sort((a,b)=>a.a-b.a);toca={modo,i:null};botones();let e=0,c=-1;
  const paso=()=>{if(mio!==turno)return;const y=ctx.currentTime;while(e<ev.length&&ev[e].a<y+1.2){nota(ev[e].m,Math.max(ev[e].a,y),ev[e].d,ev[e].v);e++}
   let k=c;while(k+1<L.length&&L[k+1].a<=y)k++;if(k!==c){c=k;Object.assign(toca,{i:L[k].i,t:L[k].t});marca();aLaVista(L[k].i,L[k].t)}
   if(y>t+.3)return para();vivas=vivas.length>200?vivas.slice(-120):vivas;reloj=requestAnimationFrame(paso)};paso()}
 function botones(){for(const [id,m,n] of [['p-acorde','acorde','Acorde'],['p-compas','compas','Compás'],['p-seguir','seguir','Desde aquí']])$(id).textContent=toca?.modo===m&&m!=='acorde'?'■\uFE0E Parar':(m==='acorde'?'▶\uFE0E ':'')+n}
+
+// ---------- velocidad ----------
+// vel multiplica el tiempo escrito; se recuerda por himno en el dispositivo y no cuenta como cambio de la partitura.
+const VMIN=.5,VMAX=1.6,pulso=f=>{const b=S.compases[toca?.i??sel?.i??0].bpm*f;return S.compuesto?`♩.\u2009=\u2009${Math.round(b/1.5)}`:`♩\u2009=\u2009${Math.round(b)}`};
+function velocidad(){if(!S)return;$('vel').innerHTML=`Velocidad<br>${pulso(vel)}`;$('v-rango').value=Math.round(vel*100);$('v-rango').setAttribute('aria-valuetext',`${pulso(vel)}, ${Math.round(vel*100)} por ciento`);$('v-dice').textContent=vel===1?`${pulso(1)}, la escrita`:`${pulso(vel)} · ${Math.round(vel*100)} %`;$('v-normal').disabled=$('v-app').disabled=vel===1}
+function ponVel(f,suelta=true){vel=Math.max(VMIN,Math.min(VMAX,Math.round(f*100)/100));velocidad();if(!suelta)return;try{vel===1?localStorage.removeItem('ed-vel-'+S.id):localStorage.setItem('ed-vel-'+S.id,vel)}catch{}
+ if(toca&&toca.modo!=='acorde')tocar(toca.modo,toca.i!=null?{i:toca.i,t:toca.t}:undefined)}   // si está sonando, sigue desde ahí a la velocidad nueva
+function velEscrita(txt){const t=txt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!¡¿?]/g,'').trim();let m;
+ if(m=/^(?:toca(?:lo)? |ponlo |hazlo )?(?:un poco )?mas (lento|despacio|rapido)$/.exec(t))ponVel(vel*(m[1]==='rapido'?1.1:.9));
+ else if(/^(?:a )?(?:la )?velocidad (?:normal|original|escrita)$/.test(t))ponVel(1);
+ else if(m=/^(?:pon(?:le)? )?(?:la )?(?:velocidad|tempo)(?: a| al| de| en)? (\d{2,3}) ?(%|por ciento)?$/.exec(t))ponVel(m[2]?m[1]/100:m[1]*(S.compuesto?1.5:1)/S.compases[sel?.i??0].bpm);
+ else return false;$('orden').value='';dice(`Velocidad para escuchar: ${pulso(vel)}${vel===1?', la escrita':` (${Math.round(vel*100)} %)`}.`);return true}
 
 // ---------- cambios ----------
 const foto=()=>JSON.stringify({cam:limpio(cam),pend}),limpio=c=>Object.fromEntries(Object.entries(c).map(([k,n])=>[k,{p:n.p,a:n.a,m:midi(n.p,n.a)}]));
@@ -92,11 +104,11 @@ function mueve(d,a){if(!sel)return;const q=enCol(sel.i,sel.t,sel.v);if(q<0)retur
  const n=act(sel.i,sel.v,q,0),k=armd(S.compases[sel.i].arm);let p=n.p,al=n.a;if(d){p+=d;al=k[p%7]}else al=a;if(!valida(p,al))return;edita(()=>pon(sel.i,sel.v,q,0,{p,a:al}));tocar('acorde')}
 // ---------- panel ----------
 function donde(i,t){const b=S.compases[i],s=b.sil[Object.keys(b.sil).filter(k=>+k<=t+.02).sort((a,b)=>b-a)[0]];return{c:b.n?`Compás ${b.n}`:'Anacrusa',s:s||''}}
-function panel(){const h=!!sel;for(const b of $('panel').querySelectorAll('.donde button,.mover button,.tocar button'))b.disabled=!h&&b.id!=='ver';
+function panel(){const h=!!sel;for(const b of $('panel').querySelectorAll('.donde button,.mover button,.tocar button'))b.disabled=!h&&b.id!=='ver'&&b.id!=='vel';
  $('deshacer').disabled=!atras.length;$('rehacer').disabled=!adelante.length;const n=grupos().length+pend.length;$('ver').textContent=!n?'Cambios':estado==='enviado'?'Enviado':`Aplicar (${n})`;$('ver').classList.toggle('oro',n>0&&estado!=='enviado');$('ver').disabled=false;
- if(!h){$('donde').textContent='Toca una nota, una sílaba o un compás';$('voces').innerHTML=VOZ.map(v=>`<button disabled><small>${v}</small>–</button>`).join('');return}
+ if(!h){velocidad();$('donde').textContent='Toca una nota, una sílaba o un compás';$('voces').innerHTML=VOZ.map(v=>`<button disabled><small>${v}</small>–</button>`).join('');return}
  const d=donde(sel.i,sel.t);$('donde').innerHTML=`<strong>${d.c}</strong>${d.s?` · «${esc(d.s)}»`:''}`;
- $('voces').innerHTML=VOZ.map((v,j)=>{const q=enCol(sel.i,sel.t,j),s=q<0?suena(sel.i,sel.t,j):q,N=s<0?null:S.compases[sel.i].V[j][s][2].map((_,k)=>act(sel.i,j,s,k)),c=s>=0&&S.compases[sel.i].V[j][s][2].some((_,k)=>llave(sel.i,j,s,k) in cam);return `<button data-v="${j}" aria-pressed="${j===sel.v}" class="${c?'cam':''}"><small>${v}</small>${N?.length?N.map(bonito).join(' '):'–'}</button>`}).join('');
+ velocidad();$('voces').innerHTML=VOZ.map((v,j)=>{const q=enCol(sel.i,sel.t,j),s=q<0?suena(sel.i,sel.t,j):q,N=s<0?null:S.compases[sel.i].V[j][s][2].map((_,k)=>act(sel.i,j,s,k)),c=s>=0&&S.compases[sel.i].V[j][s][2].some((_,k)=>llave(sel.i,j,s,k) in cam);return `<button data-v="${j}" aria-pressed="${j===sel.v}" class="${c?'cam':''}"><small>${v}</small>${N?.length?N.map(bonito).join(' '):'–'}</button>`}).join('');
  const q=enCol(sel.i,sel.t,sel.v),x=q>=0;for(const b of $('mover').children)b.disabled=!x;$('como').disabled=!x||!(llave(sel.i,sel.v,q,0) in cam)}
 function dice(t,mal){const e=$('dice');e.hidden=!t;e.textContent=t||'';e.className=mal?'mal':''}
 function todo(){dibuja();panel()}
@@ -133,7 +145,8 @@ async function lee(){const local=()=>{for(const h of IDX)try{const d=JSON.parse(
  local();if(dbErr)$('aviso').textContent='No pude leer tus cambios guardados en la cuenta. Vuelve a abrir la página para recuperarlos; mientras tanto, lo que edites queda solo en este dispositivo.'}
 
 // ---------- lista y cambios ----------
-function lista(){for(const l of ['coro','futuros'])$('l-'+l).innerHTML=IDX.filter(h=>h.lib===l).map(h=>{const d=docs[h.id],n=d?contar(d):0;return `<li><button data-id="${h.id}"><b>${l==='coro'?h.n:''}</b><span>${esc(h.titulo)}<small>${esc(h.tonalidad)}, ${h.compases} compases</small></span><em>${n?(d.estado==='enviado'?'Enviado':n===1?'1 cambio':n+' cambios'):''}</em></button></li>`}).join('');aplicarTodo()}
+function lista(){for(const l of ['coro','futuros']){const F=IDX.filter(h=>h.lib===l&&llano(h.titulo+' '+(l==='coro'?h.n:'')).includes(busca)).sort((a,b)=>a.n-b.n);$('l-'+l).closest('section').hidden=!F.length;$('l-'+l).innerHTML=F.map(h=>{const d=docs[h.id],n=d?contar(d):0;return `<li><button data-id="${h.id}"><b>${l==='coro'?h.n:''}</b><span>${esc(h.titulo)}<small>${esc(h.tonalidad)}, ${h.compases} compases</small></span><em>${n?(d.estado==='enviado'?'Enviado':n===1?'1 cambio':n+' cambios'):''}</em></button></li>`}).join('')}$('nada').hidden=!!document.querySelector('#lista [data-id]');aplicarTodo()}
+let busca='';const llano=t=>t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const aplicarTodo=()=>{const p=porAplicar();$('ap-todo').hidden=!p.length;$('ap-todo').textContent=p.length===1?'Aplicar cambios de 1 himno':`Aplicar cambios de ${p.length} himnos`};
 const contar=d=>new Set(Object.keys(d.cambios||{}).map(k=>k)).size+(d.pendientes||[]).length;
 // una nota ligada cuenta como un solo cambio
@@ -166,6 +179,7 @@ function porCopia(txt,van,pre){const T=$('ap-t'),B=$('ap-b');T.innerHTML=`${pre?
 function al_dia(X,d){const mv=d&&X.antes?.[d.rev];if(mv){d.cambios=Object.fromEntries(Object.entries(d.cambios||{}).map(([k,n])=>{const p=k.split('_'),y=p.slice(0,3).join('_');return[mv[y]?mv[y]+'_'+p[3]:k,n]}));d.rev=X.rev}return d}
 async function abre(id){try{S=await json(`datos/${id}.json`)}catch{$('aviso').textContent='No pude abrir el himno. Revisa la conexión y vuelve a tocarlo.';return}
  const d=al_dia(S,docs[id]);cam={};pend=[];estado='borrador';if(d&&d.rev===S.rev){cam=clon(d.cambios||{});pend=clon(d.pendientes||[]);estado=d.estado||'borrador'}
+ vel=1;try{vel=+localStorage.getItem('ed-vel-'+id)||1}catch{}
  atras=[];adelante=[];charla=[];sel=null;original=false;$('antes').setAttribute('aria-pressed',false);$('titulo').textContent=(S.lib==='coro'?S.n+'. ':'')+S.titulo;$('lista').hidden=true;$('editor').hidden=false;margenes();zoom=1;ancho();hojas();todo();$('mesa').scrollTo(0,0);dice(d&&d.rev!==S.rev&&contar(d)?d.estado==='enviado'?'La partitura se actualizó después de que enviaste tus cambios. Esta es la versión nueva.':'La partitura se actualizó desde tus últimos cambios, así que empiezas de la versión nueva.':'')}
 
 // ---------- órdenes escritas sin Claude ----------
@@ -209,7 +223,7 @@ function ordena(txt){const mal=t=>{dice(t,1);const b=document.createElement('but
 const guion=()=>S.compases.map((b,i)=>`k${i} (compás ${b.n||'anacrusa'}, ${b.l} negras, armadura ${b.arm}) letra: ${Object.entries(b.sil).map(([t,s])=>`${t}=${s}`).join(' ')||'-'}\n`+b.V.map((V,v)=>`  ${VL[v]}: `+(V.map((q,j)=>`${+q[0].toFixed(3)}=${q[2].map((_,k)=>plano(act(i,v,j,k))).join('+')}(${+q[1].toFixed(3)}${q[3]?' ligada':''})`).join(' ')||'silencio')).join('\n')).join('\n');
 const plano=n=>NOM[n.p%7]+(n.a>0?'#'.repeat(n.a):'b'.repeat(-n.a))+Math.floor(n.p/7);
 function deTexto(s){const m=/^(do|re|mi|fa|sol|la|si)(##|#|♯|bb|b|♭)?(\d)$/i.exec(String(s).trim());if(!m)return null;const g=NOM.findIndex(n=>n.toLowerCase()===m[1].toLowerCase()),a={'##':2,'#':1,'♯':1,bb:-2,b:-1,'♭':-1}[m[2]]||0,p=+m[3]*7+g;return valida(p,a)?{p,a}:null}
-async function pide(txt){if(!sample)return ordena(txt);
+async function pide(txt){if(velEscrita(txt))return;if(!sample)return ordena(txt);
  const b=$('pide').querySelector('.lleno');b.disabled=true;const id=S.id,s0=sel&&{...sel},d=s0&&donde(s0.i,s0.t);dice('Claude está leyendo la partitura…');audio();
  const pr=`Eres el ayudante de un editor de partituras de coro a cuatro voces (S soprano, C contralto, T tenor, B bajo). El director pide cambios en español chileno, a veces dictados. Devuelve SOLO un objeto JSON:
 {"respuesta":"una o dos frases en español, diciendo qué cambiaste o qué falta aclarar","cambios":[{"k":12,"voz":"B","tiempo":1.5,"nota":"Do#3"}],"pendientes":["texto"]}
@@ -236,6 +250,7 @@ Pedido del director: ${txt}`;
  catch(e){dice({not_granted:'No diste permiso para usar Claude aquí. Vuelve a abrir la página si quieres activarlo.',rate_limited:'Claude está ocupado o llegaste al límite de uso. Prueba de nuevo en un rato.',session_expired:'Tu sesión venció. Vuelve a entrar a Claude.',invalid_json:'No entendí bien la respuesta de Claude. Prueba pedirlo de otra manera.'}[e?.code]||'Claude no respondió. Prueba de nuevo.',1)}finally{b.disabled=false}}
 
 // ---------- eventos ----------
+$('busca').oninput=e=>{busca=llano(e.target.value.trim());lista()};
 $('lista').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)abre(b.dataset.id)});
 $('volver').onclick=()=>{para();$('editor').hidden=true;$('lista').hidden=false;lista()};$('hojas').addEventListener('click',toque);
 $('mas').onclick=()=>acerca(zoom*1.35);$('menos').onclick=()=>acerca(zoom/1.35);$('deshacer').onclick=()=>salta(atras,adelante);$('rehacer').onclick=()=>salta(adelante,atras);
@@ -243,6 +258,8 @@ $('ant').onclick=()=>paso(-1);$('sig').onclick=()=>paso(1);$('voces').onclick=e=
 $('mover').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='como'){const q=enCol(sel.i,sel.t,sel.v);edita(()=>pon(sel.i,sel.v,q,0,base(llave(sel.i,sel.v,q,0))));return tocar('acorde')}b.dataset.m?mueve(+b.dataset.m):mueve(0,+b.dataset.a)};
 $('p-acorde').onclick=()=>tocar('acorde');$('p-compas').onclick=()=>toca?.modo==='compas'?para():tocar('compas');$('p-seguir').onclick=()=>toca?.modo==='seguir'?para():tocar('seguir');
 $('solo').onclick=e=>{solo=!solo;e.target.setAttribute('aria-pressed',solo);tocar('acorde')};$('antes').onclick=e=>{original=!original;e.target.setAttribute('aria-pressed',original);todo();tocar('acorde')};
+$('vel').onclick=()=>{const c=$('v-caja').hidden;$('v-caja').hidden=!c;$('vel').setAttribute('aria-expanded',c);velocidad()};$('v-rango').oninput=e=>ponVel(e.target.value/100,false);$('v-rango').onchange=e=>ponVel(e.target.value/100);$('v-menos').onclick=()=>ponVel(vel-.05);$('v-mas').onclick=()=>ponVel(vel+.05);$('v-normal').onclick=()=>ponVel(1);
+$('v-app').onclick=()=>{const texto=`Velocidad del himno: ${pulso(vel)} en vez de ${pulso(1)} (${Math.round(vel*100)} %)`;edita(()=>{pend=pend.filter(p=>!/^Velocidad del himno/.test(p.texto));pend.push({texto,compas:null,cuando:Date.now()})});dice('Quedó anotada en los cambios de este himno. Para llevarla a la app, toca «Aplicar».')};
 $('ver').onclick=verCambios;$('ap-x').onclick=()=>$('aplicar').close();$('ap-todo').onclick=()=>aplicar(porAplicar());$('cerrar').onclick=()=>$('cambios').close();$('lc').onclick=e=>{const D=e.target.dataset;if(D.ir){const [i,v,q]=D.ir.split('_').map(Number);$('cambios').close();elige(i,S.compases[i].V[v][q][0],v);tocar('acorde')}if(D.quita){const [i,v,q,h]=D.quita.split('_').map(Number);edita(()=>pon(i,v,q,h,base(D.quita)));verCambios()}if(D.pend){edita(()=>pend.splice(+D.pend,1));verCambios()}};
 $('pide').onsubmit=e=>{e.preventDefault();const t=$('orden').value.trim();$('orden').blur();if(t)pide(t)};
 addEventListener('resize',ancho);
@@ -251,5 +268,5 @@ addEventListener('keydown',e=>{if($('editor').hidden||$('cambios').open||$('apli
  boca();json('ajustes.json').then(a=>AJ=a).catch(()=>{});$('lista').inert=true;lista();$('aviso').textContent='Buscando tus cambios guardados…';await lee();$('lista').inert=false;if(!dbErr)$('aviso').textContent=db?'':'Tus cambios quedan guardados solo en este dispositivo. Cuando estén listos, toca «Aplicar cambios».';lista();
  const h=window.claude?.hot;if(h?.data?.id)await abre(h.data.id);h?.snapshot?.(()=>({id:$('editor').hidden?null:S?.id}));
  if(window.claude){claude.use('comments').then(x=>com=x).catch(()=>{});sample=await claude.use('sample');boca();const d=await claude.use('dictation');if(d){const m=$('mic');m.hidden=false;let on=false;d.onFinal(({text})=>{$('orden').value=($('orden').value+' '+text).trim()});d.onState(({state})=>{on=state==='listening';m.setAttribute('aria-pressed',on)});m.onclick=()=>{on?d.stop():d.start().catch(()=>{})}}}})();
-window.__ed={get S(){return S},get cam(){return cam},get pend(){return pend},get sel(){return sel},get docs(){return docs},get vivas(){return vivas},get buf(){return buf},guion:()=>guion(),midi,nombre};
+window.__ed={get S(){return S},get cam(){return cam},get pend(){return pend},get sel(){return sel},get vel(){return vel},get toca(){return toca},get docs(){return docs},get vivas(){return vivas},get buf(){return buf},guion:()=>guion(),midi,nombre};
 }
